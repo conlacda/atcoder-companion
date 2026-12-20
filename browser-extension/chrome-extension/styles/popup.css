@@ -82,28 +82,6 @@ h2:first-of-type {
     flex: 1 1 auto;
 }
 
-button {
-    width: 100%;
-    margin-top: 12px;
-    padding: 9px 12px;
-    border: 1px solid #2563eb;
-    border-radius: 8px;
-    color: #ffffff;
-    background: #2563eb;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #1d4ed8;
-}
-
-button:active {
-    background: #1e40af;
-}
-
-button:focus-visible,
 input:focus-visible {
     outline: 2px solid #93c5fd;
     outline-offset: 2px;

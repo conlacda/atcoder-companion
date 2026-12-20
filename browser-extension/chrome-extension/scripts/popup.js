@@ -15,7 +15,8 @@ const writeLocalStorage = async (key, value) => {
 const DEFAULT_USER_SETTINGS = {
     testcaseSize: 0, // 512,
     prediction: 0,
-    showDownloadTestcasesButton: 1
+    showDownloadTestcasesButton: 1,
+    showPracticeSolves: 0
 };
 
 (async () => {
@@ -23,18 +24,14 @@ const DEFAULT_USER_SETTINGS = {
     let userSettings = JSON.parse(await readLocalStorage(USER_SETTING_KEY, JSON.stringify({})));
     userSettings = {...DEFAULT_USER_SETTINGS, ...userSettings};
 
-    const saveSettingsBtn = document.getElementById('save-settings');
-    saveSettingsBtn.onclick = async () => {
+    // Each change is saved at once.
+    document.addEventListener('change', () => {
         userSettings.testcaseSize = parseInt(document.querySelector('input[name="testcase-size"]:checked').value);
         userSettings.prediction = parseInt(document.querySelector('input[name="prediction"]:checked').value);
         userSettings.showDownloadTestcasesButton = document.getElementById('show-download-testcases-button').checked ? 1: 0;
-
-        await writeLocalStorage(USER_SETTING_KEY, JSON.stringify(userSettings));
-        saveSettingsBtn.textContent = `Save settings \u{2705}`;
-        setTimeout(() => {
-            saveSettingsBtn.textContent = 'Save settings';
-        }, 300);
-    }
+        userSettings.showPracticeSolves = document.getElementById('show-practice-solves').checked ? 1 : 0;
+        writeLocalStorage(USER_SETTING_KEY, JSON.stringify(userSettings));
+    });
 
     const sizes = [0, 512, 100000000000000];
     for (let i = 0; i < sizes.length; i++) {
@@ -46,4 +43,5 @@ const DEFAULT_USER_SETTINGS = {
     }
 
     document.getElementById('show-download-testcases-button').checked = userSettings.showDownloadTestcasesButton;
+    document.getElementById('show-practice-solves').checked = userSettings.showPracticeSolves;
 })();
