@@ -25,7 +25,6 @@ test.describe('Test settings for perf/rating estimation', () => {
     test('Always show', async () => {
         await page.goto(`chrome-extension://${_extensionId}/index.html`);
         await page.locator('#prediction-0').click();
-        await page.locator('#save-settings').click();
 
         await page.goto('https://atcoder.jp');
         const userSettingsMeta: Locator = page.locator('meta[name="user_settings_ext_added"]');
@@ -36,7 +35,6 @@ test.describe('Test settings for perf/rating estimation', () => {
     test('Show for past contests only', async () => {
         await page.goto(`chrome-extension://${_extensionId}/index.html`);
         await page.locator('#prediction-1').click();
-        await page.locator('#save-settings').click();
 
         await page.goto('https://atcoder.jp/contests/abc360/standings');
         await expect(page.locator('.ext-added')).not.toHaveCount(0, { timeout: 15_000 });
@@ -51,7 +49,6 @@ test.describe('Test settings for perf/rating estimation', () => {
     test('Disabled', async () => {
         await page.goto(`chrome-extension://${_extensionId}/index.html`);
         await page.locator('#prediction-2').click();
-        await page.locator('#save-settings').click();
         
         await page.goto('https://atcoder.jp/contests/abc360/standings');
         await expect(page.locator('.ext-added')).toHaveCount(0);

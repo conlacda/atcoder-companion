@@ -27,7 +27,6 @@ test.beforeAll(async ({ sharedContext: context, extensionId }) => {
 
     await page.goto(`chrome-extension://${_extensionId}/index.html`);
     await page.locator('#prediction-0').click();
-    await page.locator('#save-settings').click();
 });
 
 test.afterAll(async () => {
