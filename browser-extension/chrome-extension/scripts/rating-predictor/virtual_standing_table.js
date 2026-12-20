@@ -1,7 +1,4 @@
-/**
- * Predict performance for the virtual participations
- * This prediction runs only we have the final result
- */
+// Virtual standings with AtCoder's final results.
 class VirtualStandingTable extends StandingTable {
     constructor(virtualStandings, standings, finalResult) {
         super();
@@ -16,9 +13,7 @@ class VirtualStandingTable extends StandingTable {
         // Calculate the final result of each user
         let ratedResult = [];
 
-        // In some old contests, the length of the standings and finalResult are different.
-        // So we can not use index to map standings.StandingData[i] to finalResult[i]
-        // Therefore, we calculate user2Perf to map rated users to their performance.
+        // Old contests' standings and results differ in length: map by user, not by index.
         let user2Perf = new Map();
         for (let i = 0; i < this.finalResult.length; i++) {
             if (this.finalResult[i].IsRated) {
@@ -35,7 +30,7 @@ class VirtualStandingTable extends StandingTable {
                 username: username,
                 score: this.standings.StandingsData[i].TotalResult.Score,
                 elapsed: this.standings.StandingsData[i].TotalResult.Elapsed,
-                performance: user2Perf.get(username) ?? 0 // avoid the error that some users exist on standings but do not exist on the finalResult.
+                performance: user2Perf.get(username) ?? 0 // some users are not in the final results
             });
         }
 
@@ -47,7 +42,7 @@ class VirtualStandingTable extends StandingTable {
         for (let i = 0; i < this.virtualStandings.StandingsData.length; i++) {
             const score = this.virtualStandings.StandingsData[i].TotalResult.Score;
             const elapsed = this.virtualStandings.StandingsData[i].TotalResult.Elapsed;
-            // Move pointer j on the
+            // Skip the results above this score.
             while (j < ratedResult.length && score < ratedResult[j].score) {
                 j++;
             }

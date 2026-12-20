@@ -1,15 +1,10 @@
-/**
- * Predict rating of rated participants while contest is running
- * allPerfHistory is the past performance array of all rated participants
- * performanceArr is the performance based on rank of each user, calculate by backend (fomular 2)
- * standings is the current standings in the standing table
- */
+// Predicts the ratings during an algorithm contest.
 class AlgoPredictedStandingTable extends StandingTable {
     constructor(roundedPerfHistories, rank2Perf, standings) {
         super();
         this.roundedPerfHistories = roundedPerfHistories;
         this.rank2Perf = rank2Perf;
-        this.perfRatingData = new Map(); // map of {username: DataObject{}}
+        this.perfRatingData = new Map(); // user => data
         this.standings = standings;
     }
 
@@ -26,11 +21,7 @@ class AlgoPredictedStandingTable extends StandingTable {
     }
 
     calPerfAndRating() {
-        /**
-         * Get bottom rank
-         * In the present, the rank of the bottom users is not accurate. (ABC has difference of ~10, ARC: 40)
-         * Add "confident" to perfRatingData to indicate that.
-         */
+        // The bottom ranks are not accurate yet (ABC ~10, ARC ~40): marked "not sure".
         const bottomRatedRank = this.standings.StandingsData.at(-1).RatedRank;
         const standingsData = this.standings.StandingsData;
         for (let i = 0; i < standingsData.length; i++) {
@@ -39,13 +30,13 @@ class AlgoPredictedStandingTable extends StandingTable {
             const isDeleted = standingsData[i].UserIsDeleted;
             const oldRating = standingsData[i].Rating;
             const rank = standingsData[i].RatedRank; // rank has not been rounded
-            const upPerformance = this.rank2Perf[Math.floor(rank) - 1] ?? 0; // prevents out of bound error when new users joined after the last generated time
+            const upPerformance = this.rank2Perf[Math.floor(rank) - 1] ?? 0; // ?? 0: users who joined after our data was made
             const downPerformance = this.rank2Perf[Math.ceil(rank) - 1] ?? 0;
             const perfInContest = Math.floor((upPerformance + downPerformance) / 2);
             const competitionNum = standingsData[i].Competitions;
             let newRating = oldRating;
             if (isRated && !isDeleted) {
-                // Prefer calculating based on the performance history to calculate based on last performance
+                // The history is more accurate than the last rating.
                 if (userScreenName in this.roundedPerfHistories) {
                     newRating = this.calculateRatingFromPerfArr(this.roundedPerfHistories[userScreenName], perfInContest);
                 } else {
@@ -69,26 +60,11 @@ class AlgoPredictedStandingTable extends StandingTable {
     }
 
     calculateRatingFromPerfArr(pastPerfArr, perfInContest) {
-        // This function runs slower but is more accurate than predictNewRatingFromLast.
-        // predictNewRatingFromLast will fail when an user has just a few number of competitions
-        // But calculateRatingFromPerfArr can be used to calculate with any number of competitions.
+        // Slower than predictNewRatingFromLast, but right with few contests.
         return calc_rating([...pastPerfArr, perfInContest].toReversed());
     }
 
-    /**
-     * Add the rated rank before calculating performance
-     * Assume we have 3 people with the same rank at 2nd. The rank table that is showed in atcoder will like this
-     * Displayed ranks    Ranks is used to calculate performance
-     *    1                    1
-     *    2                    3
-     *    2         =>         3
-     *    2                    3
-     *    5                    5
-     * When calculate the performance of the participants, 3 people at 2nd position should be considered like 3rd.
-     * Atcoder says "Note that the rank is the average of all tied places - for example, if four
-                     people are tied from the 3rd place to the 6th place, the rank of these people
-                     is 4.5."
-     */
+    // Ties take the average of their places, like AtCoder: 3 users tied at 2nd are all 3rd.
     addRatedRankToStandings() {
         // add rated rank for the rated participants
         const len = this.standings.StandingsData.length;

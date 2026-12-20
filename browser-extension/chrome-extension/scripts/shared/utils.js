@@ -1,6 +1,3 @@
-/**
- * Constants
- */
 const USER_SETTING_KEY = "user_settings";
 
 /**

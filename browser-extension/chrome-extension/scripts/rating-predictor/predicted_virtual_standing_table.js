@@ -1,7 +1,4 @@
-/**
- * Predict performance for the virtual participation
- * This prediction runs without the final result from Atcoder
- */
+// Virtual standings without AtCoder's final results: performances from our data.
 class PredictedVirtualStandingTable extends StandingTable {
     constructor(virtualStandings, standings, rank2Perf) {
         super();

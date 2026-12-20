@@ -1,7 +1,4 @@
-/**
- * Predict performance for the extended standings table
- * Match index of Standings and index of Extended Standings to get the predicted performance.
- */
+// Performances on the extended standings, matched by index to the standings.
 class ExtendedStandingTable extends StandingTable {
     constructor(extendedStandings, finalStandings) {
         super();

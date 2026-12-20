@@ -1,10 +1,4 @@
-/**
- * Predict rating of rated participants while contest is running
- * allPerfHistory is the past performance array of all rated participants
- * rank2Perf is the performance based on rank of each user, calculate by backend (fomular 2)
- * standings is the current standings in the standing table
- * heuristicContests is the list of all the heuristic contests
- */
+// Predicts the ratings during a heuristic contest.
 class HeuristicPredictedStandingTable extends StandingTable {
     constructor(roundedPerfHistories, rank2Perf, standings, heuristicContests) {
         super();
@@ -26,10 +20,7 @@ class HeuristicPredictedStandingTable extends StandingTable {
         this.fillDataToColumns();
     }
 
-    /**
-     * Recalculate rating for a set of specific usernames (ex: displaying users)
-     * instead of whole table in order to improve performance
-     */
+    // Only the users on the page, to keep it fast.
     recalculatePerfAndRating() {
         const displayingUsers = new Set(this.getDisplayingUserList());
         for (let i = 0; i < this.standings.StandingsData.length; i++) {
@@ -37,19 +28,17 @@ class HeuristicPredictedStandingTable extends StandingTable {
             if (this.perfRatingData.has(userScreenName) || !displayingUsers.has(userScreenName)) {
                 continue;
             }
-            // do not use this.standings.StandingsData[i].IsRated
-            // in a heuristic contest, IsRated is always true, but if a user does not submit
-            // that user is considered as unrated
+            // IsRated is always true in heuristic contests: rated means submitted.
             const isRated = this.standings.StandingsData[i].TotalResult.Count > 0;
             const isDeleted = this.standings.StandingsData[i].UserIsDeleted;
             const oldRating = this.standings.StandingsData[i].Rating;
             const rank = this.standings.StandingsData[i].RatedRank; // rank has not been rounded
-            const upPerformance = this.rank2Perf[Math.floor(rank) - 1] ?? 0; // prevents out of bound error when new users joined after the last generated time
+            const upPerformance = this.rank2Perf[Math.floor(rank) - 1] ?? 0; // ?? 0: users who joined after our data was made
             const downPerformance = this.rank2Perf[Math.ceil(rank) - 1] ?? 0;
             const perfInContest = Math.floor((upPerformance + downPerformance) / 2);
             let newRating = oldRating;
             if (isRated && !isDeleted) {
-                // It’s better to calculate based on performance history rather than just the most recent performance.
+                // The history is more accurate than the last performance.
                 if (userScreenName in this.roundedPerfHistories) {
                     const decayedPerfsAndWeights = this.getDecayedPerfsAndWeights(
                         [...this.roundedPerfHistories[userScreenName][0], perfInContest],
@@ -70,20 +59,7 @@ class HeuristicPredictedStandingTable extends StandingTable {
         }
     }
 
-    /**
-     * Add the rated rank before calculating performance
-     * Assume we have 3 people with the same rank at 2nd. The rank table that is showed in atcoder will like this
-     * Displayed ranks    Ranks is used to calculate performance
-     *    1                    1
-     *    2                    3
-     *    2         =>         3
-     *    2                    3
-     *    5                    5
-     * When calculate the performance of the participants, 3 people at 2nd position should be considered like 3rd.
-     * Atcoder says "Note that the rank is the average of all tied places - for example, if four
-                     people are tied from the 3rd place to the 6th place, the rank of these people
-                    is 4.5."
-    */
+    // Ties take the average of their places, like AtCoder: 3 users tied at 2nd are all 3rd.
     addRatedRankToStandings() {
         // add rated rank for the rated participants
         const len = this.standings.StandingsData.length;
@@ -117,12 +93,7 @@ class HeuristicPredictedStandingTable extends StandingTable {
         }
     }
 
-    /**
-     * Get diff in days of 2 contests
-     * @param {string} contestShortName1
-     * @param {string} contestShortName2
-     * @returns {number}
-     */
+    // Days between the ends of two contests (Tokyo dates).
     getDiffInDays(contestShortName1, contestShortName2) {
         const contest1 = this.heuristicContests[contestShortName1];
         const contest2 = this.heuristicContests[contestShortName2];
@@ -137,13 +108,7 @@ class HeuristicPredictedStandingTable extends StandingTable {
         return ((new Date(date1)) - (new Date(date2))) / (1000 * 3600 * 24);
     }
 
-    /**
-     * Calculate the decayed performance array of user by the formula: p = p' + 150 - 100 * d / 365
-     * @param {number[]} perfs
-     * @param {string[]} contestNames
-     * @param {string} userScreenName
-     * @returns {[number[], number[]]}
-     */
+    // Decays each performance: p + 150 - 100 * days / 365.
     getDecayedPerfsAndWeights(perfs, contestNames) {
         const lastContest = contestNames[contestNames.length - 1];
 
@@ -156,11 +121,6 @@ class HeuristicPredictedStandingTable extends StandingTable {
         return [perfs, weights];
     }
 
-    /**
-     *
-     * @param {[number[], number[]]} decayedPerfsAndWeights
-     * @returns {number}
-     */
     calculateRatingFromPerfArr(decayedPerfsAndWeights) {
         let [perfs, weights] = decayedPerfsAndWeights;
         perfs = perfs.toReversed();

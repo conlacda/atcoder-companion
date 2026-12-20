@@ -6,9 +6,7 @@ class StandingTable {
         this.listenStandingsChange();
     }
 
-    /**
-     * Add data to the columns of performnace, diff, color change
-     */
+    // Add data to the columns of performnace, diff, color change
     fillDataToColumns() {
         this.observer.disconnect();
 
@@ -70,9 +68,7 @@ class StandingTable {
         });
     }
 
-    /**
-     * Add columns for performance, diff, color change
-     */
+    // Adds the header and footer cells of the 3 columns.
     addHeaderAndFooter() {
         // Header
         const tr = this._table.querySelector('thead').querySelector('tr');
@@ -101,9 +97,7 @@ class StandingTable {
         }
     }
 
-    /**
-     * The displaying rank array is the first column of the standings table.
-     */
+    // The displaying rank array is the first column of the standings table.
     getDisplayingUserList() {
         if (isVuePresent('currentStandings')) {
             return vueStandings.currentStandings.map(user => user.UserScreenName);
@@ -118,9 +112,7 @@ class StandingTable {
         });
     }
 
-    /**
-     * Listen the standings data changes when user click the refresh button
-     */
+    // Listen the standings data changes when user click the refresh button
     listenStandingsChange() {
         // Intercept XMLHttpRequest
         const originalXhrOpen = XMLHttpRequest.prototype.open;

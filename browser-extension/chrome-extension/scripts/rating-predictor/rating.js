@@ -1,7 +1,4 @@
-/**
- * This file is not mine
- * Original source: https://github.com/koba-e964/atcoder-rating-estimator/blob/gh-pages/atcoder_rating.js
- */
+// From https://github.com/koba-e964/atcoder-rating-estimator/blob/gh-pages/atcoder_rating.js
 function bigf(n) {
     var num = 1.0;
     var den = 1.0;
@@ -19,9 +16,7 @@ function f(n) {
     return (bigf(n) - finf) / (bigf(1) - finf) * 1200.0;
 }
 
-// Returns unpositivized ratings.
-// [last, older, oldest_performance]
-// arr is the array of Performance (or Rounded Performance) not InnerPerformance
+// arr: performances (not inner performances), newest first.
 function calc_rating(arr) {
     var n = arr.length;
     var num = 0.0;
@@ -51,8 +46,7 @@ function calc_rating_from_last(last, perf, competitionNum) {
     return Math.round(positivize(rating)); // Math.ceil??
 }
 
-// (-inf, inf) -> (0, inf)
-// To prevent performance that is less than zero, we use a function to make it positive
+// (-inf, inf) -> (0, inf): no performance below zero.
 function positivize(r) {
     if (r < 400)
         r = Math.floor(400.0 * Math.exp((r - 400.0) / 400.0))
