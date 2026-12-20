@@ -13,6 +13,11 @@ Accurately predicts your rating during an ongoing contest.
 
 ![](images/estimate-rating.png)
 
+### Practice solves in standings
+See what you and your favorites solved after a contest, in grey with a `*`. Turn it on in the popup.
+
+![practice-solves.png](images/practice-solves.png)
+
 ### Solved problem status
 ![mark-solved-problems.png](images/mark-solved-problems.png)
 

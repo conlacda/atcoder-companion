@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "Atcoder Companion",
     "description": "Enhance your experience by providing some useful features designed to streamline your workflow and boost your productivity.",
-    "version": "0.3.8",
+    "version": "0.3.9",
     "action": {
         "default_popup": "index.html",
         "default_icon": {
@@ -98,7 +98,10 @@
                 "scripts/rating-predictor/virtual_standing_table.js",
                 "scripts/rating-predictor/predicted_virtual_standing_table.js",
                 "scripts/rating-predictor/extended_standing_table.js",
-                "scripts/rating-predictor/main.js"
+                "scripts/rating-predictor/main.js",
+                "scripts/practice-standings/practice_results.js",
+                "scripts/practice-standings/practice_table.js",
+                "scripts/practice-standings/main.js"
             ],
             "matches": [
                 "*://atcoder.jp/contests/*/standings*"
