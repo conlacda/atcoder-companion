@@ -63,8 +63,10 @@ class StandingTable {
             // '-': deleted users, not in AtCoder's results (ABC487's 1st).
             if (data.performance === '-')
                 return;
+            // AtCoder's performance of a rated user stays; only the estimates are lowered.
+            if (!data.isRated)
+                data.performance = Math.min(maxPerf, data.performance);
             maxPerf = Math.min(maxPerf, data.performance);
-            data.performance = maxPerf;
         });
     }
 
@@ -128,7 +130,9 @@ class StandingTable {
             xhr.addEventListener('load', async () => {
                 if (this.responseURL.endsWith(`contests/${getContestName()}/standings/json`) && this.status === 200) {
                     // TODO: fetch roundedPerfHistories
-                    standingTable.rank2Perf = await (new Contest(getContestName())).fetchPredictedPerfArr();
+                    // Only the predicting tables use our data, not the finished contest's.
+                    if (standingTable.rank2Perf)
+                        standingTable.rank2Perf = await (new Contest(getContestName())).fetchPredictedPerfArr();
                     standingTable.standings = JSON.parse(this.responseText);
                 }
             });

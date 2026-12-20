@@ -81,12 +81,12 @@ class Contest {
         return res;
     }
 
+    // Unrated users have 0: they take the next user's performance. A rated 0 is a real performance.
     #setPerformanceEqualToNearestUser(res) {
         let cur = 0;
         for (let i = res.length - 1; i >= 0; i--) {
-            if (res[i].Performance === 0) {
+            if (res[i].Performance === 0 && !res[i].IsRated)
                 res[i].Performance = cur;
-            }
             cur = res[i].Performance;
         }
     }

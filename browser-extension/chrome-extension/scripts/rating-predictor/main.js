@@ -123,8 +123,7 @@ const USER_SETTINGS = {
          */
         if (fixedResult.length > 0) {
             const standings = isVuePresent('standings') ? vueStandings.standings : (await contest.fetchStandingFromAtcoder());
-            const rank2Perf = await contest.fetchPredictedPerfArr(true);
-            new FixedStandingTable(standings, fixedResult, rank2Perf);
+            new FixedStandingTable(standings, fixedResult);
         } else {
             if (userSettings.prediction === USER_SETTINGS.PREDICT.PAST_CONTESTS_ONLY)
                 return;
