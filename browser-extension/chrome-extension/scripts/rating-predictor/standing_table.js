@@ -60,6 +60,9 @@ class StandingTable {
     correctPerformance() {
         let maxPerf = 5000;
         this.perfRatingData.forEach((data, user) => {
+            // '-': deleted users, not in AtCoder's results (ABC487's 1st).
+            if (data.performance === '-')
+                return;
             maxPerf = Math.min(maxPerf, data.performance);
             data.performance = maxPerf;
         });

@@ -189,6 +189,9 @@ const getLatestSubmissionStatus = async (contest) => {
     let page = 0;
     let isLastPageToCheck = false;
     while (true) {
+        // AtCoder limits the request rate: a pause between the pages.
+        if (page > 0)
+            await sleep(650);
         const submissionPage = await fetchSubmissionPage(contest, ++page);
 
         // If the first page has no submissions, clear any cached data from the previous account.

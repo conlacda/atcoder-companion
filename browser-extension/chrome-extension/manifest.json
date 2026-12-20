@@ -90,7 +90,7 @@
             "js": [
                 "scripts/rating-predictor/color.js",
                 "scripts/rating-predictor/rating.js",
-                "scripts/rating-predictor/utils.js",
+                "scripts/shared/utils.js",
                 "scripts/rating-predictor/contest.js",
                 "scripts/rating-predictor/standing_table.js",
                 "scripts/rating-predictor/fixed_standing_table.js",

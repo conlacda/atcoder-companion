@@ -61,7 +61,7 @@ class FixedStandingTable extends StandingTable {
                     const rank = this.standings.StandingsData[i].RatedRank;
                     const upPerformance = this.rank2Perf[Math.floor(rank) - 1] ?? 0;
                     const downPerformance = this.rank2Perf[Math.ceil(rank) - 1] ?? 0;
-                    performance = positivize(Math.floor((upPerformance + downPerformance) / 2));
+                    const performance = positivize(Math.floor((upPerformance + downPerformance) / 2));
                     this.perfRatingData.get(this.standings.StandingsData[i].UserScreenName).performance = performance;
                 }
             }

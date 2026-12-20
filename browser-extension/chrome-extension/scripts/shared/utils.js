@@ -80,7 +80,6 @@ const writeLocalStorage = async (key, value) => {
 const fetchWithRetry = async (url, options = {}, retryNum = 10) => {
     let delayMs = 500;
 
-    await sleep(delayMs);
     for (let attempt = 0; attempt < retryNum; attempt++) {
         try {
             const response = await fetch(url, options);
