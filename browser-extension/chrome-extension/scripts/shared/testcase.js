@@ -120,30 +120,30 @@ const humanReadable = (sizeInBytes) => {
  * @returns {Promise<void>}
  */
 const downloadAllTestCases = async (contest, problem) => {
-    const zip = new JSZip();
+    const name = `${contest}-${problem}`;
+    const files = { in: {}, out: {} };
 
     const testcases = await fetchTestCasesList(contest, problem);
     await Promise.all(testcases.map(async tc => {
         const input = await fetchWithRetry(`${SOURCE_PREFIX}/${contest}/${contest}/${problem}/in/${tc.txtfile}`);
-        zip.file(`${contest}-${problem}/in/${tc.txtfile}.txt`, await input.text());
+        files.in[`${tc.txtfile}.txt`] = new Uint8Array(await input.arrayBuffer());
         const output = await fetchWithRetry(`${SOURCE_PREFIX}/${contest}/${contest}/${problem}/out/${tc.txtfile}`);
-        zip.file(`${contest}-${problem}/out/${tc.txtfile}.txt`, await output.text());
+        files.out[`${tc.txtfile}.txt`] = new Uint8Array(await output.arrayBuffer());
     }));
 
-    zip.generateAsync({ type: "blob" })
-        .then(blob => {
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = `${contest}-${problem}.zip`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-        })
-        .catch(error => {
-            console.error("Error generating zip file:", error);
-        });
+    try {
+        const bytes = fflate.zipSync({ [name]: files }, { level: 0 });
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${name}.zip`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+    } catch (error) {
+        console.error('Error generating zip file:', error);
+    }
 }
 
 /**

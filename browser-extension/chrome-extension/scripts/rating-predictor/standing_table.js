@@ -20,24 +20,38 @@ class StandingTable {
 
         // Add cells with new data
         for (let i = 0; i < trows.length - 2; i++) {
-            const confident = (data[i]?.confident === false) ? false : true;
+            const row = trows[i];
+            const result = data[i];
+            const performance = this.appendResultCell(row, result?.performance ? Color.rating(result.performance) : '-');
+            if (result?.confident === false) {
+                performance.title = 'not sure';
+                performance.append('*');
+            }
 
-            const performanceSpan = (data[i]?.performance ? Color.performance(data[i].performance) : '-') + (confident ? '' : '*');
-            trows[i].insertAdjacentHTML('beforeend', `<td class="standings-result ext-added"><p ${confident ? '' : 'title="not sure"'}>${performanceSpan}</p></td>`);
+            const diff = result?.isRated ? Color.diff(result.newRating - result.oldRating) : '-';
+            this.appendResultCell(row, diff);
 
-            const diffSpan = data[i]?.isRated ? Color.diff(data[i].newRating - data[i].oldRating) : '-';
-            trows[i].insertAdjacentHTML('beforeend', `<td class="standings-result ext-added"><p>${diffSpan}</p></td>`);
-
-            let colorChangeSpan = '-';
-            if (data[i]?.isRated)
-                colorChangeSpan = (data[i].oldRating === data[i].newRating) ? Color.rating(data[i].newRating) : Color.colorChange(data[i].oldRating, data[i].newRating);
-            trows[i].insertAdjacentHTML('beforeend', `<td class="standings-result ext-added"><p>${colorChangeSpan}</p></td>`);
+            let colorChange = '-';
+            if (result?.isRated) {
+                const { oldRating, newRating } = result;
+                colorChange = oldRating === newRating ? Color.rating(newRating) : Color.colorChange(oldRating, newRating);
+            }
+            this.appendResultCell(row, colorChange);
         }
 
         // Add header & footer cells
         this.addHeaderAndFooter();
 
         this.observer.observe(this._table, { childList: true, subtree: true });
+    }
+
+    appendResultCell(row, content) {
+        const cell = row.insertCell();
+        cell.className = 'standings-result ext-added';
+        const line = document.createElement('p');
+        line.append(content);
+        cell.append(line);
+        return line;
     }
 
     /**
@@ -92,7 +106,7 @@ class StandingTable {
         const trows = this._table.querySelector('tbody').querySelectorAll('tr:not(.ext-practice-row)');
         for (let i = trows.length - 2; i < trows.length; i++) {
             for (let _ = 0; _ < 3; _++) {
-                trows[i].insertAdjacentHTML('beforeend', '<td class="standings-result ext-added"><p>-</p></td>');
+                this.appendResultCell(trows[i], '-');
             }
         }
     }
