@@ -349,6 +349,22 @@ test.describe('Requests to AtCoder', () => {
         }
     });
 
+    test('Read 5 pages at most per user', async () => {
+        await changeSavedResults('remove');
+        await setFavorites([FAVORITE], true);
+        // Like shared accounts (vjudge1), with thousands of accepted submissions after the contest.
+        for (let pageNumber = 1; pageNumber <= 6; pageNumber++)
+            await fakeSubmissionsPage(pageNumber, Array(20).fill({ time: '2026-12-12 21:00:00+0900', task: 'abc360_g', score: 600 }));
+        try {
+            await openStandings('abc360');
+            await expect.poll(() => cellText(userRow(FAVORITE), TASK_COLUMN.G), { timeout: 20_000 }).toEqual('600* -');
+            await page.waitForTimeout(2000);
+            expect(requests.filter(request => request.user === FAVORITE).map(request => request.page)).toEqual([1, 2, 3, 4, 5]);
+        } finally {
+            await page.unrouteAll();
+        }
+    });
+
     test('Count the submissions from the end of the contest', async () => {
         await changeSavedResults('remove');
         await setFavorites([FAVORITE], true);

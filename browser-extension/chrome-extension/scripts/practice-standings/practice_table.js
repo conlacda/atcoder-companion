@@ -90,6 +90,10 @@ class PracticeTable {
      * @param {Object<string, number>} practicePoints - task => best score after the contest
      */
     renderParticipant(row, user, practicePoints) {
+        // Most rows have nothing to draw, nor anything of ours left from a user Vue showed there before.
+        if (!hasPoints(practicePoints) && !row.querySelector(`.${PRACTICE_SCORE}, .${PRACTICE_TIME}, p[hidden]`))
+            return;
+
         const { TaskInfo: tasks, AdditionalColumns: additionalColumns } = vueStandings.standings;
         const firstTaskCell = 3 + (additionalColumns?.length ?? 0);
         const contestResults = this.contestResults.get(user) ?? {};
@@ -165,7 +169,7 @@ class PracticeTable {
             + `<td class="standings-username" title="Did not join the contest">
                 <a href="/users/${user}" class="username"><span class="user-unrated">${user}</span></a>
             </td>`
-            + `<td class="standings-result" title="${AFTER_CONTEST}"><p><span class="standings-score" style="color: ${GREY}">${toScoreString(total * 100, vueStandings.showInLogScale)}</span></p><p>-</p></td>`
+            + `<td class="standings-result" title="${AFTER_CONTEST}"><p><span class="standings-score" style="color: ${GREY}">${toScoreString(total * 100)}</span></p><p>-</p></td>`
             + emptyCells(additionalCount)
             + taskCells.join('')
             + emptyCells(predictionCount)
@@ -178,7 +182,7 @@ class PracticeTable {
      * @param {number} points
      */
     scoreHtml(user, task, points) {
-        const score = toScoreString(points * 100, vueStandings.showInLogScale);
+        const score = toScoreString(points * 100);
         const url = `/contests/${this.results.contest}/submissions?f.User=${user}&f.Task=${task}`;
         return `<a href="${url}" title="${AFTER_CONTEST}"><span class="standings-ac" style="color: ${GREY}">${score}*</span></a>`;
     }

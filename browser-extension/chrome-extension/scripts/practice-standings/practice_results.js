@@ -6,6 +6,8 @@ const CACHE_MS = 60 * 60 * 1000;
 const KEEP_MS = 24 * 60 * 60 * 1000;
 // Rows per page of AtCoder's submissions.
 const PAGE_SIZE = 20;
+// Pages per user at most: shared accounts like vjudge1 have thousands of submissions.
+const MAX_PAGES = 5;
 
 // What users solved after a contest, saved in localStorage.
 class PracticeResults {
@@ -99,14 +101,14 @@ class PracticeResults {
     }
 
     /**
-     * Reads the accepted submissions, newest first, back to the contest's end.
+     * Reads the accepted submissions, newest first, back to the contest's end (5 pages at most).
      * @param {string} user
      * @returns {Promise<Object<string, number>>} task => best score
      */
     async fetchPoints(user) {
         /** @type {Object<string, number>} */
         const points = {};
-        for (let page = 1; ; page++) {
+        for (let page = 1; page <= MAX_PAGES; page++) {
             const submissions = await this.fetchSubmissions(user, page);
             for (const { time, task, score } of submissions) {
                 if (time < this.contestEnd)
@@ -116,6 +118,7 @@ class PracticeResults {
             if (submissions.length < PAGE_SIZE)
                 return points;
         }
+        return points;
     }
 
     /**
