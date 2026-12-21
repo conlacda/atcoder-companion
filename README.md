@@ -47,6 +47,16 @@ Click one of the ![](images/bug.svg) buttons shown above to open a custom test p
 When generating prediction data, the backend calculates performance using an integer rank. In reality, a rank can be rounded to the nearest 0.5 ([documentation, formula 2](https://www.dropbox.com/scl/fo/kwegqfivzi6poaxrzjv5c/AHjoZ-NKH5T-1h5xG__eUbc?dl=0&e=1&preview=rating.pdf&rlkey=mdcoluspeabxfouitvoqdb8cd)). This difference may cause prediction errors.
 
 ## Development
+### Package the extensions
+
+Run from the repository root with Python 3.
+
+```sh
+python3 browser-extension/package-extension.py
+```
+
+The script creates `atcoder-companion-chrome.zip` and `atcoder-companion-firefox.zip` in `browser-extension/dist/`. Each archive contains the browser's own `manifest.json` at its root.
+
 ### .env
 Before running the tests, copy `.env.example` to `.env`, then add your AtCoder account credentials.
 

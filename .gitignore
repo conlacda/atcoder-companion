@@ -1,3 +1,4 @@
 .idea
 actions-runner/
+/browser-extension/dist/
 *.txt
