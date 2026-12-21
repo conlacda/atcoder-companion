@@ -33,8 +33,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: latest
-          cache: npm
-          cache-dependency-path: browser-extension/chrome-extension-test/package-lock.json
+          # npm reuses the self-hosted runner's local cache.
+          package-manager-cache: false
 
       - name: Install dependencies
         run: npm ci
