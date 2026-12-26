@@ -63,6 +63,10 @@ const I18N_MESSAGES = {
         ja: '問題名を推定難易度で色分けする (過去のコンテスト)',
     },
     taskDifficultyVirtual: { en: 'Hide the colors during a virtual contest', ja: 'バーチャル参加中は色を隠す' },
+    printPageSubmit: {
+        en: 'Show a submit button after each task on the "Tasks for printing" page',
+        ja: '「印刷用問題文」ページの各問題の最後に提出ボタンを表示',
+    },
     standings: { en: 'Standings', ja: '順位表' },
     practiceSolves: {
         en: 'Show what you and your favorites solved after the contest',

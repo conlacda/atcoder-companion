@@ -10,7 +10,8 @@ const DEFAULT_USER_SETTINGS = {
     showDownloadTestcasesButton: 1,
     showPracticeSolves: 0,
     showTaskDifficulty: 0,
-    hideTaskDifficultyInVirtual: 1
+    hideTaskDifficultyInVirtual: 1,
+    showPrintPageSubmit: 0
 };
 
 /**

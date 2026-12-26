@@ -18,7 +18,8 @@ const DEFAULT_USER_SETTINGS = {
     showDownloadTestcasesButton: 1,
     showPracticeSolves: 0,
     showTaskDifficulty: 0,
-    hideTaskDifficultyInVirtual: 1
+    hideTaskDifficultyInVirtual: 1,
+    showPrintPageSubmit: 0
 };
 
 (async () => {
@@ -45,6 +46,7 @@ const DEFAULT_USER_SETTINGS = {
         userSettings.showTaskDifficulty = document.getElementById('show-task-difficulty').checked ? 1 : 0;
         userSettings.hideTaskDifficultyInVirtual = document.getElementById('hide-task-difficulty-in-virtual').checked ? 1 : 0;
         updateVirtualOption();
+        userSettings.showPrintPageSubmit = document.getElementById('show-print-page-submit').checked ? 1 : 0;
         writeLocalStorage(USER_SETTING_KEY, JSON.stringify(userSettings));
     });
 
@@ -62,4 +64,5 @@ const DEFAULT_USER_SETTINGS = {
     document.getElementById('show-task-difficulty').checked = userSettings.showTaskDifficulty;
     document.getElementById('hide-task-difficulty-in-virtual').checked = userSettings.hideTaskDifficultyInVirtual;
     updateVirtualOption();
+    document.getElementById('show-print-page-submit').checked = userSettings.showPrintPageSubmit;
 })();

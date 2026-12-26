@@ -1,10 +1,13 @@
 /**
  * Add AtCoder's "Submit" link at the end of each task of the print page. It opens a new tab: users
- * keep this page open to read all the tasks, even when the connection is lost.
+ * keep this page open to read all the tasks, even when the connection is lost. Off by default.
  * The page shows the letters of the tasks but not their IDs, so the links come from the task list,
  * which has them when the user can submit.
  */
 (async () => {
+    if (!(await getUserSettings()).showPrintPageSubmit)
+        return;
+
     const contest = window.location.pathname.split('/')[2];
     const response = await fetchWithRetry(`/contests/${contest}/tasks`);
     const taskList = new DOMParser().parseFromString(await response.text(), 'text/html');

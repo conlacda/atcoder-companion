@@ -29,7 +29,7 @@ The colors are hidden during a virtual contest, so they do not spoil the difficu
 During a virtual contest, AtCoder's clock shows the remaining time, like in a contest, with a small "Virtual contest" above it.
 
 ### Submit from the print page
-Each task of the print page (`/tasks_print`) ends with a link to submit, in a new tab: the page stays open.
+Each task of the print page (`/tasks_print`) ends with a link to submit, in a new tab: the page stays open. Turn it on in the popup.
 
 ### Solved problem status
 ![mark-solved-problems.png](images/mark-solved-problems.png)

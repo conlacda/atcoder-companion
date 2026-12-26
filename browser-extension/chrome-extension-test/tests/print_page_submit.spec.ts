@@ -6,6 +6,8 @@ require('dotenv').config({ path: './.env' });
 test.describe.configure({ mode: 'serial' });
 
 let page: Page;
+let popupUrl: string;
+let originalSetting: boolean;
 const PRINT_PAGE = 'https://atcoder.jp/contests/abc042/tasks_print';
 // C and D are ARC058's A and B.
 const TASKS = [['A', 'abc042_a'], ['B', 'abc042_b'], ['C', 'arc058_a'], ['D', 'arc058_b']];
@@ -18,8 +20,20 @@ const mockTaskList = (canSubmit: boolean) => page.route('https://atcoder.jp/cont
         <td>${canSubmit ? `<a href="/contests/abc042/submit?taskScreenName=${task}">Submit</a>` : ''}</td></tr>`).join('')}</tbody></table></div>`,
 }));
 
-test.beforeAll(async ({ sharedContext: context }) => {
+const saveSetting = async (on: boolean) => {
+    await page.goto(popupUrl);
+    await page.locator('#show-print-page-submit').setChecked(on);
+};
+
+test.beforeAll(async ({ sharedContext: context, extensionId }) => {
     page = await context.newPage();
+    popupUrl = `chrome-extension://${extensionId}/index.html`;
+    await page.goto(popupUrl);
+    originalSetting = await page.locator('#show-print-page-submit').isChecked();
+});
+
+test.beforeEach(async () => {
+    await saveSetting(true);
 });
 
 test.afterEach(async () => {
@@ -27,7 +41,22 @@ test.afterEach(async () => {
 });
 
 test.afterAll(async () => {
+    await saveSetting(originalSetting);
     await page.close();
+});
+
+test('The setting is off by default, and nothing is added nor asked then', async () => {
+    await page.goto(popupUrl);
+    expect(await page.evaluate('DEFAULT_USER_SETTINGS.showPrintPageSubmit')).toEqual(0);
+
+    await saveSetting(false);
+    let requests = 0;
+    await mockTaskList(true);
+    page.on('request', request => requests += request.url() === 'https://atcoder.jp/contests/abc042/tasks' ? 1 : 0);
+    await page.goto(PRINT_PAGE);
+    await page.waitForTimeout(1000);
+    await expect(page.locator('.ext-submit')).toHaveCount(0);
+    expect(requests).toEqual(0);
 });
 
 test('Each task ends with AtCoder\'s Submit link, and nothing else is added', async () => {
