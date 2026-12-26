@@ -10,6 +10,8 @@
 
 The extension is in English and Japanese: it follows the language you chose on AtCoder.
 
+The "Settings & explanations" button of the popup opens a page that shows AtCoder with each setting OFF and ON.
+
 ### Rating prediction
 Accurately predicts your rating during an ongoing contest.
 
@@ -71,6 +73,13 @@ python3 browser-extension/package-extension.py
 ```
 
 The script creates `atcoder-companion-chrome.zip` and `atcoder-companion-firefox.zip` in `browser-extension/dist/`. Each archive contains the browser's own `manifest.json` at its root.
+
+### Settings
+All the settings are in `browser-extension/chrome-extension/scripts/settings/settings.js`. To take the screenshots of the settings page again, run this in `browser-extension/chrome-extension-test` (needs Python's Pillow):
+
+```sh
+xvfb-run -a node tools/settings_screenshots.cjs
+```
 
 ### .env
 Before running the tests, copy `.env.example` to `.env`, then add your AtCoder account credentials.

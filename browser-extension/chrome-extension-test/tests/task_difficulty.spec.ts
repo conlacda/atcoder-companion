@@ -21,7 +21,7 @@ const DIFFICULTIES = { abc489_a: -2132, abc489_b: 799, abc489_d: 821, abc489_e: 
 const COLORS = ['user-gray', 'user-brown', '', 'user-green', 'user-cyan', 'user-orange', 'user-red'];
 
 const saveSetting = async (on: boolean, hideInVirtual = true) => {
-    await page.goto(`chrome-extension://${_extensionId}/index.html`);
+    await page.goto(`chrome-extension://${_extensionId}/settings.html`);
     // The second option can only be changed when the first one is on.
     await page.locator('#show-task-difficulty').setChecked(true);
     await page.locator('#hide-task-difficulty-in-virtual').setChecked(hideInVirtual);
@@ -44,7 +44,7 @@ const taskNames = () => page.locator('#main-container table tbody a[href*="/task
 test.beforeAll(async ({ sharedContext: context, extensionId }) => {
     page = await context.newPage();
     _extensionId = extensionId;
-    await page.goto(`chrome-extension://${_extensionId}/index.html`);
+    await page.goto(`chrome-extension://${_extensionId}/settings.html`);
     originalSetting = await page.locator('#show-task-difficulty').isChecked();
     originalHideInVirtual = await page.locator('#hide-task-difficulty-in-virtual').isChecked();
     await page.route('https://raw.githubusercontent.com/**/task_difficulties/abc/abc489.json', route => {
@@ -70,7 +70,7 @@ test.afterAll(async () => {
 });
 
 test('The setting is off by default', async () => {
-    await page.goto(`chrome-extension://${_extensionId}/index.html`);
+    await page.goto(`chrome-extension://${_extensionId}/settings.html`);
     expect(await page.evaluate('DEFAULT_USER_SETTINGS.showTaskDifficulty')).toEqual(0);
     expect(await page.evaluate('DEFAULT_USER_SETTINGS.hideTaskDifficultyInVirtual')).toEqual(1);
 });

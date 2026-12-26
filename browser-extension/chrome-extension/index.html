@@ -10,66 +10,16 @@
 <body>
     <div class="header">
         <img src="icons/icon-32.png" alt="">
-        <h1>Atcoder Companion</h1>
+        <h1>Atcoder Companion <small id="version"></small></h1>
     </div>
 
-    <fieldset name="testcase-size-form">
-        <legend data-i18n="settings">Settings</legend>
-
-        <h2 data-i18n="testCases">Test cases</h2>
-        <label class="option" for="testcase-size-0">
-            <input type="radio" id="testcase-size-0" name="testcase-size" value="0" checked>
-            <span data-i18n="testCasesSample">Show sample test cases only</span>
-        </label>
-        <label class="option" for="testcase-size-512">
-            <input type="radio" id="testcase-size-512" name="testcase-size" value="512">
-            <span data-i18n="testCasesSmall">Show small test cases (&lt;=512KB)</span>
-        </label>
-        <label class="option" for="testcase-size-100000000000000">
-            <input type="radio" id="testcase-size-100000000000000" name="testcase-size" value="100000000000000">
-            <span data-i18n="testCasesAll">Show all test cases</span>
-        </label>
-
-        <h2 data-i18n="prediction">Performance &amp; rating prediction</h2>
-        <label class="option" for="prediction-0">
-            <input type="radio" id="prediction-0" name="prediction" value="0" checked>
-            <span data-i18n="predictionAlways">Always show predictions</span>
-        </label>
-        <label class="option" for="prediction-1">
-            <input type="radio" id="prediction-1" name="prediction" value="1">
-            <span data-i18n="predictionPast">Past contests only</span>
-        </label>
-        <label class="option" for="prediction-2">
-            <input type="radio" id="prediction-2" name="prediction" value="2">
-            <span data-i18n="predictionDisabled">Disable this feature</span>
-        </label>
-
-        <h2 data-i18n="tasks">Tasks</h2>
-        <label class="option" for="show-task-difficulty">
-            <input type="checkbox" id="show-task-difficulty" name="show-task-difficulty">
-            <span data-i18n="taskDifficulty">Color task names by estimated difficulty (past contests)</span>
-        </label>
-        <label class="option sub-option" for="hide-task-difficulty-in-virtual">
-            <input type="checkbox" id="hide-task-difficulty-in-virtual" name="hide-task-difficulty-in-virtual" checked>
-            <span data-i18n="taskDifficultyVirtual">Hide the colors during a virtual contest</span>
-        </label>
-        <label class="option" for="show-print-page-submit">
-            <input type="checkbox" id="show-print-page-submit" name="show-print-page-submit">
-            <span data-i18n="printPageSubmit">Show a submit button after each task on the &quot;Tasks for printing&quot; page</span>
-        </label>
-
-        <h2 data-i18n="standings">Standings</h2>
-        <label class="option" for="show-practice-solves">
-            <input type="checkbox" id="show-practice-solves" name="show-practice-solves">
-            <span data-i18n="practiceSolves">Show what you and your favorites solved after the contest</span>
-        </label>
-
-        <h2 data-i18n="other">Other</h2>
-        <label class="option" for="show-download-testcases-button">
-            <input type="checkbox" id="show-download-testcases-button" name="show-download-testcases-button">
-            <span data-i18n="downloadButton">Show download testcases button</span>
-        </label>
-    </fieldset>
+    <!-- The settings are added by settings.js. -->
+    <div id="settings" class="card">
+        <details id="all-settings">
+            <summary><span class="closed" data-i18n="showAllSettings">Show all settings</span><span class="opened" data-i18n="showFewerSettings">Show fewer settings</span></summary>
+        </details>
+    </div>
+    <button type="button" id="open-settings-page" data-i18n="settingsPage">Settings &amp; explanations</button>
 
     <div class="footer">
         <a href="https://github.com/conlacda/atcoder-companion" target="_blank" rel="noreferrer" data-i18n="source">Source on GitHub</a>
@@ -78,7 +28,9 @@
                 target="_blank" rel="noreferrer" data-i18n="reportBug">Report it on GitHub</a></span>
     </div>
     <script src="scripts/shared/i18n.js"></script>
-    <script src="scripts/popup.js"></script>
+    <script src="scripts/shared/utils.js"></script>
+    <script src="scripts/shared/user_settings.js"></script>
+    <script src="scripts/settings/settings.js"></script>
 </body>
 
 </html>

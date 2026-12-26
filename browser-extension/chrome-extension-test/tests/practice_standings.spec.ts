@@ -31,7 +31,7 @@ const RESTORED_KEYS = '^(fav|show_fav_only|show_fav_btn|practice-results:.*)$';
 let requests: { time: number, user: string, page: number }[] = [];
 
 const saveSettings = async (settings: { practice: boolean, prediction?: number }) => {
-    await page.goto(`chrome-extension://${_extensionId}/index.html`);
+    await page.goto(`chrome-extension://${_extensionId}/settings.html`);
     await page.locator('#show-practice-solves').setChecked(settings.practice);
     if (settings.prediction !== undefined)
         await page.locator(`#prediction-${settings.prediction}`).click();
@@ -443,7 +443,7 @@ test.describe('Requests to AtCoder', () => {
 });
 
 test('The setting is off by default, and the popup saves it', async () => {
-    await page.goto(`chrome-extension://${_extensionId}/index.html`);
+    await page.goto(`chrome-extension://${_extensionId}/settings.html`);
     expect(await page.evaluate('DEFAULT_USER_SETTINGS.showPracticeSolves')).toEqual(0);
 
     for (const practice of [false, true]) {

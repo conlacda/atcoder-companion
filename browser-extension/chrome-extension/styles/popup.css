@@ -37,20 +37,18 @@ h1 {
     font-weight: 700;
 }
 
-fieldset {
-    min-width: 0;
-    margin: 0;
+h1 small {
+    margin-left: 2px;
+    color: #6b7280;
+    font-size: 50%;
+    font-weight: 400;
+}
+
+.card {
     padding: 14px;
     border: 1px solid #dbe3ef;
     border-radius: 8px;
     background: #ffffff;
-}
-
-legend {
-    padding: 0 6px;
-    color: #374151;
-    font-size: 13px;
-    font-weight: 700;
 }
 
 h2 {
@@ -60,8 +58,51 @@ h2 {
     font-weight: 700;
 }
 
-h2:first-of-type {
+.card > section:first-child h2 {
     margin-top: 0;
+}
+
+summary,
+button {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    color: #1f2937;
+    background: #f8fafc;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+}
+
+summary:hover,
+button:hover {
+    background: #eef2f7;
+}
+
+summary::after {
+    content: ' ▾';
+}
+
+details[open] > summary::after {
+    content: ' ▴';
+}
+
+details[open] .closed,
+details:not([open]) .opened {
+    display: none;
+}
+
+button {
+    color: #ffffff;
+    border-color: #2563eb;
+    background: #2563eb;
+}
+
+button:hover {
+    background: #1d4ed8;
 }
 
 .option {
@@ -90,7 +131,9 @@ h2:first-of-type {
     color: #9ca3af;
 }
 
-input:focus-visible {
+input:focus-visible,
+summary:focus-visible,
+button:focus-visible {
     outline: 2px solid #93c5fd;
     outline-offset: 2px;
 }

@@ -36,13 +36,13 @@ test('Each text has both languages', async () => {
 test('A task page is in AtCoder\'s language, then the popup too', async () => {
     const downloadButton = page.locator('#dltc');
     for (const [language, download, settings] of [
-        ['ja', /^すべてのテストケースをダウンロード \([\d.]+[KM]?B\)$/, '設定'],
-        ['en', /^Download all test cases \([\d.]+[KM]?B\)$/, 'Settings'],
+        ['ja', /^すべてのテストケースをダウンロード \([\d.]+[KM]?B\)$/, '設定と説明'],
+        ['en', /^Download all test cases \([\d.]+[KM]?B\)$/, 'Settings & explanations'],
     ] as const) {
         await openIn(language, TASK_WITH_TEST_CASES);
         await expect(downloadButton).toHaveText(download);
         await page.goto(popupUrl);
-        await expect(page.locator('legend')).toHaveText(settings);
+        await expect(page.locator('#open-settings-page')).toHaveText(settings);
         await expect(page.locator('html')).toHaveAttribute('lang', language);
     }
 });
