@@ -1,62 +1,49 @@
-* {
-    box-sizing: border-box;
-}
-
-html {
-    color-scheme: light;
-}
-
 body {
-    width: 340px;
-    margin: 0;
-    padding: 14px;
-    color: #1f2937;
-    background: #f8fafc;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 14px;
-    line-height: 1.4;
-}
-
-a {
-    color: #2563eb;
-    text-decoration: none;
-}
-
-a:hover {
-    text-decoration: underline;
-}
-
-.header {
     display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
-    white-space: nowrap;
+    width: max-content;
 }
 
-.header img {
-    width: 26px;
-    height: 26px;
-    flex: 0 0 auto;
+main {
+    width: 340px;
+    padding: 14px;
 }
 
-.header a {
-    margin-left: auto;
-    font-size: 12px;
+#picture {
+    width: 440px;
+    padding: 14px 0 14px 14px;
 }
 
-h1 {
-    margin: 0;
-    color: #111827;
-    font-size: 16px;
-    font-weight: 700;
+#picture[hidden] {
+    display: none;
 }
 
-h1 small {
-    margin-left: 2px;
-    color: #6b7280;
-    font-size: 50%;
-    font-weight: 400;
+/* The picture under the settings. */
+body.narrow {
+    display: block;
+    width: 340px;
+}
+
+.narrow #picture {
+    width: auto;
+    padding: 0 14px 14px;
+}
+
+#picture h2 {
+    margin: 2px 0 6px;
+    font-size: 15px;
+}
+
+#picture p {
+    margin: 0 0 10px;
+    color: #334155;
+    font-size: 13px;
+}
+
+#picture img {
+    display: block;
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
 }
 
 .card {
@@ -64,13 +51,6 @@ h1 small {
     border: 1px solid #dbe3ef;
     border-radius: 8px;
     background: #ffffff;
-}
-
-.row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 36px;
 }
 
 .card .row:not(:first-child):not(.sub-row) {
@@ -88,62 +68,16 @@ h1 small {
     margin-left: auto;
 }
 
-.row label {
-    cursor: pointer;
+.footer {
+    display: flex;
+    gap: 14px;
+    margin-top: 10px;
+    font-size: 12px;
 }
 
-.row:has(:disabled) label {
-    color: #9ca3af;
-    cursor: default;
-}
-
-select {
-    padding: 3px 4px;
-    border: 1px solid #cbd5e1;
-    border-radius: 5px;
-    color: inherit;
-    background: #ffffff;
-    font: inherit;
-    font-size: 13px;
-}
-
-/* A switch. */
-input[type="checkbox"] {
-    position: relative;
-    flex: none;
-    width: 32px;
-    height: 18px;
-    margin: 0;
-    border-radius: 9px;
-    background: #cbd5e1;
-    appearance: none;
-    cursor: pointer;
-    transition: background 0.15s;
-}
-
-input[type="checkbox"]::after {
-    content: '';
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: #ffffff;
-    transition: left 0.15s;
-}
-
-input[type="checkbox"]:checked {
-    background: #2563eb;
-}
-
-input[type="checkbox"]:checked::after {
-    left: 16px;
-}
-
-input[type="checkbox"]:disabled {
-    opacity: 0.45;
-    cursor: default;
+.header a {
+    margin-left: auto;
+    font-size: 12px;
 }
 
 .info {
@@ -160,40 +94,8 @@ input[type="checkbox"]:disabled {
 }
 
 .info:hover,
-.info[aria-expanded="true"] {
+.info.open {
     border-color: #2563eb;
     color: #ffffff;
     background: #2563eb;
-}
-
-.explanation {
-    margin: 0 -4px 10px;
-    padding: 8px;
-    border-radius: 6px;
-    background: #eff6ff;
-}
-
-.explanation p {
-    margin: 0 0 6px;
-    color: #334155;
-    font-size: 12px;
-}
-
-.explanation img {
-    display: block;
-    width: 100%;
-    border: 1px solid #cbd5e1;
-    border-radius: 3px;
-}
-
-:is(a, button, select, input):focus-visible {
-    outline: 2px solid #93c5fd;
-    outline-offset: 2px;
-}
-
-.footer {
-    display: flex;
-    gap: 14px;
-    margin-top: 10px;
-    font-size: 12px;
 }

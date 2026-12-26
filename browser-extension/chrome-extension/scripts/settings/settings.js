@@ -42,26 +42,56 @@ const createScreenshot = (setting, state) => createElement('img', {
     alt: `${i18n(setting.name)} (${state.toUpperCase()})`,
 });
 
-/** In the popup: "?" opens the explanation under its setting, and closes the others. */
+/**
+ * In the popup: pointing at "?" shows a big picture beside the settings. Nothing can be drawn outside
+ * a popup, but it grows with its content (to 800 x 600 at most). It is attached to its right side, so
+ * the picture is on the left: the settings do not move under the mouse.
+ */
 const createPopupSetting = (setting) => {
-    const explanation = createElement('div', { className: 'explanation', id: `explanation-${setting.id}`, hidden: true });
-    const button = createElement('button', { type: 'button', className: 'info', textContent: '?', title: i18n('whatIsIt'), ariaLabel: `${i18n(setting.name)}: ${i18n('whatIsIt')}` });
-    button.setAttribute('aria-controls', explanation.id);
-    button.setAttribute('aria-expanded', 'false');
-    button.addEventListener('click', () => {
-        const opens = explanation.hidden;
-        for (const other of document.querySelectorAll('.explanation'))
-            other.hidden = true;
-        for (const other of document.querySelectorAll('.info'))
-            other.setAttribute('aria-expanded', 'false');
-        if (!opens)
-            return;
-        if (!explanation.hasChildNodes())
-            explanation.append(createElement('p', { textContent: i18n(setting.explanation) }), createScreenshot(setting, 'on'));
-        explanation.hidden = false;
-        button.setAttribute('aria-expanded', 'true');
-    });
-    return [createRow(setting, button), explanation];
+    const button = createElement('button', { type: 'button', className: 'info', textContent: '?' });
+    button.setAttribute('aria-label', `${i18n(setting.name)}: ${i18n('whatIsIt')}`);
+    button.addEventListener('mouseenter', () => showPicture(setting, button));
+    button.addEventListener('mouseleave', hidePictureSoon);
+    // With the keyboard.
+    button.addEventListener('focus', () => button.matches(':focus-visible') && showPicture(setting, button));
+    button.addEventListener('blur', hidePictureSoon);
+    return [createRow(setting, button)];
+};
+
+// The popup takes a moment to grow: until then, the settings are not under the mouse.
+const GROWING_MS = 600;
+let hideTimer;
+let openedAt = 0;
+
+const showPicture = (setting, button) => {
+    clearTimeout(hideTimer);
+    document.querySelector('.info.open')?.classList.remove('open');
+    button.classList.add('open');
+    const picture = document.getElementById('picture');
+    if (picture.hidden) {
+        openedAt = Date.now();
+        // In a narrow window, there is no room beside the settings.
+        setTimeout(() => {
+            if (!picture.hidden && window.innerWidth < document.body.scrollWidth) {
+                document.body.classList.add('narrow');
+                document.querySelector('main').after(picture);
+            }
+        }, GROWING_MS);
+    }
+    picture.replaceChildren(
+        createElement('h2', { textContent: i18n(setting.name) }),
+        createElement('p', { textContent: i18n(setting.explanation) }),
+        createScreenshot(setting, 'on'));
+    picture.hidden = false;
+};
+
+/** Not at once: the mouse may go to another "?", or to the picture. */
+const hidePictureSoon = () => {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+        document.querySelector('.info.open')?.classList.remove('open');
+        document.getElementById('picture').hidden = true;
+    }, Math.max(250, openedAt + GROWING_MS + 200 - Date.now()));
 };
 
 /** In the page: the explanation and the two screenshots. */
@@ -93,6 +123,14 @@ const showSettings = (userSettings) => {
     const settingsPageLink = document.getElementById('open-settings-page');
     const isPopup = Boolean(settingsPageLink);
     document.getElementById('settings').append(...SETTINGS.flatMap(isPopup ? createPopupSetting : createPageSetting));
+    if (isPopup) {
+        const picture = document.getElementById('picture');
+        picture.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+        picture.addEventListener('mouseleave', hidePictureSoon);
+        // Ready before the mouse comes.
+        for (const setting of SETTINGS)
+            createScreenshot(setting, 'on');
+    }
     settingsPageLink?.addEventListener('click', async (event) => {
         event.preventDefault();
         await chrome.runtime.openOptionsPage();

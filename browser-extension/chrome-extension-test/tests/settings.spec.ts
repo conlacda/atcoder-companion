@@ -31,33 +31,79 @@ test.afterAll(async () => {
     await page.close();
 });
 
-test('The popup shows its version and all the settings, with pictures behind "?"', async () => {
-    await page.setViewportSize({ width: 340, height: 600 });
+test('The popup shows its version and all the settings, with a big picture beside them for each "?"', async () => {
+    // The most that Chrome and Firefox show of a popup.
+    await page.setViewportSize({ width: 800, height: 600 });
     await page.goto(popupUrl);
     const version = await page.evaluate(() => chrome.runtime.getManifest().version);
     await expect(page.locator('h1')).toHaveText(`Atcoder Companion v${version}`);
-    await expect(page.locator('.row')).toHaveCount(7);
-    await expect(page.locator('.explanation:visible')).toHaveCount(0);
 
+    const picture = page.locator('#picture');
+    const size = () => page.evaluate(() => [document.body.offsetWidth, document.body.offsetHeight]);
     for (const language of ['en', 'ja']) {
         await page.evaluate(language => chrome.storage.local.set({ language }), language);
+        await page.mouse.move(790, 590);
         await page.reload();
         await expect(page.locator('.info')).toHaveCount(7);
-        for (const info of await page.locator('.info').all()) {
-            await info.click();
-            // One at a time.
-            await expect(page.locator('.explanation:visible')).toHaveCount(1);
-            await expect(page.locator('.info[aria-expanded="true"]')).toHaveCount(1);
-            await expect(page.locator('.explanation:visible p')).not.toBeEmpty();
-            await expect.poll(() => page.locator('.explanation:visible img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-            // Chrome and Firefox cut popups at 600 pixels. Each setting is on one line.
-            expect(await page.evaluate(() => document.body.offsetHeight)).toBeLessThanOrEqual(600);
-            expect(await page.locator('.row label').evaluateAll(labels => labels.every(label => (label as HTMLElement).offsetHeight < 30))).toBe(true);
+        await expect(picture).toBeHidden();
+        const [width, height] = await size();
+        expect(width).toEqual(340);
+        // Each setting is on one line.
+        expect(await page.locator('.row label').evaluateAll(labels => labels.every(label => (label as HTMLElement).offsetHeight < 30))).toBe(true);
+
+        for (const [index, info] of (await page.locator('.info').all()).entries()) {
+            // The popup is attached to its right side: the page moves like it.
+            await info.dispatchEvent('mouseenter');
+            await expect(picture).toBeVisible();
+            await expect(picture.locator('h2')).toHaveText(await page.locator('.row label').nth(index).innerText());
+            await expect(picture.locator('p')).not.toBeEmpty();
+            await expect.poll(() => picture.locator('img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+            expect((await picture.locator('img').boundingBox())!.width).toBeGreaterThan(400);
+            await expect(page.locator('.info.open')).toHaveCount(1);
+            const [openWidth, openHeight] = await size();
+            expect(openWidth).toBeLessThanOrEqual(800);
+            expect(openHeight).toBeLessThanOrEqual(Math.max(height, 400));
+            await info.dispatchEvent('mouseleave');
         }
-        await page.locator('.info').last().click();
-        await expect(page.locator('.explanation:visible')).toHaveCount(0);
+        await expect(picture).toBeHidden();
+        await expect(page.locator('.info.open')).toHaveCount(0);
     }
     await page.evaluate(() => chrome.storage.local.set({ language: 'en' }));
+    await page.setViewportSize({ width: 1280, height: 720 });
+});
+
+test('The picture stays under the mouse, and works with the keyboard', async () => {
+    await page.goto(popupUrl);
+    const picture = page.locator('#picture');
+    await page.locator('.info').first().dispatchEvent('mouseenter');
+    await page.locator('.info').first().dispatchEvent('mouseleave');
+    await picture.hover();
+    await page.waitForTimeout(500);
+    await expect(picture).toBeVisible();
+    await page.mouse.move(1200, 700);
+    await expect(picture).toBeHidden();
+
+    await page.locator('#open-settings-page').focus();
+    await page.keyboard.press('Tab');
+    await expect(picture.locator('h2')).toHaveText('Rating prediction');
+    await page.keyboard.press('Tab'); // Its list.
+    await expect(picture).toBeHidden();
+});
+
+test('Without room beside the settings, the picture is under them', async () => {
+    await page.setViewportSize({ width: 490, height: 600 });
+    await page.goto(popupUrl);
+    for (const info of await page.locator('.info').all()) {
+        await info.dispatchEvent('mouseenter');
+        await expect(page.locator('body')).toHaveClass('narrow');
+        const settings = (await page.locator('main').boundingBox())!;
+        const picture = (await page.locator('#picture').boundingBox())!;
+        expect(settings.x).toEqual(0);
+        expect(picture.y).toBeGreaterThanOrEqual(settings.y + settings.height);
+        await expect.poll(() => page.locator('#picture img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+        expect(await page.evaluate(() => document.body.offsetHeight)).toBeLessThanOrEqual(600);
+        await info.dispatchEvent('mouseleave');
+    }
     await page.setViewportSize({ width: 1280, height: 720 });
 });
 

@@ -4,24 +4,30 @@
 <head>
     <meta charset="UTF-8">
     <title>Atcoder Companion</title>
+    <link rel="stylesheet" href="styles/common.css">
     <link rel="stylesheet" href="styles/popup.css">
 </head>
 
 <body>
-    <div class="header">
-        <img src="icons/icon-32.png" alt="">
-        <h1>Atcoder Companion <small id="version"></small></h1>
-        <a href="settings.html" id="open-settings-page"><span data-i18n="explanations">Explanations</span> ↗</a>
-    </div>
+    <aside id="picture" hidden></aside>
 
-    <!-- The settings are added by settings.js. -->
-    <div id="settings" class="card"></div>
+    <main>
+        <div class="header">
+            <img src="icons/icon-32.png" alt="">
+            <h1>Atcoder Companion <small id="version"></small></h1>
+            <a href="settings.html" id="open-settings-page"><span data-i18n="explanations">Explanations</span> ↗</a>
+        </div>
 
-    <div class="footer">
-        <a href="https://github.com/conlacda/atcoder-companion" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="https://github.com/conlacda/atcoder-testcases" target="_blank" rel="noreferrer" data-i18n="archive">Test case archive</a>
-        <a href="https://github.com/conlacda/atcoder-companion/issues/new?title=Bug%20report%3A%20" target="_blank" rel="noreferrer" data-i18n="reportBug">Report a bug</a>
-    </div>
+        <!-- The settings are added by settings.js. -->
+        <div id="settings" class="card"></div>
+
+        <div class="footer">
+            <a href="https://github.com/conlacda/atcoder-companion" target="_blank" rel="noreferrer">GitHub</a>
+            <a href="https://github.com/conlacda/atcoder-testcases" target="_blank" rel="noreferrer" data-i18n="archive">Test case archive</a>
+            <a href="https://github.com/conlacda/atcoder-companion/issues/new?title=Bug%20report%3A%20" target="_blank" rel="noreferrer" data-i18n="reportBug">Report a bug</a>
+        </div>
+    </main>
+
     <script src="scripts/shared/i18n.js"></script>
     <script src="scripts/shared/utils.js"></script>
     <script src="scripts/shared/user_settings.js"></script>
