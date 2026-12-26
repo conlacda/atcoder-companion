@@ -130,7 +130,8 @@
             "matches": [
                 "*://atcoder.jp/contests/*/tasks",
                 "*://atcoder.jp/contests/*/tasks/*",
-                "*://atcoder.jp/contests/*/tasks?*"
+                "*://atcoder.jp/contests/*/tasks?*",
+                "*://atcoder.jp/contests/*/tasks_print*"
             ],
             "run_at": "document_idle",
             "world": "MAIN"

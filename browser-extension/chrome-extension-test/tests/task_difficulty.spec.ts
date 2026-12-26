@@ -111,6 +111,22 @@ test('Color the title of a task page, not its buttons', async () => {
     await expect(page.locator('span.h2 a.btn').first()).toHaveCSS('color', 'rgb(51, 51, 51)');
 });
 
+test('Color the titles of the print page', async () => {
+    const titles = () => page.locator('#main-container span.h2').evaluateAll(titles => titles.map(title => title.className.replace(/^h2 ?/, '')));
+    await saveSetting(true);
+    await page.goto('https://atcoder.jp/contests/abc489/tasks_print');
+    await expect.poll(titles).toEqual(COLORS);
+
+    // C and D are ARC058's A and B.
+    await page.route('https://raw.githubusercontent.com/**/task_difficulties/abc/abc042.json', route => route.fulfill({
+        json: { abc042_a: 100, abc042_b: 500, arc058_a: 900, arc058_b: 1700 },
+        headers: { 'Access-Control-Allow-Origin': '*' },
+    }));
+    await page.goto('https://atcoder.jp/contests/abc042/tasks_print');
+    await expect.poll(titles).toEqual(['user-gray', 'user-brown', 'user-green', 'user-blue']);
+    await page.evaluate(() => localStorage.removeItem('task-difficulty:abc042'));
+});
+
 test('Load the difficulties again after 3 days only', async () => {
     const openTasks = async () => {
         await page.goto('https://atcoder.jp/contests/abc489/tasks');

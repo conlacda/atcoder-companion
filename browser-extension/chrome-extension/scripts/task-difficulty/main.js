@@ -1,6 +1,6 @@
 /**
- * Color the task names of past contests by their estimated difficulty, on the task list and the
- * task pages, when the setting is on.
+ * Color the task names of past contests by their estimated difficulty, on the task list, the task
+ * pages and the print page, when the setting is on.
  */
 (async () => {
     const meta = document.querySelector('meta[name="user_settings_ext_added"]');
@@ -8,11 +8,11 @@
     if (!settings.showTaskDifficulty)
         return;
 
-    const page = /^\/contests\/([a-z0-9][a-z0-9_-]*)\/tasks(?:\/([\w-]+))?\/?$/.exec(location.pathname);
+    const page = /^\/contests\/([a-z0-9][a-z0-9_-]*)\/tasks(_print)?(?:\/([\w-]+))?\/?$/.exec(location.pathname);
     if (!page || typeof getServerTime !== 'function' || typeof endTime === 'undefined' || !getServerTime().isAfter(endTime))
         return;
 
-    const [, contest, task] = page;
+    const [, contest, print, task] = page;
     if (contest.startsWith('ahc') || window.isHeuristic === true)
         return;
 
@@ -88,11 +88,25 @@
         return;
     }
 
-    // Each row links to its task twice: the letter, then the name.
-    const taskPath = '/contests/' + contest + '/tasks/';
-    for (const row of document.querySelectorAll('#main-container table tbody tr')) {
-        const name = Array.from(row.querySelectorAll('a')).filter(link => link.pathname.startsWith(taskPath))[1];
-        if (name)
-            colorByDifficulty(name, name.pathname.slice(taskPath.length).replace(/\/$/, ''));
+    // Each row of the task list links to its task twice: the letter, then the name.
+    const tasksOf = taskList => {
+        const taskPath = '/contests/' + contest + '/tasks/';
+        return Array.from(taskList.querySelectorAll('#main-container table tbody tr'), row => {
+            const [letter, name] = Array.from(row.querySelectorAll('a')).filter(link => link.pathname.startsWith(taskPath));
+            return name && { letter: letter.textContent.trim(), name, id: name.pathname.slice(taskPath.length).replace(/\/$/, '') };
+        }).filter(Boolean);
+    };
+
+    if (print) {
+        // The print page has the letters only, and old contests share tasks: ABC042's C is arc058_a.
+        const response = await fetchWithRetry('/contests/' + contest + '/tasks');
+        const taskList = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const idByLetter = new Map(tasksOf(taskList).map(({ letter, id }) => [letter, id]));
+        for (const heading of document.querySelectorAll('#main-container span.h2'))
+            colorByDifficulty(heading, idByLetter.get(heading.textContent.split(' - ')[0].trim()));
+        return;
     }
+
+    for (const { name, id } of tasksOf(document))
+        colorByDifficulty(name, id);
 })();
