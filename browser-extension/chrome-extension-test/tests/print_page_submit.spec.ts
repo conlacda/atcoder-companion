@@ -30,12 +30,12 @@ test.afterAll(async () => {
     await page.close();
 });
 
-test('Each title has AtCoder\'s Submit link, and nothing else', async () => {
+test('Each task ends with AtCoder\'s Submit link, and nothing else is added', async () => {
     const requests: string[] = [];
     page.on('request', request => requests.push(request.url()));
     await mockTaskList(true);
     await page.goto(PRINT_PAGE);
-    const links = page.locator('#main-container span.h2 + a.ext-submit');
+    const links = page.locator('#main-container div:has(> span.h2) > a.ext-submit:last-child');
     await expect(links).toHaveText(['Submit', 'Submit', 'Submit', 'Submit']);
     expect(await links.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(
         TASKS.map(([, task]) => `/contests/abc042/submit?taskScreenName=${task}`));
@@ -46,6 +46,21 @@ test('Each title has AtCoder\'s Submit link, and nothing else', async () => {
     await page.emulateMedia({ media: 'print' });
     await expect(links.first()).toBeHidden();
     await page.emulateMedia({ media: null });
+});
+
+test('Submit opens a new tab, and the page stays as it is', async () => {
+    await mockTaskList(true);
+    await page.context().route('https://atcoder.jp/contests/abc042/submit?*', route => route.fulfill({ contentType: 'text/html', body: '' }));
+    await page.goto(PRINT_PAGE);
+    const submit = page.locator('a.ext-submit').nth(2);
+    await submit.scrollIntoViewIfNeeded();
+    const scroll = await page.evaluate(() => scrollY);
+    const [submitPage] = await Promise.all([page.context().waitForEvent('page'), submit.click()]);
+    await submitPage.waitForURL('https://atcoder.jp/contests/abc042/submit?taskScreenName=arc058_a');
+    await submitPage.close();
+    expect(page.url()).toEqual(PRINT_PAGE);
+    expect(await page.evaluate(() => scrollY)).toEqual(scroll);
+    await page.context().unrouteAll();
 });
 
 test('No Submit links when AtCoder has none', async () => {

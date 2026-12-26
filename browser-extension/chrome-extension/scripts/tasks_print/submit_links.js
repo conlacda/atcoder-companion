@@ -1,5 +1,6 @@
 /**
- * Add AtCoder's "Submit" link next to each task name of the print page.
+ * Add AtCoder's "Submit" link at the end of each task of the print page. It opens a new tab: users
+ * keep this page open to read all the tasks, even when the connection is lost.
  * The page shows the letters of the tasks but not their IDs, so the links come from the task list,
  * which has them when the user can submit.
  */
@@ -19,9 +20,10 @@
         if (!submit)
             continue;
         const link = document.createElement('a');
-        link.className = 'btn btn-default btn-sm hidden-print ext-submit'; // hidden-print: not on paper.
+        link.className = 'btn btn-primary hidden-print ext-submit'; // hidden-print: not on paper.
         link.href = submit.getAttribute('href');
+        link.target = '_blank';
         link.textContent = submit.textContent.trim();
-        title.after(' ', link);
+        title.parentElement.append(link);
     }
 })();
