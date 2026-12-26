@@ -5,10 +5,10 @@
 const I18N_MESSAGES = {
     // Task pages
     downloadAll: { en: 'Download all test cases ({0})', ja: 'すべてのテストケースをダウンロード ({0})' },
-    downloadOnce: { en: 'Just click once to download.', ja: '1回だけクリックしてください。' },
+    downloadOnce: { en: 'Just click once to download.', ja: '1回クリックするだけでダウンロードできます。' },
     loadLargeTestCases: {
         en: 'The size of all the test cases is too large ({0}). Loading all of them might make your browser crash. Still load?',
-        ja: 'テストケースの合計サイズが大きすぎます ({0})。すべて読み込むとブラウザがクラッシュする可能性があります。読み込みますか？',
+        ja: 'テストケースの合計サイズが大きすぎます ({0})。すべて読み込むとブラウザが落ちることがあります。読み込みますか？',
     },
     testCaseInput: { en: '{0} Input', ja: '{0} 入力' },
     testCaseOutput: { en: '{0} Output', ja: '{0} 出力' },
@@ -38,9 +38,9 @@ const I18N_MESSAGES = {
 
     // Standings
     performance: { en: 'Performance', ja: 'パフォーマンス' },
-    diff: { en: 'Diff', ja: 'レーティングの増減' },
+    diff: { en: 'Diff', ja: '差分' },
     colorChange: { en: 'Color change', ja: '色の変化' },
-    notSure: { en: 'not sure', ja: '不正確な可能性があります' },
+    notSure: { en: 'not sure', ja: '正確ではないかもしれません' },
     afterContest: { en: 'after contest', ja: 'コンテスト終了後' },
     didNotJoin: { en: 'Did not join the contest', ja: 'コンテスト不参加' },
 
@@ -51,19 +51,19 @@ const I18N_MESSAGES = {
     explanations: { en: 'Explanations', ja: '説明' },
     whatIsIt: { en: 'What is it?', ja: '説明を見る' },
     settingsIntroduction: {
-        en: 'Changes are saved at once. Reload the AtCoder page to see them. In most screenshots, OFF is AtCoder without the extension.',
-        ja: '変更はすぐに保存されます。AtCoderのページを再読み込みすると反映されます。スクリーンショットのOFFは、ほとんどの場合、拡張機能なしのAtCoderです。',
+        en: 'Changes are saved at once. Reload the AtCoder page to see them. In most screenshots, OFF is AtCoder without the extension. The red rectangles show what changes.',
+        ja: '変更はすぐに保存されます。AtCoderのページを再読み込みすると反映されます。ほとんどのスクリーンショットで、OFFは拡張機能を使っていない状態です。赤い枠は変わる部分です。',
     },
 
     prediction: { en: 'Rating prediction', ja: 'レーティング予測' },
     predictionAlways: { en: 'Always', ja: '常に表示' },
-    predictionPast: { en: 'Past contests', ja: '過去のみ' },
+    predictionPast: { en: 'Past contests', ja: '終了後のみ' },
     predictionOff: { en: 'Off', ja: 'オフ' },
     predictionExplanation: {
         en: 'Adds the performance ⚡, the rating change 🔺 and the new rating 🌈 to the standings. During a contest, they are predictions.',
-        ja: '順位表にパフォーマンス ⚡、レーティングの増減 🔺、新しいレーティング 🌈 を追加します。コンテスト中は予測値です。',
+        ja: '順位表にパフォーマンス ⚡、差分 🔺、新Rating 🌈 を追加します。コンテスト中は予測値です。',
     },
-    taskDifficulty: { en: 'Task difficulty colors', ja: '問題の難易度の色' },
+    taskDifficulty: { en: 'Task difficulty colors', ja: '問題名を難易度で色分け' },
     taskDifficultyExplanation: {
         en: 'Colors the task names of past contests with AtCoder\'s rating colors. About half of the cyan users can solve a cyan task.',
         ja: '過去のコンテストの問題名に、AtCoderのレーティングの色を付けます。水色の問題は、水色のユーザの約半数が解ける問題です。',
@@ -71,17 +71,17 @@ const I18N_MESSAGES = {
     taskDifficultyVirtual: { en: 'Hide in virtual contests', ja: 'バーチャル参加中は隠す' },
     taskDifficultyVirtualExplanation: {
         en: 'Hides the colors of the contest until your virtual contest ends, so they do not spoil the difficulty.',
-        ja: '難易度のネタバレを防ぐため、バーチャル参加が終わるまでそのコンテストの色を隠します。',
+        ja: 'バーチャル参加が終わるまで、問題名の色を隠します。難易度のネタバレを防げます。',
     },
     printPageSubmit: { en: 'Submit button on the print page', ja: '印刷用問題文に提出ボタン' },
     printPageSubmitExplanation: {
         en: 'Adds a submit button after each task of "Tasks for printing". It opens a new tab, so the page stays open.',
-        ja: '「印刷用問題文」の各問題の最後に提出ボタンを追加します。新しいタブで開くので、元のページは開いたままです。',
+        ja: '「印刷用問題文」の各問題の最後に提出ボタンを追加します。提出ページは新しいタブで開くので、元のページは開いたままです。',
     },
-    practiceSolves: { en: 'Practice solves in standings', ja: '順位表に復習のACを表示' },
+    practiceSolves: { en: 'Practice solves in standings', ja: '終了後の正解を順位表に表示' },
     practiceSolvesExplanation: {
         en: 'Shows what you and your favorites solved after a contest, in grey with a *.',
-        ja: '自分とお気に入りのユーザがコンテスト終了後に解いた問題を、灰色の * 付きで表示します。',
+        ja: '自分とお気に入りのユーザがコンテスト終了後に正解した問題を、灰色で * を付けて表示します。',
     },
     testCases: { en: 'Extra test cases', ja: '追加のテストケース' },
     testCasesSample: { en: 'Samples only', ja: 'サンプルのみ' },
@@ -89,12 +89,12 @@ const I18N_MESSAGES = {
     testCasesAll: { en: 'All', ja: 'すべて' },
     testCasesExplanation: {
         en: 'Adds the judge\'s test cases after the samples of a task. Only some older contests have them.',
-        ja: '問題文のサンプルの後に、ジャッジのテストケースを追加します。一部の過去のコンテストのみ対応しています。',
+        ja: '問題文のサンプルの後に、採点用のテストケースを追加します。使えるのは一部の古いコンテストだけです。',
     },
     downloadButton: { en: 'Test case download button', ja: 'テストケースのダウンロード' },
     downloadButtonExplanation: {
         en: 'Adds a button that downloads all the test cases of a task in a zip file. Only some older contests have them.',
-        ja: '問題のすべてのテストケースをzipファイルでダウンロードするボタンを追加します。一部の過去のコンテストのみ対応しています。',
+        ja: '問題のテストケースをすべてZIPでダウンロードできるボタンを追加します。使えるのは一部の古いコンテストだけです。',
     },
 
     archive: { en: 'Test case archive', ja: 'テストケース集' },

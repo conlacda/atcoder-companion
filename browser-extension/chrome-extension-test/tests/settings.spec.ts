@@ -50,6 +50,7 @@ test('The popup shows its version and all the settings, with a big picture besid
         expect(width).toEqual(340);
         // Each setting is on one line.
         expect(await page.locator('.row label').evaluateAll(labels => labels.every(label => (label as HTMLElement).offsetHeight < 30))).toBe(true);
+        expect(await page.locator('.row').evaluateAll(rows => rows.every(row => row.scrollWidth <= row.clientWidth))).toBe(true);
 
         for (const [index, info] of (await page.locator('.info').all()).entries()) {
             // The popup is attached to its right side: the page moves like it.

@@ -85,6 +85,6 @@ test('The standings columns are in AtCoder\'s language', async () => {
     await page.goto(url);
     const headers = page.locator('thead th.ext-added');
     await expect(headers).toHaveCount(3);
-    expect(await headers.evaluateAll(headers => headers.map(header => (header as HTMLElement).title))).toEqual(['パフォーマンス', 'レーティングの増減', '色の変化']);
+    expect(await headers.evaluateAll(headers => headers.map(header => (header as HTMLElement).title))).toEqual(['パフォーマンス', '差分', '色の変化']);
     await page.unrouteAll();
 });
