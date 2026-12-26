@@ -314,28 +314,30 @@ test.describe('Test a contest that is not over', () => {
         }
     });
 
-    test('A refresh gets the histories of the users who submitted after the page was opened', async () => {
-        // A stand-in for AtCoder's page of a running heuristic contest, and for our data on GitHub.
-        const user = (name: string, rank: number, rating: number) =>
-            ({ UserScreenName: name, Rank: rank, Rating: rating, IsRated: true, UserIsDeleted: false, TotalResult: { Count: 1 } });
-        const history = [[1500, 1500], ['ahc001', 'ahc002']];
-        const contest = (name: string, start: string) => ({ short_name: name, start_time: start, duration: 14400, weight: 0.5 });
-        const data: Record<string, any> = {
-            'heuristic_contests.json': [contest('ahc001', '2098-01-01'), contest('ahc002', '2098-06-01'), contest('ahc999', '2099-01-01')],
-            'ahc999_ranking_to_perf.json': [2800, 2000],
-            'ahc999_rounded_perf_history.json': { early: history },
-        };
-        let standings = [user('early', 1, 1500)];
-        let historyDownloads = 0;
+    const user = (name: string, rank: number, rating = 1500, competitions = 20) =>
+        ({ UserScreenName: name, Rank: rank, Rating: rating, Competitions: competitions, IsRated: true, UserIsDeleted: false, TotalResult: { Count: 1 } });
 
-        await page.route('https://atcoder.jp/contests/ahc999/standings', route => route.fulfill({
+    /** A stand-in for AtCoder's page of a running contest, and for our data on GitHub. */
+    const mockRunningContest = async (contest: string, standings: ReturnType<typeof user>[], histories: Record<string, any>) => {
+        const heuristic = (name: string, start: string) => ({ short_name: name, start_time: start, duration: 14400, weight: 0.5 });
+        const mock = {
+            standings,
+            histories,
+            historyDownloads: 0,
+            /** The histories are sent after it. */
+            historiesReady: Promise.resolve(),
+            refresh: () => page.evaluate(() => (window as any).vueStandings.refresh()),
+            cells: (name: string) => page.locator(`#${name} td.ext-added`),
+        };
+
+        await page.route(`https://atcoder.jp/contests/${contest}/standings`, route => route.fulfill({
             contentType: 'text/html; charset=utf-8',
             body: `<!DOCTYPE html><html><head></head><body>
                 <table><thead><tr><th>Rank</th><th>User</th></tr></thead><tbody id="standings-tbody"></tbody></table>
                 <script>
-                    var userScreenName = '', isHeuristic = true, endTime = {}, getServerTime = () => ({ isAfter: () => false });
+                    var userScreenName = '', isHeuristic = ${contest.startsWith('ahc')}, endTime = {}, getServerTime = () => ({ isAfter: () => false });
                     var vueStandings = {
-                        contestScreenName: 'ahc999', isVirtual: false, isExtended: false,
+                        contestScreenName: '${contest}', isVirtual: false, isExtended: false,
                         update(standings) {
                             this.standings = standings;
                             this.currentStandings = standings.StandingsData;
@@ -345,7 +347,7 @@ test.describe('Test a contest that is not over', () => {
                         },
                         refresh() {
                             const xhr = new XMLHttpRequest();
-                            xhr.open('GET', '/contests/ahc999/standings/json');
+                            xhr.open('GET', '/contests/${contest}/standings/json');
                             xhr.onload = () => this.update(JSON.parse(xhr.responseText));
                             xhr.send();
                         },
@@ -353,38 +355,109 @@ test.describe('Test a contest that is not over', () => {
                     vueStandings.update(${JSON.stringify({ StandingsData: standings })});
                 </script></body></html>`,
         }));
-        await page.route('https://atcoder.jp/contests/ahc999/standings/json', route => route.fulfill({ json: { StandingsData: standings } }));
-        await page.route('https://raw.githubusercontent.com/conlacda/ac-perf-data/**', route => {
+        await page.route(`https://atcoder.jp/contests/${contest}/standings/json`, route => route.fulfill({ json: { StandingsData: mock.standings } }));
+        await page.route('https://raw.githubusercontent.com/conlacda/ac-perf-data/**', async route => {
             const file = route.request().url().split('/').pop()!;
-            if (file.endsWith('_rounded_perf_history.json'))
-                historyDownloads++;
-            return route.fulfill({ json: data[file], headers: { 'access-control-allow-origin': '*' } });
+            let json: any = [2800, 2000, 1600]; // The performance of each rank.
+            if (file === 'heuristic_contests.json')
+                json = [heuristic('ahc001', '2098-01-01'), heuristic('ahc002', '2098-06-01'), heuristic('ahc999', '2099-01-01')];
+            if (file.endsWith('_rounded_perf_history.json')) {
+                mock.historyDownloads++;
+                json = mock.histories;
+                await mock.historiesReady;
+            }
+            await route.fulfill({ json, headers: { 'access-control-allow-origin': '*' } });
         });
+        await page.goto(`https://atcoder.jp/contests/${contest}/standings`);
+        return mock;
+    };
+    const AHC_HISTORY = [[1500, 1500], ['ahc001', 'ahc002']];
 
-        const refresh = () => page.evaluate(() => (window as any).vueStandings.refresh());
-        const cells = (name: string) => page.locator(`#${name} td.ext-added`);
+    test('A refresh gets the histories of the users who submitted after the page was opened', async () => {
         try {
-            await page.goto('https://atcoder.jp/contests/ahc999/standings');
+            const mock = await mockRunningContest('ahc999', [user('early', 1)], { early: AHC_HISTORY });
+            const { cells, refresh } = mock;
             await expect(cells('early')).toHaveText(['2800', /^\+\d+$/, /^1500↗\d+$/]);
-            expect(historyDownloads).toBe(1);
+            expect(mock.historyDownloads).toBe(1);
 
             // Everyone has a history: no new download.
-            standings = [user('early', 1, 1600)];
+            mock.standings = [user('early', 1, 1600)];
             await refresh();
             await expect(cells('early').last()).toHaveText(/^1600/);
-            expect(historyDownloads).toBe(1);
+            expect(mock.historyDownloads).toBe(1);
 
             // A new user, not in our data yet: no "±0".
-            standings = [user('late', 1, 1500), user('early', 2, 1500)];
+            mock.standings = [user('late', 1), user('early', 2)];
             await refresh();
             await expect(cells('late')).toHaveText(['2800', '-', '-']);
             await expect(cells('early').first()).toHaveText('2000');
 
             // Our data has the new user: the next refresh shows the rating change.
-            data['ahc999_rounded_perf_history.json'] = { early: history, late: history };
+            mock.histories = { early: AHC_HISTORY, late: AHC_HISTORY };
             await refresh();
             await expect(cells('late')).toHaveText(['2800', /^\+\d+$/, /^1500↗\d+$/]);
-            expect(historyDownloads).toBe(3);
+            expect(mock.historyDownloads).toBe(3);
+        } finally {
+            await page.unrouteAll();
+        }
+    });
+
+    test('A slow download does not bring the older standings back', async () => {
+        try {
+            const mock = await mockRunningContest('ahc999', [user('early', 1)], { early: AHC_HISTORY });
+            const { cells, refresh } = mock;
+            await expect(cells('early').first()).toHaveText('2800');
+
+            // The first refresh waits for the histories.
+            let sendHistories!: () => void;
+            mock.historiesReady = new Promise<void>(resolve => sendHistories = resolve);
+            mock.standings = [user('late', 1), user('early', 2)];
+            await refresh();
+            await expect.poll(() => mock.historyDownloads).toBe(2);
+
+            // The next one does not.
+            mock.historiesReady = Promise.resolve();
+            mock.standings = [user('late', 1), user('later', 2), user('early', 3)];
+            await refresh();
+            await expect(cells('later').first()).toHaveText('2000');
+            await expect(cells('early').first()).toHaveText('1600');
+
+            sendHistories();
+            await page.waitForTimeout(500);
+            await expect(cells('later').first()).toHaveText('2000');
+            await expect(cells('early').first()).toHaveText('1600');
+        } finally {
+            await page.unrouteAll();
+        }
+    });
+
+    test('In an algorithm contest, a new user is predicted without a new download of the histories', async () => {
+        try {
+            const mock = await mockRunningContest('abc999', [user('early', 1)], { early: [1500, 1500] });
+            const { cells, refresh } = mock;
+            await expect(cells('early').first()).toHaveText(/^2800/);
+
+            mock.standings = [user('late', 1), user('early', 2)];
+            await refresh();
+            await expect(cells('late')).toHaveText(['2800', /^\+\d+$/, /^1500↗\d+$/]);
+            expect(mock.historyDownloads).toBe(1);
+        } finally {
+            await page.unrouteAll();
+        }
+    });
+
+    test('In an algorithm contest, a new user with a low rating or without a contest is predicted like with a history', async () => {
+        try {
+            const mock = await mockRunningContest('abc999', [user('early', 1)], { early: [1500, 1500] });
+            const { cells, refresh } = mock;
+            await expect(cells('early').first()).toHaveText(/^2800/);
+
+            // The performances 300, 200 and 350 make a rating of 77; then 1600 makes 414.
+            mock.standings = [user('early', 1), user('newcomer', 2, 0, 0), user('low', 3, 77, 3), user('last', 4)];
+            await refresh();
+            await expect(cells('low')).toHaveText(['1600', '+337', '77↗414']);
+            // A first performance of 2000 makes a rating of 800.
+            await expect(cells('newcomer')).toHaveText(['2000', '+800', '0↗800']);
         } finally {
             await page.unrouteAll();
         }

@@ -12,7 +12,8 @@
         return;
 
     const [, contest, print, task] = page;
-    if (contest.startsWith('ahc') || window.isHeuristic === true)
+    // The other heuristic contests have no file.
+    if (contest.startsWith('ahc'))
         return;
 
     const prefix = contest.slice(0, 3);

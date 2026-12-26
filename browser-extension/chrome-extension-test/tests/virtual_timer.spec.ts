@@ -112,6 +112,20 @@ test('Ask AtCoder once, and again after the registration page', async () => {
     await expect(clock()).toHaveText(/^Remaining Time\s*01:3[3-6]:\d\d$/);
 });
 
+// The "日本語 / English" menu adds ?lang= to the URL.
+test('Ask again after the registration page with a parameter too', async () => {
+    virtual.minutesAgo = undefined;
+    await page.goto(TASKS);
+    await expect.poll(() => virtual.requests).toEqual(1);
+    await page.waitForTimeout(500);
+
+    await page.goto('https://atcoder.jp/contests/abc489/virtual?lang=ja');
+    await page.waitForTimeout(500);
+    virtual.minutesAgo = 5;
+    await page.goto(TASKS);
+    await expect(clock()).toHaveText(/^Remaining Time\s*01:3[3-6]:\d\d$/);
+});
+
 test('Ask nothing when logged out', async () => {
     const requests: string[] = [];
     page.on('request', request => requests.push(request.url()));

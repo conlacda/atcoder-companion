@@ -55,12 +55,16 @@ class AlgoPredictedStandingTable extends StandingTable {
         }
     }
 
+    // For the users who are not in our data: at most 1 or 2 points from the rating with the history.
     predictNewRatingFromLast(oldRating, performance, competitionNum) {
-        return calc_rating_from_last(oldRating, performance, competitionNum);
+        if (competitionNum === 0)
+            return this.calculateRatingFromPerfArr([], performance);
+        // AtCoder shows the ratings under 400 "positivized": the formula needs the original one.
+        return calc_rating_from_last(unpositivize_rating(oldRating), performance, competitionNum);
     }
 
     calculateRatingFromPerfArr(pastPerfArr, perfInContest) {
-        // Slower than predictNewRatingFromLast, but right with few contests.
+        // Slower than predictNewRatingFromLast, but exact.
         return calc_rating([...pastPerfArr, perfInContest].toReversed());
     }
 

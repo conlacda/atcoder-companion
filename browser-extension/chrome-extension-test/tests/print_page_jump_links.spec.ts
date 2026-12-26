@@ -34,6 +34,15 @@ test('The links jump to each task, and Back returns to the previous place', asyn
     }
 });
 
+// The "日本語 / English" menu adds ?lang= to the URL. English last: AtCoder keeps the language.
+test('The links and the copy buttons are there after changing the language', async () => {
+    for (const language of ['ja', 'en']) {
+        await page.goto(`https://atcoder.jp/contests/abc489/tasks_print?lang=${language}`);
+        await expect(page.locator('.ext-jump-links a')).toHaveCount(7);
+        await expect(page.locator('h3 > .btn-copy.ml-1').first()).toBeVisible();
+    }
+});
+
 test('The links are not on paper', async () => {
     await page.emulateMedia({ media: 'print' });
     await expect(page.locator('.ext-jump-links')).toBeHidden();

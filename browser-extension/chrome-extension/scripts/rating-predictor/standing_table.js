@@ -1,6 +1,8 @@
 class StandingTable {
     constructor() {
         this.perfRatingData = new Map();
+        this.lastRefresh = 0;
+        this.shownRefresh = 0;
         this._table = document.querySelector('table');
         this.observer = new MutationObserver(() => this.fillDataToColumns());
         this.listenStandingsChange();
@@ -126,20 +128,37 @@ class StandingTable {
         });
     }
 
+    /**
+     * The histories are big: a refresh downloads them again only when this is true.
+     * Implement this function for the tables that cannot predict without a history.
+     */
+    needsNewHistories(standings) {
+        return false;
+    }
+
     // Our data changes during the contest: the performance of each rank, and the histories of the new users.
-    async updatePredictionData(standings) {
+    async fetchPredictionData(standings) {
         const contest = new Contest(getContestName());
-        // The histories are big: only when a user who submitted has none.
-        const needsHistories = this.roundedPerfHistories && standings.StandingsData.some(user =>
-            user.IsRated && user.TotalResult.Count > 0 && !(user.UserScreenName in this.roundedPerfHistories));
         const [rank2Perf, newHistories] = await Promise.all([
             contest.fetchPredictedPerfArr(),
-            needsHistories ? contest.fetchRoundedPerfHistory() : {}
+            this.needsNewHistories(standings) ? contest.fetchRoundedPerfHistory() : null
         ]);
-        this.rank2Perf = rank2Perf;
         // Added to the old ones: main.js gets the current user's history from AtCoder.
-        if (needsHistories)
-            this.roundedPerfHistories = { ...this.roundedPerfHistories, ...newHistories };
+        return newHistories
+            ? { rank2Perf, roundedPerfHistories: { ...this.roundedPerfHistories, ...newHistories } }
+            : { rank2Perf };
+    }
+
+    async refreshStandings(standings) {
+        const refresh = ++this.lastRefresh;
+        // Only the predicting tables use our data, not the finished contest's.
+        const predictionData = this.rank2Perf ? await this.fetchPredictionData(standings) : {};
+        // A slow download can end after the next refresh's: keep the newer standings.
+        if (refresh < this.shownRefresh)
+            return;
+        this.shownRefresh = refresh;
+        Object.assign(this, predictionData);
+        this.standings = standings;
     }
 
     // Listen the standings data changes when user click the refresh button, or with the auto refresh
@@ -149,14 +168,9 @@ class StandingTable {
         const standingTable = this;
         XMLHttpRequest.prototype.open = function (...args) {
             const xhr = this;
-            xhr.addEventListener('load', async () => {
-                if (this.responseURL.endsWith(`contests/${getContestName()}/standings/json`) && this.status === 200) {
-                    const standings = JSON.parse(this.responseText);
-                    // Only the predicting tables use our data, not the finished contest's.
-                    if (standingTable.rank2Perf)
-                        await standingTable.updatePredictionData(standings);
-                    standingTable.standings = standings;
-                }
+            xhr.addEventListener('load', () => {
+                if (this.responseURL.endsWith(`contests/${getContestName()}/standings/json`) && this.status === 200)
+                    standingTable.refreshStandings(JSON.parse(this.responseText));
 
                 // The virtual standings: "Show ghost" adds a parameter to the URL.
                 if (this.responseURL.split('?')[0].endsWith(`contests/${getContestName()}/standings/virtual/json`) && this.status === 200) {

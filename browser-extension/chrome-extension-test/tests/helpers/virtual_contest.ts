@@ -23,7 +23,7 @@ export class VirtualContestMock {
         this.html = (await response.text()).replace('var userScreenName = ""', `var userScreenName = "${USER}"`);
         const answer = (html: () => string) => (route: Route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: html() });
         await this.page.route(`https://atcoder.jp/contests/${this.contest}/tasks`, answer(() => this.html));
-        await this.page.route(`https://atcoder.jp/contests/${this.contest}/virtual`, route => {
+        await this.page.route(`https://atcoder.jp/contests/${this.contest}/virtual*`, route => {
             this.requests++;
             if (this.refused-- > 0)
                 return route.fulfill({ status: 429 });
@@ -34,7 +34,7 @@ export class VirtualContestMock {
     async stop() {
         await this.forget();
         await this.page.unroute(`https://atcoder.jp/contests/${this.contest}/tasks`);
-        await this.page.unroute(`https://atcoder.jp/contests/${this.contest}/virtual`);
+        await this.page.unroute(`https://atcoder.jp/contests/${this.contest}/virtual*`);
     }
 
     /** Remove the participation saved by the extension. The page must be on AtCoder. */

@@ -126,7 +126,8 @@
                 "scripts/tasks_print/submit_links.js"
             ],
             "matches": [
-                "*://atcoder.jp/contests/*/tasks_print"
+                "*://atcoder.jp/contests/*/tasks_print",
+                "*://atcoder.jp/contests/*/tasks_print?*"
             ]
         },
         {
@@ -160,7 +161,8 @@
                 "*://atcoder.jp/contests/*/submissions*",
                 "*://atcoder.jp/contests/*/custom_test*",
                 "*://atcoder.jp/contests/*/clarifications*",
-                "*://atcoder.jp/contests/*/virtual"
+                "*://atcoder.jp/contests/*/virtual",
+                "*://atcoder.jp/contests/*/virtual?*"
             ],
             "exclude_matches": [
                 "*://atcoder.jp/contests/*/standings*"

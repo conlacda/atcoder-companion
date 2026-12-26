@@ -20,6 +20,12 @@ class HeuristicPredictedStandingTable extends StandingTable {
         this.fillDataToColumns();
     }
 
+    // Users enter our data at their first submission.
+    needsNewHistories(standings) {
+        return standings.StandingsData.some(user =>
+            user.IsRated && user.TotalResult.Count > 0 && !(user.UserScreenName in this.roundedPerfHistories));
+    }
+
     // Only the users on the page, to keep it fast.
     recalculatePerfAndRating() {
         const displayingUsers = new Set(this.getDisplayingUserList());
