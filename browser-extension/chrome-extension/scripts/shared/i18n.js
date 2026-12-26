@@ -48,75 +48,57 @@ const I18N_MESSAGES = {
     virtualContest: { en: 'Virtual contest', ja: 'バーチャル参加' },
 
     // Settings: the popup and the page
-    showAllSettings: { en: 'Show all settings', ja: 'すべての設定を表示' },
-    showFewerSettings: { en: 'Show fewer settings', ja: '設定を閉じる' },
-    settingsPage: { en: 'Settings & explanations', ja: '設定と説明' },
+    explanations: { en: 'Explanations', ja: '説明' },
+    whatIsIt: { en: 'What is it?', ja: '説明を見る' },
     settingsIntroduction: {
         en: 'Changes are saved at once. Reload the AtCoder page to see them. In most screenshots, OFF is AtCoder without the extension.',
         ja: '変更はすぐに保存されます。AtCoderのページを再読み込みすると反映されます。スクリーンショットのOFFは、ほとんどの場合、拡張機能なしのAtCoderです。',
     },
 
-    prediction: { en: 'Performance & rating prediction', ja: 'パフォーマンス・レーティングの予測' },
-    predictionAlways: { en: 'Always show predictions', ja: '常に表示' },
-    predictionPast: { en: 'Past contests only', ja: '過去のコンテストのみ' },
-    predictionDisabled: { en: 'Disable this feature', ja: '表示しない' },
+    prediction: { en: 'Rating prediction', ja: 'レーティング予測' },
+    predictionAlways: { en: 'Always', ja: '常に表示' },
+    predictionPast: { en: 'Past contests', ja: '過去のみ' },
+    predictionOff: { en: 'Off', ja: 'オフ' },
     predictionExplanation: {
-        en: 'Adds 3 columns to the standings: the performance ⚡, the rating change 🔺 and the new rating 🌈. During a contest they are predictions. To focus on the tasks during a contest, choose "Past contests only".',
-        ja: '順位表に3つの列を追加します: パフォーマンス ⚡、レーティングの増減 🔺、新しいレーティング 🌈。コンテスト中は予測値です。コンテスト中に問題に集中したい場合は「過去のコンテストのみ」を選んでください。',
+        en: 'Adds the performance ⚡, the rating change 🔺 and the new rating 🌈 to the standings. During a contest, they are predictions.',
+        ja: '順位表にパフォーマンス ⚡、レーティングの増減 🔺、新しいレーティング 🌈 を追加します。コンテスト中は予測値です。',
     },
-
-    tasks: { en: 'Tasks', ja: '問題' },
-    taskDifficulty: {
-        en: 'Color task names by estimated difficulty (past contests)',
-        ja: '問題名を推定難易度で色分けする (過去のコンテスト)',
-    },
+    taskDifficulty: { en: 'Task difficulty colors', ja: '問題の難易度の色' },
     taskDifficultyExplanation: {
-        en: 'Uses AtCoder\'s rating colors. For example, about half of the cyan users can solve a cyan task.',
-        ja: 'AtCoderのレーティングの色を使います。例えば、水色の問題は水色のユーザの約半数が解ける問題です。',
+        en: 'Colors the task names of past contests with AtCoder\'s rating colors. About half of the cyan users can solve a cyan task.',
+        ja: '過去のコンテストの問題名に、AtCoderのレーティングの色を付けます。水色の問題は、水色のユーザの約半数が解ける問題です。',
     },
-    taskDifficultyVirtual: { en: 'Hide the colors during a virtual contest', ja: 'バーチャル参加中は色を隠す' },
+    taskDifficultyVirtual: { en: 'Hide in virtual contests', ja: 'バーチャル参加中は隠す' },
     taskDifficultyVirtualExplanation: {
-        en: 'The colors of the contest stay hidden until your virtual contest ends, so they do not spoil the difficulty.',
+        en: 'Hides the colors of the contest until your virtual contest ends, so they do not spoil the difficulty.',
         ja: '難易度のネタバレを防ぐため、バーチャル参加が終わるまでそのコンテストの色を隠します。',
     },
-    printPageSubmit: {
-        en: 'Show a submit button after each task on the "Tasks for printing" page',
-        ja: '「印刷用問題文」ページの各問題の最後に提出ボタンを表示',
-    },
+    printPageSubmit: { en: 'Submit button on the print page', ja: '印刷用問題文に提出ボタン' },
     printPageSubmitExplanation: {
-        en: 'This page has all the tasks of the contest. The button opens a new tab, so the page stays open.',
-        ja: 'このページにはコンテストのすべての問題が載っています。提出ページは新しいタブで開くので、このページは開いたままです。',
+        en: 'Adds a submit button after each task of "Tasks for printing". It opens a new tab, so the page stays open.',
+        ja: '「印刷用問題文」の各問題の最後に提出ボタンを追加します。新しいタブで開くので、元のページは開いたままです。',
     },
-
-    standings: { en: 'Standings', ja: '順位表' },
-    practiceSolves: {
-        en: 'Show what you and your favorites solved after the contest',
-        ja: '自分とお気に入りのユーザがコンテスト終了後に解いた問題を表示',
-    },
+    practiceSolves: { en: 'Practice solves in standings', ja: '順位表に復習のACを表示' },
     practiceSolvesExplanation: {
-        en: 'On the standings of past contests, in grey with a *.',
-        ja: '過去のコンテストの順位表に、灰色の * 付きで表示します。',
+        en: 'Shows what you and your favorites solved after a contest, in grey with a *.',
+        ja: '自分とお気に入りのユーザがコンテスト終了後に解いた問題を、灰色の * 付きで表示します。',
     },
-
-    testCases: { en: 'Test cases', ja: 'テストケース' },
-    testCasesSample: { en: 'Show sample test cases only', ja: 'サンプルのみ表示' },
-    testCasesSmall: { en: 'Show small test cases (<=512KB)', ja: '小さいテストケースを表示 (512KB以下)' },
-    testCasesAll: { en: 'Show all test cases', ja: 'すべてのテストケースを表示' },
+    testCases: { en: 'Extra test cases', ja: '追加のテストケース' },
+    testCasesSample: { en: 'Samples only', ja: 'サンプルのみ' },
+    testCasesSmall: { en: 'Up to 512KB', ja: '512KB以下' },
+    testCasesAll: { en: 'All', ja: 'すべて' },
     testCasesExplanation: {
-        en: 'Adds the test cases of the judge after the samples of a task. Only some older contests have them.',
+        en: 'Adds the judge\'s test cases after the samples of a task. Only some older contests have them.',
         ja: '問題文のサンプルの後に、ジャッジのテストケースを追加します。一部の過去のコンテストのみ対応しています。',
     },
-    downloadButton: { en: 'Show download testcases button', ja: 'テストケースのダウンロードボタンを表示' },
+    downloadButton: { en: 'Test case download button', ja: 'テストケースのダウンロード' },
     downloadButtonExplanation: {
-        en: 'A button next to the task name downloads all its test cases in a zip file. Only some older contests have them.',
-        ja: '問題名の横のボタンで、すべてのテストケースをzipファイルでダウンロードできます。一部の過去のコンテストのみ対応しています。',
+        en: 'Adds a button that downloads all the test cases of a task in a zip file. Only some older contests have them.',
+        ja: '問題のすべてのテストケースをzipファイルでダウンロードするボタンを追加します。一部の過去のコンテストのみ対応しています。',
     },
 
-    // Popup
-    source: { en: 'Source on GitHub', ja: 'ソースコード (GitHub)' },
-    archive: { en: 'Archived test cases', ja: 'テストケースのアーカイブ' },
-    foundBug: { en: 'Found a bug?', ja: '不具合を見つけた場合は' },
-    reportBug: { en: 'Report it on GitHub', ja: 'GitHubで報告してください' },
+    archive: { en: 'Test case archive', ja: 'テストケース集' },
+    reportBug: { en: 'Report a bug', ja: '不具合を報告' },
 };
 
 /** @returns {string|undefined} AtCoder's language, 'en' or 'ja'; undefined on a page without it. */

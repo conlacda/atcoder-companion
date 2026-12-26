@@ -66,7 +66,7 @@ test.describe('Test cases should be added as the user settings', () => {
     test('Show sample test cases only', async () => {
         // Set test case size to zero in the popup (saved at once)
         await page.goto(`chrome-extension://${_extensionId}/settings.html`);
-        await page.locator('#testcase-size-0').click();
+        await page.locator('#testcase-size').selectOption('0');
 
         // Test
         await page.goto('https://atcoder.jp/contests/agc062/tasks/agc062_b');
@@ -76,7 +76,7 @@ test.describe('Test cases should be added as the user settings', () => {
     test('Show small test cases (<=512KB)', async () => {
         // Set test case size to 512KB in the popup (saved at once)
         await page.goto(`chrome-extension://${_extensionId}/settings.html`);
-        await page.locator('#testcase-size-512').click();
+        await page.locator('#testcase-size').selectOption('512');
 
         // Test
         await page.goto('https://atcoder.jp/contests/agc062/tasks/agc062_b');
@@ -86,7 +86,7 @@ test.describe('Test cases should be added as the user settings', () => {
     test('Show all test cases', async () => {
         // Set test case size to INF in the popup (saved at once)
         await page.goto(`chrome-extension://${_extensionId}/settings.html`);
-        await page.locator('#testcase-size-100000000000000').click();
+        await page.locator('#testcase-size').selectOption('100000000000000');
 
         // Test
         await page.goto('https://atcoder.jp/contests/agc062/tasks/agc062_b');
@@ -140,7 +140,7 @@ test.describe('A dialog should be displayed if the test cases size is too big', 
     test('Dismiss the dialog', async () => {
         // Set test case size to INF in the popup (saved at once)
         await page.goto(`chrome-extension://${_extensionId}/settings.html`);
-        await page.locator('#testcase-size-100000000000000').click();
+        await page.locator('#testcase-size').selectOption('100000000000000');
 
         await page.goto('https://atcoder.jp/contests/abc346/tasks/abc346_c');
         await expect(page.locator('#task-statement').locator('div.part')).toHaveCount(20);

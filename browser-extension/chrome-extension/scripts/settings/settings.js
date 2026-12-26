@@ -1,48 +1,26 @@
 /**
- * The settings, for the popup (index.html) and the page that explains them (settings.html).
+ * The settings, for the popup (index.html) and the page with the big screenshots (settings.html).
  * To add one: here, its default value in shared/user_settings.js, its texts in shared/i18n.js, and its
  * screenshots with chrome-extension-test/tools/settings_screenshots.cjs.
  *
- * label, explanation: keys of I18N_MESSAGES. image: images/settings/<language>/<image>-<off|on>.webp.
+ * name, explanation: keys of I18N_MESSAGES. image: images/settings/<language>/<image>-<off|on>.webp.
+ * needs: the setting that must be on. options: a list to choose from, instead of a switch.
  */
-const SETTING_GROUPS = [
+const SETTINGS = [
     {
-        title: 'prediction',
-        settings: [{
-            key: 'prediction',
-            id: 'prediction',
-            options: [[0, 'predictionAlways'], [1, 'predictionPast'], [2, 'predictionDisabled']],
-            explanation: 'predictionExplanation',
-            image: 'prediction',
-        }],
+        key: 'prediction', id: 'prediction', name: 'prediction', explanation: 'predictionExplanation', image: 'prediction',
+        options: [[0, 'predictionAlways'], [1, 'predictionPast'], [2, 'predictionOff']],
     },
+    { key: 'showTaskDifficulty', id: 'show-task-difficulty', name: 'taskDifficulty', explanation: 'taskDifficultyExplanation', image: 'difficulty' },
+    { key: 'hideTaskDifficultyInVirtual', id: 'hide-task-difficulty-in-virtual', name: 'taskDifficultyVirtual', explanation: 'taskDifficultyVirtualExplanation', image: 'virtual', needs: 'showTaskDifficulty' },
+    { key: 'showPrintPageSubmit', id: 'show-print-page-submit', name: 'printPageSubmit', explanation: 'printPageSubmitExplanation', image: 'print-submit' },
+    { key: 'showPracticeSolves', id: 'show-practice-solves', name: 'practiceSolves', explanation: 'practiceSolvesExplanation', image: 'practice' },
     {
-        title: 'tasks',
-        settings: [
-            { key: 'showTaskDifficulty', id: 'show-task-difficulty', label: 'taskDifficulty', explanation: 'taskDifficultyExplanation', image: 'difficulty' },
-            { key: 'hideTaskDifficultyInVirtual', id: 'hide-task-difficulty-in-virtual', needs: 'showTaskDifficulty', label: 'taskDifficultyVirtual', explanation: 'taskDifficultyVirtualExplanation', image: 'virtual' },
-            { key: 'showPrintPageSubmit', id: 'show-print-page-submit', label: 'printPageSubmit', explanation: 'printPageSubmitExplanation', image: 'print-submit' },
-        ],
+        key: 'testcaseSize', id: 'testcase-size', name: 'testCases', explanation: 'testCasesExplanation', image: 'test-cases',
+        options: [[0, 'testCasesSample'], [512, 'testCasesSmall'], [100000000000000, 'testCasesAll']],
     },
-    {
-        title: 'standings',
-        settings: [{ key: 'showPracticeSolves', id: 'show-practice-solves', label: 'practiceSolves', explanation: 'practiceSolvesExplanation', image: 'practice' }],
-    },
-    {
-        title: 'testCases',
-        settings: [
-            {
-                key: 'testcaseSize',
-                id: 'testcase-size',
-                options: [[0, 'testCasesSample'], [512, 'testCasesSmall'], [100000000000000, 'testCasesAll']],
-                explanation: 'testCasesExplanation',
-                image: 'test-cases',
-            },
-            { key: 'showDownloadTestcasesButton', id: 'show-download-testcases-button', label: 'downloadButton', explanation: 'downloadButtonExplanation', image: 'download' },
-        ],
-    },
+    { key: 'showDownloadTestcasesButton', id: 'show-download-testcases-button', name: 'downloadButton', explanation: 'downloadButtonExplanation', image: 'download' },
 ];
-const ALL_SETTINGS = SETTING_GROUPS.flatMap(group => group.settings);
 
 /** @returns {HTMLElement} */
 const createElement = (tag, properties = {}, ...children) => {
@@ -51,39 +29,57 @@ const createElement = (tag, properties = {}, ...children) => {
     return element;
 };
 
-const createInput = (type, setting, id, text, value) =>
-    createElement('label', { className: setting.needs ? 'option sub-option' : 'option', htmlFor: id },
-        createElement('input', { type, id, name: setting.id, value }),
-        createElement('span', { textContent: i18n(text) }));
+/** The name of a setting, and its switch or its list. */
+const createRow = (setting, ...children) => createElement('div', { className: setting.needs ? 'row sub-row' : 'row' },
+    createElement('label', { htmlFor: setting.id, textContent: i18n(setting.name) }),
+    ...children,
+    setting.options
+        ? createElement('select', { id: setting.id }, ...setting.options.map(([value, text]) => createElement('option', { value, textContent: i18n(text) })))
+        : createElement('input', { type: 'checkbox', id: setting.id }));
 
-/** A checkbox, or one radio button per option. */
-const createInputs = (setting) => setting.options
-    ? setting.options.map(([value, text]) => createInput('radio', setting, `${setting.id}-${value}`, text, value))
-    : [createInput('checkbox', setting, setting.id, setting.label, 1)];
+const createScreenshot = (setting, state) => createElement('img', {
+    src: `images/settings/${document.documentElement.lang}/${setting.image}-${state}.webp`,
+    alt: `${i18n(setting.name)} (${state.toUpperCase()})`,
+});
 
-const createExplanation = (setting) => {
-    const screenshots = ['off', 'on'].map(state => createElement('figure', {},
-        createElement('figcaption', { className: state, textContent: state.toUpperCase() }),
-        createElement('img', { src: `images/settings/${document.documentElement.lang}/${setting.image}-${state}.webp`, alt: `${i18n(setting.explanation)} (${state.toUpperCase()})` })));
-    return [
-        createElement('p', { textContent: i18n(setting.explanation) }),
-        createElement('div', { className: 'screenshots' }, ...screenshots),
-    ];
+/** In the popup: "?" opens the explanation under its setting, and closes the others. */
+const createPopupSetting = (setting) => {
+    const explanation = createElement('div', { className: 'explanation', id: `explanation-${setting.id}`, hidden: true });
+    const button = createElement('button', { type: 'button', className: 'info', textContent: '?', title: i18n('whatIsIt'), ariaLabel: `${i18n(setting.name)}: ${i18n('whatIsIt')}` });
+    button.setAttribute('aria-controls', explanation.id);
+    button.setAttribute('aria-expanded', 'false');
+    button.addEventListener('click', () => {
+        const opens = explanation.hidden;
+        for (const other of document.querySelectorAll('.explanation'))
+            other.hidden = true;
+        for (const other of document.querySelectorAll('.info'))
+            other.setAttribute('aria-expanded', 'false');
+        if (!opens)
+            return;
+        if (!explanation.hasChildNodes())
+            explanation.append(createElement('p', { textContent: i18n(setting.explanation) }), createScreenshot(setting, 'on'));
+        explanation.hidden = false;
+        button.setAttribute('aria-expanded', 'true');
+    });
+    return [createRow(setting, button), explanation];
 };
 
-/** In the popup: a title and its inputs. In the page: a card for each setting, with its explanation. */
-const createGroup = (group, withExplanations) => createElement('section', {},
-    createElement('h2', { textContent: i18n(group.title) }),
-    ...group.settings.flatMap(setting => withExplanations
-        ? [createElement('article', {}, ...createInputs(setting), ...createExplanation(setting))]
-        : createInputs(setting)));
+/** In the page: the explanation and the two screenshots. */
+const createPageSetting = (setting) => [createElement('article', {},
+    createRow(setting),
+    createElement('p', { textContent: i18n(setting.explanation) }),
+    createElement('div', { className: 'screenshots' }, ...['off', 'on'].map(state => createElement('figure', {},
+        createElement('figcaption', { className: state, textContent: state.toUpperCase() }),
+        createScreenshot(setting, state)))))];
 
 const showSettings = (userSettings) => {
-    for (const setting of ALL_SETTINGS) {
-        for (const input of document.getElementsByName(setting.id)) {
-            input.checked = setting.options ? Number(input.value) === userSettings[setting.key] : Boolean(userSettings[setting.key]);
-            input.disabled = Boolean(setting.needs) && !userSettings[setting.needs];
-        }
+    for (const setting of SETTINGS) {
+        const input = document.getElementById(setting.id);
+        if (setting.options)
+            input.value = String(userSettings[setting.key]);
+        else
+            input.checked = Boolean(userSettings[setting.key]);
+        input.disabled = Boolean(setting.needs) && !userSettings[setting.needs];
     }
 };
 
@@ -94,16 +90,13 @@ const showSettings = (userSettings) => {
         element.textContent = i18n(element.dataset.i18n);
     document.getElementById('version').textContent = `v${chrome.runtime.getManifest().version}`;
 
-    // The popup shows the first group, and the others behind a button.
-    const allSettings = document.getElementById('all-settings');
-    SETTING_GROUPS.forEach((group, index) => {
-        const section = createGroup(group, !allSettings);
-        if (!allSettings)
-            document.getElementById('settings').append(section);
-        else if (index === 0)
-            allSettings.before(section);
-        else
-            allSettings.append(section);
+    const settingsPageLink = document.getElementById('open-settings-page');
+    const isPopup = Boolean(settingsPageLink);
+    document.getElementById('settings').append(...SETTINGS.flatMap(isPopup ? createPopupSetting : createPageSetting));
+    settingsPageLink?.addEventListener('click', async (event) => {
+        event.preventDefault();
+        await chrome.runtime.openOptionsPage();
+        window.close();
     });
 
     let userSettings = await getUserSettings();
@@ -111,7 +104,7 @@ const showSettings = (userSettings) => {
 
     // Each change is saved at once.
     document.addEventListener('change', ({ target }) => {
-        const setting = ALL_SETTINGS.find(setting => setting.id === target.name);
+        const setting = SETTINGS.find(setting => setting.id === target.id);
         userSettings[setting.key] = setting.options ? Number(target.value) : Number(target.checked);
         showSettings(userSettings);
         writeLocalStorage(USER_SETTING_KEY, JSON.stringify(userSettings));
@@ -123,17 +116,5 @@ const showSettings = (userSettings) => {
             userSettings = await getUserSettings();
             showSettings(userSettings);
         }
-    });
-
-    const toggleButton = document.getElementById('toggle-settings');
-    toggleButton?.addEventListener('click', () => {
-        allSettings.hidden = !allSettings.hidden;
-        toggleButton.ariaExpanded = String(!allSettings.hidden);
-        toggleButton.textContent = i18n(allSettings.hidden ? 'showAllSettings' : 'showFewerSettings');
-    });
-
-    document.getElementById('open-settings-page')?.addEventListener('click', async () => {
-        await chrome.runtime.openOptionsPage();
-        window.close();
     });
 })();

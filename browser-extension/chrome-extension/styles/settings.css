@@ -10,15 +10,13 @@ h1 {
     font-size: 24px;
 }
 
+.header {
+    gap: 12px;
+}
+
 .header img {
     width: 48px;
     height: 48px;
-}
-
-h2,
-h2:first-of-type {
-    margin: 32px 0 10px;
-    font-size: 18px;
 }
 
 article {
@@ -29,13 +27,18 @@ article {
     background: #ffffff;
 }
 
-article .option {
-    margin-left: 0;
+article .row {
+    gap: 14px;
+    font-size: 17px;
     font-weight: 700;
 }
 
+article select {
+    font-size: 15px;
+}
+
 article p {
-    margin: 10px 0 14px;
+    margin: 4px 0 14px;
     color: #4b5563;
 }
 

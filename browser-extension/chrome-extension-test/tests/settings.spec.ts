@@ -31,26 +31,46 @@ test.afterAll(async () => {
     await page.close();
 });
 
-test('The popup shows the version and the predictions, and the other settings behind a button', async () => {
+test('The popup shows its version and all the settings, with pictures behind "?"', async () => {
+    await page.setViewportSize({ width: 340, height: 600 });
     await page.goto(popupUrl);
     const version = await page.evaluate(() => chrome.runtime.getManifest().version);
     await expect(page.locator('h1')).toHaveText(`Atcoder Companion v${version}`);
+    await expect(page.locator('.row')).toHaveCount(7);
+    await expect(page.locator('.explanation:visible')).toHaveCount(0);
 
-    await expect(page.locator('.option:visible')).toHaveCount(3);
-    await expect(page.locator('#prediction-0')).toBeVisible();
-    const toggle = page.locator('#toggle-settings');
-    await expect(toggle).toHaveText('Show all settings');
-    await toggle.click();
-    await expect(page.locator('#show-task-difficulty')).toBeVisible();
-    await expect(toggle).toHaveText('Show fewer settings');
-    // The button stays after the settings.
-    const lastSetting = (await page.locator('.option').last().boundingBox())!;
-    expect((await toggle.boundingBox())!.y).toBeGreaterThan(lastSetting.y + lastSetting.height);
-    await toggle.click();
-    await expect(page.locator('#show-task-difficulty')).toBeHidden();
+    for (const language of ['en', 'ja']) {
+        await page.evaluate(language => chrome.storage.local.set({ language }), language);
+        await page.reload();
+        await expect(page.locator('.info')).toHaveCount(7);
+        for (const info of await page.locator('.info').all()) {
+            await info.click();
+            // One at a time.
+            await expect(page.locator('.explanation:visible')).toHaveCount(1);
+            await expect(page.locator('.info[aria-expanded="true"]')).toHaveCount(1);
+            await expect(page.locator('.explanation:visible p')).not.toBeEmpty();
+            await expect.poll(() => page.locator('.explanation:visible img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+            // Chrome and Firefox cut popups at 600 pixels. Each setting is on one line.
+            expect(await page.evaluate(() => document.body.offsetHeight)).toBeLessThanOrEqual(600);
+            expect(await page.locator('.row label').evaluateAll(labels => labels.every(label => (label as HTMLElement).offsetHeight < 30))).toBe(true);
+        }
+        await page.locator('.info').last().click();
+        await expect(page.locator('.explanation:visible')).toHaveCount(0);
+    }
+    await page.evaluate(() => chrome.storage.local.set({ language: 'en' }));
+    await page.setViewportSize({ width: 1280, height: 720 });
 });
 
-test('The popup\'s button opens the page that explains the settings', async () => {
+test('Hiding the colors in virtual contests needs the colors', async () => {
+    await page.goto(popupUrl);
+    await page.locator('#show-task-difficulty').setChecked(false);
+    await expect(page.locator('#hide-task-difficulty-in-virtual')).toBeDisabled();
+    await page.locator('#show-task-difficulty').setChecked(true);
+    await expect(page.locator('#hide-task-difficulty-in-virtual')).toBeEnabled();
+    await page.locator('#show-task-difficulty').setChecked(false);
+});
+
+test('The popup\'s link opens the page that explains the settings', async () => {
     await page.goto(popupUrl);
     const popup = await context.newPage(); // It closes itself, like the popup.
     await popup.goto(popupUrl);
@@ -60,9 +80,9 @@ test('The popup\'s button opens the page that explains the settings', async () =
 });
 
 test('The page has the same settings as the popup, each with its explanation and screenshots', async () => {
-    const inputs = () => page.locator('input').evaluateAll(inputs => inputs.map(input => input.id));
+    const inputs = () => page.locator('input, select').evaluateAll(inputs => inputs.map(input => input.id));
     await page.goto(popupUrl);
-    await expect(page.locator('#prediction-0')).toBeVisible();
+    await expect(page.locator('#prediction')).toBeVisible();
     const popupInputs = await inputs();
 
     for (const language of ['en', 'ja']) {
@@ -86,14 +106,13 @@ test('A change is saved at once, and shown by the popup', async () => {
     await page.goto(settingsUrl);
     for (const on of [true, false]) {
         await page.locator('#show-practice-solves').setChecked(on);
-        await page.locator(`#testcase-size-${on ? 512 : 0}`).click();
-        await page.locator(`#prediction-${on ? 1 : 0}`).click();
+        await page.locator('#testcase-size').selectOption(on ? '512' : '0');
+        await page.locator('#prediction').selectOption(on ? '1' : '0');
         await expect.poll(async () => JSON.parse(await savedSettings())).toMatchObject({ showPracticeSolves: on ? 1 : 0, testcaseSize: on ? 512 : 0, prediction: on ? 1 : 0 });
 
         const popup = await context.newPage();
         await popup.goto(popupUrl);
-        await expect(popup.locator(`#prediction-${on ? 1 : 0}`)).toBeChecked();
-        await popup.locator('#toggle-settings').click();
+        await expect(popup.locator('#prediction')).toHaveValue(on ? '1' : '0');
         await expect(popup.locator('#show-practice-solves')).toBeChecked({ checked: on });
         await popup.close();
     }
@@ -106,7 +125,6 @@ test('The open page follows a change made in the popup', async () => {
     await page.evaluate(() => document.hasFocus = () => false);
     const popup = await context.newPage();
     await popup.goto(popupUrl);
-    await popup.locator('#toggle-settings').click();
     await popup.locator('#show-print-page-submit').setChecked(true);
     await expect(page.locator('#show-print-page-submit')).toBeChecked();
     await popup.locator('#show-print-page-submit').setChecked(false);

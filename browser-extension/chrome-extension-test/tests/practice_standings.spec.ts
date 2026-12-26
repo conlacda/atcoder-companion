@@ -34,7 +34,7 @@ const saveSettings = async (settings: { practice: boolean, prediction?: number }
     await page.goto(`chrome-extension://${_extensionId}/settings.html`);
     await page.locator('#show-practice-solves').setChecked(settings.practice);
     if (settings.prediction !== undefined)
-        await page.locator(`#prediction-${settings.prediction}`).click();
+        await page.locator('#prediction').selectOption(String(settings.prediction));
 };
 
 /**

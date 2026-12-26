@@ -10,7 +10,7 @@
 
 The extension is in English and Japanese: it follows the language you chose on AtCoder.
 
-The "Settings & explanations" button of the popup opens a page that shows AtCoder with each setting OFF and ON.
+In the popup, "?" shows what a setting does. "Explanations" opens a page that shows AtCoder with each setting OFF and ON.
 
 ### Rating prediction
 Accurately predicts your rating during an ongoing contest.
@@ -25,7 +25,7 @@ See what you and your favorites solved after a contest, in grey with a `*`. Turn
 ### Task difficulty
 Color the task names of past contests by their estimated difficulty. Turn it on in the popup.
 
-The colors are hidden during a virtual contest, so they do not spoil the difficulty. To see them there too, turn off "Hide the colors during a virtual contest" in the popup.
+The colors are hidden during a virtual contest, so they do not spoil the difficulty. To see them there too, turn off "Hide in virtual contests" in the popup.
 
 ### Virtual contest timer
 During a virtual contest, AtCoder's clock shows the remaining time, like in a contest, with a small "Virtual contest" above it.
