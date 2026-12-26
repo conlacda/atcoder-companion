@@ -82,6 +82,14 @@ h2:first-of-type {
     flex: 1 1 auto;
 }
 
+.sub-option {
+    margin-left: 21px;
+}
+
+.option input:disabled + span {
+    color: #9ca3af;
+}
+
 input:focus-visible {
     outline: 2px solid #93c5fd;
     outline-offset: 2px;

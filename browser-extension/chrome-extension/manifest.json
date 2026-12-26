@@ -124,6 +124,7 @@
         {
             "js": [
                 "scripts/rating-predictor/color.js",
+                "scripts/shared/utils.js",
                 "scripts/rating-predictor/rating.js",
                 "scripts/task-difficulty/main.js"
             ],

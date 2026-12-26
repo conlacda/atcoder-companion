@@ -21,6 +21,8 @@ See what you and your favorites solved after a contest, in grey with a `*`. Turn
 ### Task difficulty
 Color the task names of past contests by their estimated difficulty. Turn it on in the popup.
 
+The colors are hidden during a virtual contest, so they do not spoil the difficulty. To see them there too, turn off "Hide the colors during a virtual contest" in the popup.
+
 ### Solved problem status
 ![mark-solved-problems.png](images/mark-solved-problems.png)
 

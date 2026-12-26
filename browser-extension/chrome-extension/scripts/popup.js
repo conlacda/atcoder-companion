@@ -17,13 +17,19 @@ const DEFAULT_USER_SETTINGS = {
     prediction: 0,
     showDownloadTestcasesButton: 1,
     showPracticeSolves: 0,
-    showTaskDifficulty: 0
+    showTaskDifficulty: 0,
+    hideTaskDifficultyInVirtual: 1
 };
 
 (async () => {
     const USER_SETTING_KEY = "user_settings";
     let userSettings = JSON.parse(await readLocalStorage(USER_SETTING_KEY, JSON.stringify({})));
     userSettings = {...DEFAULT_USER_SETTINGS, ...userSettings};
+
+    // The virtual contest option only matters when the colors are on.
+    const updateVirtualOption = () => {
+        document.getElementById('hide-task-difficulty-in-virtual').disabled = !document.getElementById('show-task-difficulty').checked;
+    };
 
     // Each change is saved at once.
     document.addEventListener('change', () => {
@@ -32,6 +38,8 @@ const DEFAULT_USER_SETTINGS = {
         userSettings.showDownloadTestcasesButton = document.getElementById('show-download-testcases-button').checked ? 1: 0;
         userSettings.showPracticeSolves = document.getElementById('show-practice-solves').checked ? 1 : 0;
         userSettings.showTaskDifficulty = document.getElementById('show-task-difficulty').checked ? 1 : 0;
+        userSettings.hideTaskDifficultyInVirtual = document.getElementById('hide-task-difficulty-in-virtual').checked ? 1 : 0;
+        updateVirtualOption();
         writeLocalStorage(USER_SETTING_KEY, JSON.stringify(userSettings));
     });
 
@@ -47,4 +55,6 @@ const DEFAULT_USER_SETTINGS = {
     document.getElementById('show-download-testcases-button').checked = userSettings.showDownloadTestcasesButton;
     document.getElementById('show-practice-solves').checked = userSettings.showPracticeSolves;
     document.getElementById('show-task-difficulty').checked = userSettings.showTaskDifficulty;
+    document.getElementById('hide-task-difficulty-in-virtual').checked = userSettings.hideTaskDifficultyInVirtual;
+    updateVirtualOption();
 })();

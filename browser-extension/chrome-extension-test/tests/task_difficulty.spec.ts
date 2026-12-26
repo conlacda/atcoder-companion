@@ -10,6 +10,7 @@ test.describe.configure({ mode: 'serial' });
 let page: Page;
 let _extensionId: string;
 let originalSetting: boolean;
+let originalHideInVirtual: boolean;
 
 /** The requests for ABC489's difficulties, answered with these: C has none. */
 let requests = 0;
@@ -18,8 +19,11 @@ const CACHE_KEY = 'task-difficulty:abc489';
 const DIFFICULTIES = { abc489_a: -2132, abc489_b: 799, abc489_d: 821, abc489_e: 1474, abc489_f: 2707, abc489_g: 3404 };
 const COLORS = ['user-gray', 'user-brown', '', 'user-green', 'user-cyan', 'user-orange', 'user-red'];
 
-const saveSetting = async (on: boolean) => {
+const saveSetting = async (on: boolean, hideInVirtual = true) => {
     await page.goto(`chrome-extension://${_extensionId}/index.html`);
+    // The second option can only be changed when the first one is on.
+    await page.locator('#show-task-difficulty').setChecked(true);
+    await page.locator('#hide-task-difficulty-in-virtual').setChecked(hideInVirtual);
     await page.locator('#show-task-difficulty').setChecked(on);
 };
 
@@ -41,6 +45,7 @@ test.beforeAll(async ({ sharedContext: context, extensionId }) => {
     _extensionId = extensionId;
     await page.goto(`chrome-extension://${_extensionId}/index.html`);
     originalSetting = await page.locator('#show-task-difficulty').isChecked();
+    originalHideInVirtual = await page.locator('#hide-task-difficulty-in-virtual').isChecked();
     await page.route('https://raw.githubusercontent.com/**/task_difficulties/abc/abc489.json', route => {
         requests++;
         return route.fulfill({
@@ -59,13 +64,26 @@ test.beforeEach(async () => {
 
 test.afterAll(async () => {
     await changeCache();
-    await saveSetting(originalSetting);
+    await saveSetting(originalSetting, originalHideInVirtual);
     await page.close();
 });
 
 test('The setting is off by default', async () => {
     await page.goto(`chrome-extension://${_extensionId}/index.html`);
     expect(await page.evaluate('DEFAULT_USER_SETTINGS.showTaskDifficulty')).toEqual(0);
+    expect(await page.evaluate('DEFAULT_USER_SETTINGS.hideTaskDifficultyInVirtual')).toEqual(1);
+});
+
+test('The virtual contest option needs the colors', async () => {
+    const hideInVirtual = page.locator('#hide-task-difficulty-in-virtual');
+    await saveSetting(true, false);
+    await page.reload();
+    await expect(hideInVirtual).toBeEnabled();
+    await expect(hideInVirtual).not.toBeChecked();
+    await saveSetting(false);
+    await page.reload();
+    await expect(hideInVirtual).toBeDisabled();
+    await expect(hideInVirtual).toBeChecked();
 });
 
 test('Do nothing when the setting is off', async () => {
@@ -134,4 +152,38 @@ test('Color a task whose ID has capital letters', async () => {
     await page.goto('https://atcoder.jp/contests/code-festival-2016-quala/tasks/codefestival_2016_qualA_a');
     await expect(page.locator('span.h2')).toHaveClass(/user-green/);
     await page.evaluate(() => localStorage.removeItem('task-difficulty:code-festival-2016-quala'));
+});
+
+test('Hide the colors until the end of a virtual participation', async () => {
+    await saveSetting(true);
+    let minutesAgo: number | undefined;
+    let refused = 0;
+    // Like AtCoder's page: the times of the contest, then the start of the participation.
+    await page.route('https://atcoder.jp/contests/abc489/virtual', route => refused-- > 0 ? route.fulfill({ status: 429 }) : route.fulfill({
+        contentType: 'text/html',
+        body: `<div id="main-container"><time>2026-12-20 21:00:00+0900</time><time>2026-12-20 22:40:00+0900</time>`
+            + (minutesAgo === undefined ? '' : `<time>${new Date(Date.now() - minutesAgo * 60_000 + 9 * 3600_000).toISOString().slice(0, 19).replace('T', ' ')}+0900</time>`)
+            + '</div>',
+    }));
+    // Registered for later, just started, almost over; then over, and not registered.
+    for (const [minutes, hidden] of [[-30, true], [1, true], [98, true], [102, false], [undefined, false]] as const) {
+        minutesAgo = minutes;
+        const checked = page.waitForResponse('https://atcoder.jp/contests/abc489/virtual');
+        await page.goto('https://atcoder.jp/contests/abc489/tasks');
+        await checked;
+        await page.waitForTimeout(500);
+        await expect(taskNames().first(), `started ${minutes} minutes ago`).toHaveClass(hidden ? '' : 'user-gray');
+    }
+    // AtCoder refuses requests that come too fast: ask again.
+    refused = 1;
+    await page.reload();
+    await expect(taskNames().first()).toHaveClass('user-gray');
+    expect(refused).toBeLessThan(0);
+
+    // The option is off: show them.
+    await saveSetting(true, false);
+    minutesAgo = 1;
+    await page.goto('https://atcoder.jp/contests/abc489/tasks');
+    await expect(taskNames().first()).toHaveClass('user-gray');
+    await page.unroute('https://atcoder.jp/contests/abc489/virtual');
 });

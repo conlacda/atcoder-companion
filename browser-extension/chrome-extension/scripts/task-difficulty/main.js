@@ -3,8 +3,9 @@
  * task pages, when the setting is on.
  */
 (async () => {
-    const settings = document.querySelector('meta[name="user_settings_ext_added"]');
-    if (!settings || !JSON.parse(settings.content).showTaskDifficulty)
+    const meta = document.querySelector('meta[name="user_settings_ext_added"]');
+    const settings = meta ? JSON.parse(meta.content) : {};
+    if (!settings.showTaskDifficulty)
         return;
 
     const page = /^\/contests\/([a-z0-9][a-z0-9_-]*)\/tasks(?:\/([\w-]+))?\/?$/.exec(location.pathname);
@@ -12,11 +13,25 @@
         return;
 
     const [, contest, task] = page;
-    const isVirtual = () => window.isVirtualContestActive === true
-        || (window.virtualEndTime && getServerTime().isBefore(window.virtualEndTime))
-        || Boolean(document.querySelector('[data-virtual-contest="active"], .virtual-contest-active'));
-    if (isVirtual() || contest.startsWith('ahc') || window.isHeuristic === true)
+    if (contest.startsWith('ahc') || window.isHeuristic === true)
         return;
+
+    /**
+     * Is the user in a virtual participation, or registered for a later one? The task pages do not
+     * tell: only the contest's virtual participation page shows its start, the only time on it
+     * after the contest.
+     */
+    const isVirtual = async () => {
+        const response = await fetchWithRetry('/contests/' + contest + '/virtual');
+        if (response.status === 404)
+            return false;
+        if (!response.ok)
+            throw new Error('Unknown: do not show the colors');
+        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const duration = endTime.diff(startTime);
+        return Array.from(html.querySelectorAll('#main-container time'), time => moment(time.textContent.trim()))
+            .some(start => start.isAfter(endTime) && getServerTime().isBefore(start.add(duration)));
+    };
 
     const prefix = contest.slice(0, 3);
     const family = ['abc', 'arc', 'agc'].includes(prefix) ? prefix : 'other';
@@ -54,11 +69,11 @@
     let scores;
     try {
         scores = await loadScores();
+        if (!scores || (settings.hideTaskDifficultyInVirtual && await isVirtual()))
+            return;
     } catch {
         return;
     }
-    if (!scores || isVirtual())
-        return;
 
     const colorByDifficulty = (element, id) => {
         if (!Object.hasOwn(scores, id) || !Number.isFinite(scores[id]))
