@@ -18,6 +18,9 @@ See what you and your favorites solved after a contest, in grey with a `*`. Turn
 
 ![practice-solves.png](images/practice-solves.png)
 
+### Task difficulty
+Color the task names of past contests by their estimated difficulty. Turn it on in the popup.
+
 ### Solved problem status
 ![mark-solved-problems.png](images/mark-solved-problems.png)
 

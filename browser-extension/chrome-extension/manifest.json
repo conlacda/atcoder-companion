@@ -120,6 +120,20 @@
             "matches": [
                 "*://atcoder.jp/contests/*/tasks_print"
             ]
+        },
+        {
+            "js": [
+                "scripts/rating-predictor/color.js",
+                "scripts/rating-predictor/rating.js",
+                "scripts/task-difficulty/main.js"
+            ],
+            "matches": [
+                "*://atcoder.jp/contests/*/tasks",
+                "*://atcoder.jp/contests/*/tasks/*",
+                "*://atcoder.jp/contests/*/tasks?*"
+            ],
+            "run_at": "document_idle",
+            "world": "MAIN"
         }
     ]
 }

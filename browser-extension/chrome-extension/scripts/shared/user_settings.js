@@ -8,7 +8,8 @@ const DEFAULT_USER_SETTINGS = {
     testcaseSize: 0,
     prediction: 0,
     showDownloadTestcasesButton: 1,
-    showPracticeSolves: 0
+    showPracticeSolves: 0,
+    showTaskDifficulty: 0
 };
 
 /**

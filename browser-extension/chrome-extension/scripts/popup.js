@@ -16,7 +16,8 @@ const DEFAULT_USER_SETTINGS = {
     testcaseSize: 0, // 512,
     prediction: 0,
     showDownloadTestcasesButton: 1,
-    showPracticeSolves: 0
+    showPracticeSolves: 0,
+    showTaskDifficulty: 0
 };
 
 (async () => {
@@ -30,6 +31,7 @@ const DEFAULT_USER_SETTINGS = {
         userSettings.prediction = parseInt(document.querySelector('input[name="prediction"]:checked').value);
         userSettings.showDownloadTestcasesButton = document.getElementById('show-download-testcases-button').checked ? 1: 0;
         userSettings.showPracticeSolves = document.getElementById('show-practice-solves').checked ? 1 : 0;
+        userSettings.showTaskDifficulty = document.getElementById('show-task-difficulty').checked ? 1 : 0;
         writeLocalStorage(USER_SETTING_KEY, JSON.stringify(userSettings));
     });
 
@@ -44,4 +46,5 @@ const DEFAULT_USER_SETTINGS = {
 
     document.getElementById('show-download-testcases-button').checked = userSettings.showDownloadTestcasesButton;
     document.getElementById('show-practice-solves').checked = userSettings.showPracticeSolves;
+    document.getElementById('show-task-difficulty').checked = userSettings.showTaskDifficulty;
 })();
