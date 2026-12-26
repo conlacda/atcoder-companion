@@ -126,7 +126,7 @@ class StandingTable {
         });
     }
 
-    // Listen the standings data changes when user click the refresh button
+    // Listen the standings data changes when user click the refresh button, or with the auto refresh
     listenStandingsChange() {
         // Intercept XMLHttpRequest
         const originalXhrOpen = XMLHttpRequest.prototype.open;
@@ -140,6 +140,13 @@ class StandingTable {
                     if (standingTable.rank2Perf)
                         standingTable.rank2Perf = await (new Contest(getContestName())).fetchPredictedPerfArr();
                     standingTable.standings = JSON.parse(this.responseText);
+                }
+
+                // The virtual standings: "Show ghost" adds a parameter to the URL.
+                if (this.responseURL.split('?')[0].endsWith(`contests/${getContestName()}/standings/virtual/json`) && this.status === 200) {
+                    standingTable.virtualStandings = JSON.parse(this.responseText);
+                    standingTable.calPerfAndRating();
+                    standingTable.fillDataToColumns();
                 }
             });
             return originalXhrOpen.apply(this, args);

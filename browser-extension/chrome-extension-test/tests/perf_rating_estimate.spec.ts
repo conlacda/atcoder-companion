@@ -244,6 +244,31 @@ test.describe('Test the virtual standings tables', (): void => {
         await checkIfThereArePerfOnly();
     });
 
+    test('A refresh recalculates the performances', async (): Promise<void> => {
+        await page.goto('https://atcoder.jp/contests/abc365/standings/virtual');
+        await resetSettings();
+
+        // Each refresh loads one user only, with this score: task A only, then more than anyone.
+        let score = 10000;
+        await page.route('https://atcoder.jp/contests/abc365/standings/virtual/json*', async route => {
+            const response = await route.fetch();
+            const standings = await response.json();
+            standings.StandingsData = standings.StandingsData.slice(0, 1);
+            standings.StandingsData[0].TotalResult.Score = score;
+            await route.fulfill({ response, json: standings });
+        });
+        try {
+            const performance = page.locator('#standings-tbody tr').first().locator('.ext-added').first();
+            await page.evaluate(() => vueStandings.refresh(true));
+            await expect(performance).toHaveText(/^\d{1,3}$/);
+            score = 1000000;
+            await page.evaluate(() => vueStandings.refresh(true));
+            await expect(performance).toHaveText('2400');
+        } finally {
+            await page.unrouteAll();
+        }
+    });
+
     test('Heuristic contests', async (): Promise<void> => {
         await page.goto('https://atcoder.jp/contests/ahc033/standings/virtual');
         await resetSettings();
