@@ -106,3 +106,24 @@ const fetchWithRetry = async (url, options = {}, retryNum = 10) => {
         delayMs += 1000;
     }
 }
+
+/**
+ * The user settings, for the scripts that run in the page's world. user_settings.js reads them from
+ * the extension's storage, then adds them to the page: on a fast page, after these scripts start.
+ * @returns {Promise<UserSettings>}
+ */
+const getPageUserSettings = () => new Promise(resolve => {
+    const read = () => {
+        const meta = document.querySelector('meta[name="user_settings_ext_added"]');
+        if (meta)
+            resolve(JSON.parse(meta.content));
+        return Boolean(meta);
+    };
+    if (read())
+        return;
+    const observer = new MutationObserver(() => {
+        if (read())
+            observer.disconnect();
+    });
+    observer.observe(document.head, { childList: true });
+});

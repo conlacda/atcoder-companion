@@ -3,8 +3,7 @@
  * pages and the print page, when the setting is on.
  */
 (async () => {
-    const meta = document.querySelector('meta[name="user_settings_ext_added"]');
-    const settings = meta ? JSON.parse(meta.content) : {};
+    const settings = await getPageUserSettings();
     if (!settings.showTaskDifficulty)
         return;
 

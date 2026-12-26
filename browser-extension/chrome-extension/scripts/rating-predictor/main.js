@@ -55,11 +55,6 @@ const getContestName = () => {
     return match[1];
 }
 
-const getUserSettings = () => {
-    const meta = document.querySelector('meta[name="user_settings_ext_added"]');
-    return JSON.parse(meta.content);
-}
-
 const joinedAsRatedUser = (standings, userScreenName) => {
     for (let i = 0; i < standings.StandingsData.length; i++) {
         if (standings.StandingsData[i].UserScreenName === userScreenName && standings.StandingsData[i].IsRated) {
@@ -90,7 +85,7 @@ const USER_SETTINGS = {
 };
 
 (async () => {
-    const userSettings = getUserSettings();
+    const userSettings = await getPageUserSettings();
     if (userSettings.prediction === USER_SETTINGS.PREDICT.DISABLED)
         return;
 
