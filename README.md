@@ -26,6 +26,8 @@ Color the task names of past contests by their estimated difficulty. Turn it on 
 The colors are hidden during a virtual contest, so they do not spoil the difficulty. To see them there too, turn off "Hide the colors during a virtual contest" in the popup.
 
 ### Solved problem status
+See the status of your submissions on the task list. The print page (`/tasks_print`) has them too, with links to submit.
+
 ![mark-solved-problems.png](images/mark-solved-problems.png)
 
 ### Test cases (for some older contests)
