@@ -171,7 +171,7 @@
     "browser_specific_settings": {
         "gecko": {
             "id": "{f5d8b2e1-b16a-4c5d-83d0-3f6a2b1e8c9b}",
-            "strict_min_version": "109.0"
+            "strict_min_version": "128.0"
         }
     }
 }
