@@ -127,14 +127,32 @@
             "js": [
                 "scripts/rating-predictor/color.js",
                 "scripts/shared/utils.js",
+                "scripts/shared/virtual_contest.js",
                 "scripts/rating-predictor/rating.js",
-                "scripts/task-difficulty/main.js"
+                "scripts/task-difficulty/main.js",
+                "scripts/virtual-timer/main.js"
             ],
             "matches": [
                 "*://atcoder.jp/contests/*/tasks",
                 "*://atcoder.jp/contests/*/tasks/*",
                 "*://atcoder.jp/contests/*/tasks?*",
                 "*://atcoder.jp/contests/*/tasks_print*"
+            ],
+            "run_at": "document_idle",
+            "world": "MAIN"
+        },
+        {
+            "js": [
+                "scripts/shared/utils.js",
+                "scripts/shared/virtual_contest.js",
+                "scripts/virtual-timer/main.js"
+            ],
+            "matches": [
+                "*://atcoder.jp/contests/*/submit*",
+                "*://atcoder.jp/contests/*/submissions*",
+                "*://atcoder.jp/contests/*/custom_test*",
+                "*://atcoder.jp/contests/*/clarifications*",
+                "*://atcoder.jp/contests/*/virtual"
             ],
             "run_at": "document_idle",
             "world": "MAIN"

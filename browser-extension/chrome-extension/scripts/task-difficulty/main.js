@@ -9,29 +9,12 @@
         return;
 
     const page = /^\/contests\/([a-z0-9][a-z0-9_-]*)\/tasks(_print)?(?:\/([\w-]+))?\/?$/.exec(location.pathname);
-    if (!page || typeof getServerTime !== 'function' || typeof endTime === 'undefined' || !getServerTime().isAfter(endTime))
+    if (!page || !isContestOver())
         return;
 
     const [, contest, print, task] = page;
     if (contest.startsWith('ahc') || window.isHeuristic === true)
         return;
-
-    /**
-     * Is the user in a virtual participation, or registered for a later one? The task pages do not
-     * tell: only the contest's virtual participation page shows its start, the only time on it
-     * after the contest.
-     */
-    const isVirtual = async () => {
-        const response = await fetchWithRetry('/contests/' + contest + '/virtual');
-        if (response.status === 404)
-            return false;
-        if (!response.ok)
-            throw new Error('Unknown: do not show the colors');
-        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
-        const duration = endTime.diff(startTime);
-        return Array.from(html.querySelectorAll('#main-container time'), time => moment(time.textContent.trim()))
-            .some(start => start.isAfter(endTime) && getServerTime().isBefore(start.add(duration)));
-    };
 
     const prefix = contest.slice(0, 3);
     const family = ['abc', 'arc', 'agc'].includes(prefix) ? prefix : 'other';
@@ -69,10 +52,10 @@
     let scores;
     try {
         scores = await loadScores();
-        if (!scores || (settings.hideTaskDifficultyInVirtual && await isVirtual()))
+        if (!scores || (settings.hideTaskDifficultyInVirtual && await getVirtualContest()))
             return;
     } catch {
-        return;
+        return; // Also when the virtual participation is unknown.
     }
 
     const colorByDifficulty = (element, id) => {

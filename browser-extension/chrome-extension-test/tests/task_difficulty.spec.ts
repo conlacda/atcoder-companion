@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures';
 import { Page } from "@playwright/test";
+import { VirtualContestMock } from './helpers/virtual_contest';
 
 require('dotenv').config({ path: './.env' });
 
@@ -172,18 +173,12 @@ test('Color a task whose ID has capital letters', async () => {
 
 test('Hide the colors until the end of a virtual participation', async () => {
     await saveSetting(true);
-    let minutesAgo: number | undefined;
-    let refused = 0;
-    // Like AtCoder's page: the times of the contest, then the start of the participation.
-    await page.route('https://atcoder.jp/contests/abc489/virtual', route => refused-- > 0 ? route.fulfill({ status: 429 }) : route.fulfill({
-        contentType: 'text/html',
-        body: `<div id="main-container"><time>2026-12-20 21:00:00+0900</time><time>2026-12-20 22:40:00+0900</time>`
-            + (minutesAgo === undefined ? '' : `<time>${new Date(Date.now() - minutesAgo * 60_000 + 9 * 3600_000).toISOString().slice(0, 19).replace('T', ' ')}+0900</time>`)
-            + '</div>',
-    }));
+    const virtual = new VirtualContestMock(page, 'abc489');
+    await virtual.start();
     // Registered for later, just started, almost over; then over, and not registered.
     for (const [minutes, hidden] of [[-30, true], [1, true], [98, true], [102, false], [undefined, false]] as const) {
-        minutesAgo = minutes;
+        virtual.minutesAgo = minutes;
+        await virtual.forget();
         const checked = page.waitForResponse('https://atcoder.jp/contests/abc489/virtual');
         await page.goto('https://atcoder.jp/contests/abc489/tasks');
         await checked;
@@ -191,15 +186,18 @@ test('Hide the colors until the end of a virtual participation', async () => {
         await expect(taskNames().first(), `started ${minutes} minutes ago`).toHaveClass(hidden ? '' : 'user-gray');
     }
     // AtCoder refuses requests that come too fast: ask again.
-    refused = 1;
+    virtual.refused = 1;
+    await virtual.forget();
     await page.reload();
     await expect(taskNames().first()).toHaveClass('user-gray');
-    expect(refused).toBeLessThan(0);
+    expect(virtual.refused).toBeLessThan(0);
 
     // The option is off: show them.
     await saveSetting(true, false);
-    minutesAgo = 1;
+    virtual.minutesAgo = 1;
+    await page.goto('https://atcoder.jp/contests/');
+    await virtual.forget();
     await page.goto('https://atcoder.jp/contests/abc489/tasks');
     await expect(taskNames().first()).toHaveClass('user-gray');
-    await page.unroute('https://atcoder.jp/contests/abc489/virtual');
+    await virtual.stop();
 });
