@@ -116,7 +116,8 @@
         },
         {
             "js": [
-                "scripts/tasks_print/main.js"
+                "scripts/tasks_print/main.js",
+                "scripts/tasks_print/submit_links.js"
             ],
             "matches": [
                 "*://atcoder.jp/contests/*/tasks_print"

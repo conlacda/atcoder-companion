@@ -39,7 +39,7 @@ const addStatusColumnToTable = (result) => {
         const problem = firstCell.text();
         const newCell = $('<td class="ext-added"></td>'); // Create a new cell
         if (result[problem]?.status) {
-            newCell.html(getBadge(result[problem].status));
+            newCell.html(BADGE[result[problem]?.status] ?? BADGE['JD'].replace('_STATUS_', result[problem]?.status)); // Add content to the cell
             newCell.css('cursor', 'pointer');
             newCell.children().css("cursor", "pointer");
             newCell.on("click", () => {
@@ -50,53 +50,6 @@ const addStatusColumnToTable = (result) => {
         newCell.insertBefore(firstCell);
     }
 }
-
-/**
- * The print page shows the letters of the tasks only: get their links from the task list.
- * @returns {Promise<Map<string, {task: string, submit: Element|undefined}>>} letter => its task's ID,
- * and AtCoder's "Submit" link when the user can submit.
- */
-const fetchTaskLinks = async (contest) => {
-    const response = await fetchWithRetry(`/contests/${contest}/tasks`);
-    const taskList = new DOMParser().parseFromString(await response.text(), 'text/html');
-    const taskLinks = new Map();
-    for (const row of taskList.querySelectorAll('#main-container table tbody tr')) {
-        const links = Array.from(row.querySelectorAll('a'));
-        const letter = links.find(link => link.pathname.startsWith(`/contests/${contest}/tasks/`));
-        if (letter)
-            taskLinks.set(letter.textContent.trim(), {
-                task: letter.pathname.split('/')[4],
-                submit: links.find(link => link.pathname === `/contests/${contest}/submit`),
-            });
-    }
-    return taskLinks;
-}
-
-/** @returns {[string, Element][]} The letter and the element of each title of the print page: "A - Name". */
-const getTitles = () => Array.from(document.querySelectorAll('#main-container span.h2'), title => [title.textContent.split(' - ')[0].trim(), title]);
-
-// `hidden-print`: not on paper.
-const addSubmitLinksToTitles = (taskLinks) => {
-    for (const [letter, title] of getTitles()) {
-        const submit = taskLinks.get(letter)?.submit;
-        if (submit)
-            $(title).after(' ', $('<a class="btn btn-default btn-sm hidden-print ext-submit"></a>').attr('href', submit.getAttribute('href')).text(submit.textContent.trim()));
-    }
-}
-
-const addStatusToTitles = (result, taskLinks) => {
-    document.querySelectorAll('.ext-status').forEach(e => e.remove());
-    for (const [letter, title] of getTitles()) {
-        const status = result[letter]?.status;
-        if (status)
-            $(title).after($('<a class="hidden-print ext-status" style="margin-left: 8px"></a>')
-                .attr('href', `/contests/${getContest()}/submissions/me?f.Task=${taskLinks.get(letter)?.task ?? ''}`)
-                .html(getBadge(status)));
-    }
-}
-
-/** @returns {string} */
-const getBadge = (status) => BADGE[status] ?? BADGE['JD'].replace('_STATUS_', status);
 
 class Submission {
     constructor() { }

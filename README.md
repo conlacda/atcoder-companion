@@ -28,9 +28,10 @@ The colors are hidden during a virtual contest, so they do not spoil the difficu
 ### Virtual contest timer
 During a virtual contest, AtCoder's clock shows the remaining time, like in a contest, with a small "Virtual contest" above it.
 
-### Solved problem status
-See the status of your submissions on the task list. The print page (`/tasks_print`) has them too, with links to submit.
+### Submit from the print page
+Each task of the print page (`/tasks_print`) has a link to submit.
 
+### Solved problem status
 ![mark-solved-problems.png](images/mark-solved-problems.png)
 
 ### Test cases (for some older contests)

@@ -1,0 +1,58 @@
+import { test, expect } from '../fixtures';
+import { Page } from "@playwright/test";
+
+require('dotenv').config({ path: './.env' });
+
+test.describe.configure({ mode: 'serial' });
+
+let page: Page;
+const PRINT_PAGE = 'https://atcoder.jp/contests/abc042/tasks_print';
+// C and D are ARC058's A and B.
+const TASKS = [['A', 'abc042_a'], ['B', 'abc042_b'], ['C', 'arc058_a'], ['D', 'arc058_b']];
+
+/** AtCoder's task list has "Submit" for logged-in users only: it is answered here. */
+const mockTaskList = (canSubmit: boolean) => page.route('https://atcoder.jp/contests/abc042/tasks', route => route.fulfill({
+    contentType: 'text/html; charset=utf-8',
+    body: `<div id="main-container"><table><tbody>${TASKS.map(([letter, task]) => `<tr>
+        <td><a href="/contests/abc042/tasks/${task}">${letter}</a></td><td><a href="/contests/abc042/tasks/${task}">Name</a></td>
+        <td>${canSubmit ? `<a href="/contests/abc042/submit?taskScreenName=${task}">Submit</a>` : ''}</td></tr>`).join('')}</tbody></table></div>`,
+}));
+
+test.beforeAll(async ({ sharedContext: context }) => {
+    page = await context.newPage();
+});
+
+test.afterEach(async () => {
+    await page.unrouteAll();
+});
+
+test.afterAll(async () => {
+    await page.close();
+});
+
+test('Each title has AtCoder\'s Submit link, and nothing else', async () => {
+    const requests: string[] = [];
+    page.on('request', request => requests.push(request.url()));
+    await mockTaskList(true);
+    await page.goto(PRINT_PAGE);
+    const links = page.locator('#main-container span.h2 + a.ext-submit');
+    await expect(links).toHaveText(['Submit', 'Submit', 'Submit', 'Submit']);
+    expect(await links.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(
+        TASKS.map(([, task]) => `/contests/abc042/submit?taskScreenName=${task}`));
+    await expect(page.locator('#main-container .label')).toHaveCount(0);
+    expect(requests.filter(url => url.includes('/submissions/'))).toEqual([]);
+
+    // Not on paper.
+    await page.emulateMedia({ media: 'print' });
+    await expect(links.first()).toBeHidden();
+    await page.emulateMedia({ media: null });
+});
+
+test('No Submit links when AtCoder has none', async () => {
+    await mockTaskList(false);
+    const answered = page.waitForResponse('https://atcoder.jp/contests/abc042/tasks');
+    await page.goto(PRINT_PAGE);
+    await answered;
+    await page.waitForTimeout(500);
+    await expect(page.locator('.ext-submit')).toHaveCount(0);
+});

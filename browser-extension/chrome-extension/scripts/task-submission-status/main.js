@@ -12,28 +12,16 @@ const isContestTaskListPage = () => {
     return /^\/contests\/[^/]+\/tasks\/?$/.test(window.location.pathname);
 }
 
-/** https://atcoder.jp/contests/<contest>/tasks_print */
-const isPrintPage = () => {
-    return /^\/contests\/[^/]+\/tasks_print\/?$/.test(window.location.pathname);
-}
-
 (async () => {
-    if (!isContestTaskListPage() && !isPrintPage()) {
+    if (!isContestTaskListPage()) {
         return;
     }
 
     const contest = getContest();
     try {
-        const taskLinks = isPrintPage() ? await fetchTaskLinks(contest) : null;
-        if (taskLinks)
-            addSubmitLinksToTitles(taskLinks);
-
         while (true) {
             const result = await getLatestSubmissionStatus(contest);
-            if (taskLinks)
-                addStatusToTitles(result, taskLinks);
-            else
-                addStatusColumnToTable(result);
+            addStatusColumnToTable(result);
             const hasJudgingSubmission = Object.values(result).some(submission => submission.isJudging());
             if (!hasJudgingSubmission) {
                 break;
