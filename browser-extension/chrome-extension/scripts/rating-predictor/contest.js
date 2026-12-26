@@ -1,10 +1,36 @@
+/**
+ * Long heuristic contests can have divisions, each with its own standings: /standings/human_only and
+ * /standings/with_ai.
+ * @returns {string} This page's division, '' on the other pages.
+ */
+const getDivision = () => {
+    const page = /^\/contests\/[^/]+\/standings\/([^/]+)\/?$/.exec(location.pathname)?.[1] ?? '';
+    return ['extended', 'virtual', 'team'].includes(page) ? '' : page;
+};
+
+const getStandingsJsonPath = (contestName) => {
+    const division = getDivision();
+    return `contests/${contestName}/standings/${division ? `${division}/` : ''}json`;
+};
+
+/** Our data has one file per division. The first division of AtCoder's menu has the contest's own file. */
+const getDivisionSuffix = (contestName) => {
+    const division = getDivision();
+    if (!division)
+        return '';
+    const standings = `/contests/${contestName}/standings/`;
+    const links = Array.from(document.querySelectorAll('a[href]'), a => a.getAttribute('href'));
+    const first = links.find(href => href.startsWith(standings) && !href.includes('?'));
+    return first === standings + division ? '' : `_${division}`;
+};
+
 class Contest {
     constructor(contestName) {
         this.contestName = contestName;
     }
 
     async fetchStandingFromAtcoder() {
-        const resourceUrl = `https://atcoder.jp/contests/${this.contestName}/standings/json`;
+        const resourceUrl = `https://atcoder.jp/${getStandingsJsonPath(this.contestName)}`;
         let res = await fetchWithRetry(resourceUrl);
         if (res.status !== 200)
             return [];
@@ -46,7 +72,7 @@ class Contest {
 
     // Not cached: the file is 404 in the first minutes, and a cached 404 would stay.
     async fetchPredictedPerfArr(needToCache = false) {
-        const resourceUrl = `https://raw.githubusercontent.com/conlacda/ac-perf-data/main/data/${this.contestName}_ranking_to_perf.json`;
+        const resourceUrl = `https://raw.githubusercontent.com/conlacda/ac-perf-data/main/data/${this.contestName}${getDivisionSuffix(this.contestName)}_ranking_to_perf.json`;
         const option = (needToCache) ? {} : { cache: "no-store" };
         let res = await fetchWithRetry(resourceUrl, option);
         if (res.status !== 200)

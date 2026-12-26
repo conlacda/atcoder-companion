@@ -169,7 +169,7 @@ class StandingTable {
         XMLHttpRequest.prototype.open = function (...args) {
             const xhr = this;
             xhr.addEventListener('load', () => {
-                if (this.responseURL.endsWith(`contests/${getContestName()}/standings/json`) && this.status === 200)
+                if (this.responseURL.endsWith(getStandingsJsonPath(getContestName())) && this.status === 200)
                     standingTable.refreshStandings(JSON.parse(this.responseText));
 
                 // The virtual standings: "Show ghost" adds a parameter to the URL.

@@ -39,6 +39,10 @@ AtCoder's formulas:
 * Rating: [AHC Rating System (ver.2)](https://img.atcoder.jp/file/AHC_rating_v2_en.pdf), implemented in `heuristic_predicted_standing_table.js`
 * Performance: [AHC Rating System (ver.3)](https://info.atcoder.jp/entry/ahc_rating_v3_en), from AHC074. Calculated by the backend
 
+### Divisions
+
+A long contest can have divisions (Human Only, With AI), each with its own standings page and performances. The performance file of the first one in AtCoder's menu has the contest's name, like a contest without divisions; the others have their division's name too (`ahc074_with_ai_ranking_to_perf.json`).
+
 ### Running contest
 
 Get data from github. When AtCoder refreshes the standings, the past performances are downloaded again if a user who submitted has none: users enter the data at their first submission.
