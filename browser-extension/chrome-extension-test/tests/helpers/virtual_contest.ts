@@ -13,7 +13,8 @@ export class VirtualContestMock {
     refused = 0;
     /** The requests for the /virtual page. */
     requests = 0;
-    private html = '';
+    /** The task list's page. */
+    html = '';
 
     constructor(private page: Page, private contest: string) { }
 

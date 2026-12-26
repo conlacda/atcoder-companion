@@ -8,12 +8,23 @@
     if (!virtualContest || !clock)
         return;
 
-    // The clock (AtCoder's base.js) reads them every second. It has room for two lines and a small one.
+    // The clock (AtCoder's base.js) reads them every second.
     startTime = virtualContest.start;
     endTime = virtualContest.end;
-    const label = `<span style="display: block; margin-top: -8px; font-size: 11px; line-height: 13px">${i18n('virtualContest')}</span>`;
-    remainingText = label + remainingText;
-    countDownText = label + countDownText;
+
+    // The clock has room for a small line above its two lines. Do not change AtCoder's texts: other
+    // parts of its pages use them.
+    const label = document.createElement('style');
+    label.textContent = `#fixed-server-timer::before {
+        content: ${JSON.stringify(i18n('virtualContest'))};
+        display: block;
+        margin-top: -8px;
+        font-size: 11px;
+        line-height: 13px;
+    }`;
+    document.head.append(label);
+    setTimeout(() => label.remove(), virtualContest.end.diff(getServerTime()));
+
     // A click changes what it shows: remaining time, date, almost hidden. It is on the date, as the
     // contest is over.
     clock.click();

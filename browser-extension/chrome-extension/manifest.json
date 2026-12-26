@@ -162,6 +162,9 @@
                 "*://atcoder.jp/contests/*/clarifications*",
                 "*://atcoder.jp/contests/*/virtual"
             ],
+            "exclude_matches": [
+                "*://atcoder.jp/contests/*/standings*"
+            ],
             "run_at": "document_idle",
             "world": "MAIN"
         }

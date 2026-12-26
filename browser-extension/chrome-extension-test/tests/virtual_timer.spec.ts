@@ -11,6 +11,8 @@ let virtual: VirtualContestMock;
 const TASKS = 'https://atcoder.jp/contests/abc489/tasks';
 const DATE = /^\d{4}-\d{2}-\d{2} \(\w{3}\)/;
 const clock = () => page.locator('#fixed-server-timer');
+/** The small line above the clock's text. */
+const label = () => clock().evaluate(clock => getComputedStyle(clock, '::before').content);
 
 test.beforeAll(async ({ sharedContext: context }) => {
     page = await context.newPage();
@@ -31,7 +33,11 @@ test.afterAll(async () => {
 test('AtCoder\'s clock shows the time left of the 100 minutes', async () => {
     virtual.minutesAgo = 35;
     await page.goto(TASKS);
-    await expect(clock()).toHaveText(/^Virtual contest\s*Remaining Time\s*01:0[3-6]:\d\d$/);
+    await expect(clock()).toHaveText(/^Remaining Time\s*01:0[3-6]:\d\d$/);
+
+    expect(await label()).toEqual('"Virtual contest"');
+    // Other parts of AtCoder's pages use its texts.
+    expect(await page.evaluate('[remainingText, countDownText]')).toEqual(['Remaining Time', 'Contest begins in']);
 
     // Its clicks still work: date, almost hidden, time left.
     await clock().click();
@@ -39,13 +45,13 @@ test('AtCoder\'s clock shows the time left of the 100 minutes', async () => {
     await clock().click();
     await expect(clock()).toHaveCSS('opacity', '0.1');
     await clock().click();
-    await expect(clock()).toHaveText(/^Virtual contest\s*Remaining Time/);
+    await expect(clock()).toHaveText(/^Remaining Time/);
 });
 
 test('Before the start, it counts down', async () => {
     virtual.minutesAgo = -30;
     await page.goto(TASKS);
-    await expect(clock()).toHaveText(/^Virtual contest\D+00:(2[89]|3[01]):\d\d$/);
+    await expect(clock()).toHaveText(/^\D+00:(2[89]|3[01]):\d\d$/);
 });
 
 test('Without a participation, or after it, it shows the date', async () => {
@@ -57,7 +63,37 @@ test('Without a participation, or after it, it shows the date', async () => {
         await checked;
         await page.waitForTimeout(500);
         await expect(clock()).toHaveText(DATE);
+        expect(await label()).toEqual('none');
     }
+});
+
+test('The small line goes away when the participation ends', async () => {
+    // It ends 5 seconds later, on AtCoder's clock.
+    await page.goto('https://atcoder.jp/contests/abc489/tasks');
+    const difference = await page.evaluate('getServerTime().valueOf() - Date.now()') as number;
+    virtual.minutesAgo = 100 - (difference + 5000) / 60_000;
+    await virtual.forget();
+    await page.goto(TASKS);
+    await expect.poll(label).toEqual('"Virtual contest"');
+    await expect.poll(label, { timeout: 8_000 }).toEqual('none');
+    await expect(clock()).toHaveText(DATE);
+});
+
+test('Not on the standings: the predictions use the contest\'s own times', async () => {
+    virtual.minutesAgo = 35;
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    for (const path of ['standings', 'standings/virtual', 'standings/extended']) {
+        const url = `https://atcoder.jp/contests/abc489/${path}`;
+        // AtCoder shows them to logged-in users only: its task list here, at the standings' address.
+        await page.route(url, async route => route.fulfill({ contentType: 'text/html; charset=utf-8', body: virtual.html }));
+        await page.goto(url);
+        await page.waitForTimeout(700);
+        expect(await page.evaluate('endTime.format()'), path).toContain('2026-12-20');
+        expect(await page.evaluate('typeof getVirtualContest'), path).toEqual('undefined');
+        await page.unroute(url);
+    }
+    expect(errors.filter(error => error.includes('already been declared'))).toEqual([]);
 });
 
 test('Ask AtCoder once, and again after the registration page', async () => {
@@ -73,7 +109,7 @@ test('Ask AtCoder once, and again after the registration page', async () => {
     await page.waitForTimeout(500);
     virtual.minutesAgo = 5; // The user registers there. (This computer's clock can differ from AtCoder's.)
     await page.goto(TASKS);
-    await expect(clock()).toHaveText(/^Virtual contest\s*Remaining Time\s*01:3[3-6]:\d\d$/);
+    await expect(clock()).toHaveText(/^Remaining Time\s*01:3[3-6]:\d\d$/);
 });
 
 test('Ask nothing when logged out', async () => {
