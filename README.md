@@ -26,7 +26,7 @@ Color the task names of past contests by their estimated difficulty. Turn it on 
 The colors are hidden during a virtual contest, so they do not spoil the difficulty. To see them there too, turn off "Hide the colors during a virtual contest" in the popup.
 
 ### Virtual contest timer
-During a virtual contest, AtCoder's clock shows the remaining time, like in a contest.
+During a virtual contest, AtCoder's clock shows the remaining time, like in a contest, with a small "Virtual contest" above it.
 
 ### Solved problem status
 See the status of your submissions on the task list. The print page (`/tasks_print`) has them too, with links to submit.

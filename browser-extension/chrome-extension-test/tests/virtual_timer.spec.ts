@@ -31,7 +31,7 @@ test.afterAll(async () => {
 test('AtCoder\'s clock shows the time left of the 100 minutes', async () => {
     virtual.minutesAgo = 35;
     await page.goto(TASKS);
-    await expect(clock()).toHaveText(/^Remaining Time\s*01:0[3-6]:\d\d$/);
+    await expect(clock()).toHaveText(/^Virtual contest\s*Remaining Time\s*01:0[3-6]:\d\d$/);
 
     // Its clicks still work: date, almost hidden, time left.
     await clock().click();
@@ -39,13 +39,13 @@ test('AtCoder\'s clock shows the time left of the 100 minutes', async () => {
     await clock().click();
     await expect(clock()).toHaveCSS('opacity', '0.1');
     await clock().click();
-    await expect(clock()).toHaveText(/^Remaining Time/);
+    await expect(clock()).toHaveText(/^Virtual contest\s*Remaining Time/);
 });
 
 test('Before the start, it counts down', async () => {
     virtual.minutesAgo = -30;
     await page.goto(TASKS);
-    await expect(clock()).toHaveText(/^\D+00:(2[89]|3[01]):\d\d$/);
+    await expect(clock()).toHaveText(/^Virtual contest\D+00:(2[89]|3[01]):\d\d$/);
 });
 
 test('Without a participation, or after it, it shows the date', async () => {
@@ -73,7 +73,7 @@ test('Ask AtCoder once, and again after the registration page', async () => {
     await page.waitForTimeout(500);
     virtual.minutesAgo = 5; // The user registers there. (This computer's clock can differ from AtCoder's.)
     await page.goto(TASKS);
-    await expect(clock()).toHaveText(/^Remaining Time\s*01:3[3-6]:\d\d$/);
+    await expect(clock()).toHaveText(/^Virtual contest\s*Remaining Time\s*01:3[3-6]:\d\d$/);
 });
 
 test('Ask nothing when logged out', async () => {

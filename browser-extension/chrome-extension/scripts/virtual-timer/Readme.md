@@ -1,7 +1,8 @@
 # Virtual timer
 
 During a virtual participation, AtCoder's clock (bottom right) shows the time left, or the countdown
-before the start, like in a contest. AtCoder shows the date instead, because its clock uses the times
+before the start, like in a contest. A small line, "Virtual contest", tells it from a real contest's
+clock. AtCoder shows the date instead, because its clock uses the times
 of the original contest.
 
 * **How**: `main.js` gives the participation's start and end to AtCoder's own clock (its globals `startTime` and `endTime`). AtCoder then also shows its "Contest started" and "Contest is over" messages, and asks for new clarifications once a minute, like in a contest.

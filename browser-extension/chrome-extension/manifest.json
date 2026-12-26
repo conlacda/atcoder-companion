@@ -127,6 +127,7 @@
             "js": [
                 "scripts/rating-predictor/color.js",
                 "scripts/shared/utils.js",
+                "scripts/shared/i18n.js",
                 "scripts/shared/virtual_contest.js",
                 "scripts/rating-predictor/rating.js",
                 "scripts/task-difficulty/main.js",
@@ -144,6 +145,7 @@
         {
             "js": [
                 "scripts/shared/utils.js",
+                "scripts/shared/i18n.js",
                 "scripts/shared/virtual_contest.js",
                 "scripts/virtual-timer/main.js"
             ],
