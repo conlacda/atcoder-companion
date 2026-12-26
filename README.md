@@ -8,6 +8,8 @@
 
 ## Features
 
+The extension is in English and Japanese: it follows the language you chose on AtCoder.
+
 ### Rating prediction
 Accurately predicts your rating during an ongoing contest.
 

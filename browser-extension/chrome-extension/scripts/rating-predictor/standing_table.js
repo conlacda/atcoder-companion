@@ -24,7 +24,7 @@ class StandingTable {
             const result = data[i];
             const performance = this.appendResultCell(row, result?.performance ? Color.rating(result.performance) : '-');
             if (result?.confident === false) {
-                performance.title = 'not sure';
+                performance.title = i18n('notSure');
                 performance.append('*');
             }
 
@@ -88,17 +88,17 @@ class StandingTable {
         const tr = this._table.querySelector('thead').querySelector('tr');
         tr.appendChild(Object.assign(document.createElement('th'), {
             innerText: '⚡',
-            title: 'Performance',
+            title: i18n('performance'),
             className: 'ext-added',
         }));
         tr.appendChild(Object.assign(document.createElement('th'), {
             innerText: '🔺',
-            title: 'Diff',
+            title: i18n('diff'),
             className: 'ext-added',
         }));
         tr.appendChild(Object.assign(document.createElement('th'), {
             innerText: '🌈',
-            title: 'Color change',
+            title: i18n('colorChange'),
             className: 'ext-added',
         }));
 

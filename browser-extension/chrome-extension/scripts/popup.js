@@ -22,6 +22,11 @@ const DEFAULT_USER_SETTINGS = {
 };
 
 (async () => {
+    // The language last used on AtCoder, else the browser's.
+    document.documentElement.lang = await readLocalStorage('language', navigator.language.startsWith('ja') ? 'ja' : 'en');
+    for (const element of document.querySelectorAll('[data-i18n]'))
+        element.textContent = i18n(element.dataset.i18n);
+
     const USER_SETTING_KEY = "user_settings";
     let userSettings = JSON.parse(await readLocalStorage(USER_SETTING_KEY, JSON.stringify({})));
     userSettings = {...DEFAULT_USER_SETTINGS, ...userSettings};

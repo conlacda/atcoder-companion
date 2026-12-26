@@ -1,7 +1,6 @@
 const PRACTICE_ROW = 'ext-practice-row';
 const PRACTICE_SCORE = 'ext-practice-score';
 const PRACTICE_TIME = 'ext-practice-time';
-const AFTER_CONTEST = 'after contest';
 const GREY = '#888';
 
 /** @param {HTMLTableRowElement} row */
@@ -166,10 +165,10 @@ class PracticeTable {
 
         return `<tr class="${PRACTICE_ROW}" data-user="${user}">`
             + '<td class="standings-rank">*</td>'
-            + `<td class="standings-username" title="Did not join the contest">
+            + `<td class="standings-username" title="${i18n('didNotJoin')}">
                 <a href="/users/${user}" class="username"><span class="user-unrated">${user}</span></a>
             </td>`
-            + `<td class="standings-result" title="${AFTER_CONTEST}"><p><span class="standings-score" style="color: ${GREY}">${toScoreString(total * 100)}</span></p><p>-</p></td>`
+            + `<td class="standings-result" title="${i18n('afterContest')}"><p><span class="standings-score" style="color: ${GREY}">${toScoreString(total * 100)}</span></p><p>-</p></td>`
             + emptyCells(additionalCount)
             + taskCells.join('')
             + emptyCells(predictionCount)
@@ -184,6 +183,6 @@ class PracticeTable {
     scoreHtml(user, task, points) {
         const score = toScoreString(points * 100);
         const url = `/contests/${this.results.contest}/submissions?f.User=${user}&f.Task=${task}`;
-        return `<a href="${url}" title="${AFTER_CONTEST}"><span class="standings-ac" style="color: ${GREY}">${score}*</span></a>`;
+        return `<a href="${url}" title="${i18n('afterContest')}"><span class="standings-ac" style="color: ${GREY}">${score}*</span></a>`;
     }
 }

@@ -27,7 +27,7 @@ const addStatusColumnToTable = (result) => {
     // Add status column to head
     let headRow = $('thead:first').find('tr:first');
     const firstHeadCell = headRow.find('th').eq(0);
-    let statusHeadCell = $('<th class="ext-added">Status</th>').width("3%");
+    let statusHeadCell = $(`<th class="ext-added">${i18n('status')}</th>`).width("3%");
     statusHeadCell.insertBefore(firstHeadCell);
 
     // Add status column to tbody

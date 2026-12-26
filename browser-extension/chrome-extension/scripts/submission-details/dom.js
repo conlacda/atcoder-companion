@@ -5,7 +5,7 @@ const addInOutColumnToResultTable = (resultTable, inOrOut) => {
 
     // Add cell to header
     const lastHeadCell = thead.find('th:last');
-    const inputHeadCell = $(`<th width="15%">${inOrOut === "in" ? "Input" : "Output"}</th>`);
+    const inputHeadCell = $(`<th width="15%">${i18n(inOrOut === "in" ? "input" : "output")}</th>`);
     inputHeadCell.insertAfter(lastHeadCell);
 
     // Add cell to body
@@ -72,7 +72,7 @@ const addDebugColumnToResultTable = (resultTable) => {
 
     // Add cell to header
     const lastHeadCell = thead.find('th:last');
-    const debugHeadCell = $('<th width="10%">Debug</th>');
+    const debugHeadCell = $(`<th width="10%">${i18n('debug')}</th>`);
     debugHeadCell.insertAfter(lastHeadCell);
 
     const rows = tbody.find('tr');

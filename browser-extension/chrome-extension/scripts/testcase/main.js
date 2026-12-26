@@ -15,7 +15,7 @@ const copyButton = $('span[data-toggle="tooltip"]:visible').first();
         return;
 
     if (userSettings.showDownloadTestcasesButton) {
-        const downloadButton = (new DOMParser()).parseFromString(`<button class="btn btn-default btn-sm" id="dltc" title="Just click once to download.">Download all test cases (${humanReadable(allTestCasesSz)})</button>`, "text/html").body.firstChild;
+        const downloadButton = (new DOMParser()).parseFromString(`<button class="btn btn-default btn-sm" id="dltc" title="${i18n('downloadOnce')}">${i18n('downloadAll', humanReadable(allTestCasesSz))}</button>`, "text/html").body.firstChild;
         document.querySelector('span.h2').appendChild(downloadButton);
         downloadButton.onclick = async () => {
             downloadButton.disabled = true;
@@ -31,7 +31,7 @@ const copyButton = $('span[data-toggle="tooltip"]:visible').first();
     // confirm before loading all of test cases if they are too large.
     const testCasesSzInBytes = await sizeOfTestCasesByUserSettings(contest, problemID);
     if (testCasesSzInBytes > LARGE_SIZE_IN_BYTES) {
-        if (!window.confirm(`The size of all the test cases is too large (${humanReadable(testCasesSzInBytes)}). Loading all of them might make your browser crash. Still load?`)) {
+        if (!window.confirm(i18n('loadLargeTestCases', humanReadable(testCasesSzInBytes)))) {
             return;
         }
     }
