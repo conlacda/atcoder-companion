@@ -40,7 +40,6 @@ const I18N_MESSAGES = {
     performance: { en: 'Performance', ja: 'パフォーマンス' },
     diff: { en: 'Diff', ja: '差分' },
     colorChange: { en: 'Color change', ja: '色の変化' },
-    notSure: { en: 'not sure', ja: '正確ではないかもしれません' },
     afterContest: { en: 'after contest', ja: 'コンテスト終了後' },
     didNotJoin: { en: 'Did not join the contest', ja: 'コンテスト不参加' },
 

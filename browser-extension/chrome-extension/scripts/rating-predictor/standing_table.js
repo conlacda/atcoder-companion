@@ -24,11 +24,7 @@ class StandingTable {
         for (let i = 0; i < trows.length - 2; i++) {
             const row = trows[i];
             const result = data[i];
-            const performance = this.appendResultCell(row, result?.performance ? Color.rating(result.performance) : '-');
-            if (result?.confident === false) {
-                performance.title = i18n('notSure');
-                performance.append('*');
-            }
+            this.appendResultCell(row, result?.performance ? Color.rating(result.performance) : '-');
 
             const diff = result?.isRated ? Color.diff(result.newRating - result.oldRating) : '-';
             this.appendResultCell(row, diff);
@@ -53,7 +49,6 @@ class StandingTable {
         const line = document.createElement('p');
         line.append(content);
         cell.append(line);
-        return line;
     }
 
     /**

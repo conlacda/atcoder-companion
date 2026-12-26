@@ -440,6 +440,8 @@ test.describe('Test a contest that is not over', () => {
             mock.standings = [user('late', 1), user('early', 2)];
             await refresh();
             await expect(cells('late')).toHaveText(['2800', /^\+\d+$/, /^1500↗\d+$/]);
+            // The last place's performance is as sure as the others: no "*".
+            await expect(cells('early').first()).toHaveText('2000');
             expect(mock.historyDownloads).toBe(1);
         } finally {
             await page.unrouteAll();
@@ -448,7 +450,8 @@ test.describe('Test a contest that is not over', () => {
 
     test('In an algorithm contest, a new user with a low rating or without a contest is predicted like with a history', async () => {
         try {
-            const mock = await mockRunningContest('abc999', [user('early', 1)], { early: [1500, 1500] });
+            const histories = { early: [1500, 1500], missing: [300, 200], complete: [300, 200, 350] };
+            const mock = await mockRunningContest('abc999', [user('early', 1)], histories);
             const { cells, refresh } = mock;
             await expect(cells('early').first()).toHaveText(/^2800/);
 
@@ -458,6 +461,13 @@ test.describe('Test a contest that is not over', () => {
             await expect(cells('low')).toHaveText(['1600', '+337', '77↗414']);
             // A first performance of 2000 makes a rating of 800.
             await expect(cells('newcomer')).toHaveText(['2000', '+800', '0↗800']);
+
+            // The same user when our data misses the last contest, or has them all.
+            for (const name of ['missing', 'complete']) {
+                mock.standings = [user('early', 1), user('newcomer', 2, 0, 0), user(name, 3, 77, 3), user('last', 4)];
+                await refresh();
+                await expect(cells(name)).toHaveText(['1600', '+337', '77↗414']);
+            }
         } finally {
             await page.unrouteAll();
         }

@@ -58,8 +58,7 @@ class HeuristicPredictedStandingTable extends StandingTable {
                 userScreenName: userScreenName,
                 oldRating: oldRating,
                 newRating: newRating,
-                isRated: isRated && hasHistory, // no history yet: "-", not "±0"
-                confident: true
+                isRated: isRated && hasHistory // no history yet: "-", not "±0"
             });
         }
     }

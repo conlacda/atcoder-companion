@@ -59,8 +59,7 @@ class VirtualStandingTable extends StandingTable {
                 userScreenName: userScreenName,
                 oldRating: 0,
                 newRating: 0,
-                isRated: false, // do not use virtualStandings.StandingsData[i].IsRated,
-                confident: true
+                isRated: false // do not use virtualStandings.StandingsData[i].IsRated
             });
         }
     }

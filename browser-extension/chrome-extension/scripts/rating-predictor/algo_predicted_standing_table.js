@@ -21,8 +21,6 @@ class AlgoPredictedStandingTable extends StandingTable {
     }
 
     calPerfAndRating() {
-        // The bottom ranks are not accurate yet (ABC ~10, ARC ~40): marked "not sure".
-        const bottomRatedRank = this.standings.StandingsData.at(-1).RatedRank;
         const standingsData = this.standings.StandingsData;
         for (let i = 0; i < standingsData.length; i++) {
             const userScreenName = standingsData[i].UserScreenName;
@@ -36,9 +34,10 @@ class AlgoPredictedStandingTable extends StandingTable {
             const competitionNum = standingsData[i].Competitions;
             let newRating = oldRating;
             if (isRated && !isDeleted) {
-                // The history is more accurate than the last rating.
-                if (userScreenName in this.roundedPerfHistories) {
-                    newRating = this.calculateRatingFromPerfArr(this.roundedPerfHistories[userScreenName], perfInContest);
+                // The history is exact, unless our data misses a contest: up to 195 points off in ABC490.
+                const history = this.roundedPerfHistories[userScreenName];
+                if (history?.length === competitionNum) {
+                    newRating = this.calculateRatingFromPerfArr(history, perfInContest);
                 } else {
                     newRating = this.predictNewRatingFromLast(oldRating, perfInContest, competitionNum);
                 }
@@ -49,13 +48,12 @@ class AlgoPredictedStandingTable extends StandingTable {
                 userScreenName: userScreenName,
                 oldRating: oldRating,
                 newRating: newRating,
-                isRated: isRated,
-                confident: (bottomRatedRank === rank) ? false: true
+                isRated: isRated
             });
         }
     }
 
-    // For the users who are not in our data: at most 1 or 2 points from the rating with the history.
+    // For the users whose history is not in our data, or not complete: at most 1 or 2 points from the rating with the history.
     predictNewRatingFromLast(oldRating, performance, competitionNum) {
         if (competitionNum === 0)
             return this.calculateRatingFromPerfArr([], performance);

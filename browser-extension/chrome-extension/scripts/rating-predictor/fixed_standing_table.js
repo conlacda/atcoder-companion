@@ -28,8 +28,7 @@ class FixedStandingTable extends StandingTable {
                 userScreenName: this.standings.StandingsData[i].UserScreenName,
                 oldRating: this.standings.StandingsData[i].OldRating,
                 newRating: this.standings.StandingsData[i].OldRating,
-                isRated: false,
-                confident: true
+                isRated: false
             });
         }
 
@@ -40,8 +39,7 @@ class FixedStandingTable extends StandingTable {
                 userScreenName: this.fixedResult[i].UserScreenName,
                 oldRating: this.fixedResult[i].OldRating,
                 newRating: this.fixedResult[i].NewRating,
-                isRated: this.fixedResult[i].IsRated,
-                confident: true
+                isRated: this.fixedResult[i].IsRated
             });
         }
 
