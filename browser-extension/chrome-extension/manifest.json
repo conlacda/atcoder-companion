@@ -118,6 +118,7 @@
         {
             "js": [
                 "scripts/tasks_print/main.js",
+                "scripts/tasks_print/jump_links.js",
                 "scripts/tasks_print/submit_links.js"
             ],
             "matches": [
