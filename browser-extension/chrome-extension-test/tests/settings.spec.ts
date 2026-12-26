@@ -38,10 +38,15 @@ test('The popup shows the version and the predictions, and the other settings be
 
     await expect(page.locator('.option:visible')).toHaveCount(3);
     await expect(page.locator('#prediction-0')).toBeVisible();
-    await page.locator('summary').click();
+    const toggle = page.locator('#toggle-settings');
+    await expect(toggle).toHaveText('Show all settings');
+    await toggle.click();
     await expect(page.locator('#show-task-difficulty')).toBeVisible();
-    await expect(page.locator('summary')).toHaveText(/Show fewer settings/);
-    await page.locator('summary').click();
+    await expect(toggle).toHaveText('Show fewer settings');
+    // The button stays after the settings.
+    const lastSetting = (await page.locator('.option').last().boundingBox())!;
+    expect((await toggle.boundingBox())!.y).toBeGreaterThan(lastSetting.y + lastSetting.height);
+    await toggle.click();
     await expect(page.locator('#show-task-difficulty')).toBeHidden();
 });
 
@@ -88,7 +93,7 @@ test('A change is saved at once, and shown by the popup', async () => {
         const popup = await context.newPage();
         await popup.goto(popupUrl);
         await expect(popup.locator(`#prediction-${on ? 1 : 0}`)).toBeChecked();
-        await popup.locator('summary').click();
+        await popup.locator('#toggle-settings').click();
         await expect(popup.locator('#show-practice-solves')).toBeChecked({ checked: on });
         await popup.close();
     }
@@ -101,7 +106,7 @@ test('The open page follows a change made in the popup', async () => {
     await page.evaluate(() => document.hasFocus = () => false);
     const popup = await context.newPage();
     await popup.goto(popupUrl);
-    await popup.locator('summary').click();
+    await popup.locator('#toggle-settings').click();
     await popup.locator('#show-print-page-submit').setChecked(true);
     await expect(page.locator('#show-print-page-submit')).toBeChecked();
     await popup.locator('#show-print-page-submit').setChecked(false);

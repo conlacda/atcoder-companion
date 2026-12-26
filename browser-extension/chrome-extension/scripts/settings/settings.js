@@ -125,6 +125,13 @@ const showSettings = (userSettings) => {
         }
     });
 
+    const toggleButton = document.getElementById('toggle-settings');
+    toggleButton?.addEventListener('click', () => {
+        allSettings.hidden = !allSettings.hidden;
+        toggleButton.ariaExpanded = String(!allSettings.hidden);
+        toggleButton.textContent = i18n(allSettings.hidden ? 'showAllSettings' : 'showFewerSettings');
+    });
+
     document.getElementById('open-settings-page')?.addEventListener('click', async () => {
         await chrome.runtime.openOptionsPage();
         window.close();

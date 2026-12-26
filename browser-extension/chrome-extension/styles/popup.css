@@ -62,47 +62,40 @@ h2 {
     margin-top: 0;
 }
 
-summary,
 button {
     display: block;
     width: 100%;
     margin-top: 12px;
     padding: 6px 10px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #2563eb;
     border-radius: 6px;
-    color: #1f2937;
-    background: #f8fafc;
+    color: #ffffff;
+    background: #2563eb;
     font: inherit;
     text-align: center;
     cursor: pointer;
 }
 
-summary:hover,
 button:hover {
+    background: #1d4ed8;
+}
+
+#toggle-settings {
+    border-color: #cbd5e1;
+    color: #1f2937;
+    background: #f8fafc;
+}
+
+#toggle-settings:hover {
     background: #eef2f7;
 }
 
-summary::after {
+#toggle-settings::after {
     content: ' ▾';
 }
 
-details[open] > summary::after {
+#toggle-settings[aria-expanded="true"]::after {
     content: ' ▴';
-}
-
-details[open] .closed,
-details:not([open]) .opened {
-    display: none;
-}
-
-button {
-    color: #ffffff;
-    border-color: #2563eb;
-    background: #2563eb;
-}
-
-button:hover {
-    background: #1d4ed8;
 }
 
 .option {
@@ -132,7 +125,6 @@ button:hover {
 }
 
 input:focus-visible,
-summary:focus-visible,
 button:focus-visible {
     outline: 2px solid #93c5fd;
     outline-offset: 2px;
