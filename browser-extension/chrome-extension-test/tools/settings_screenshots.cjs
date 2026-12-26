@@ -2,6 +2,7 @@
  * Takes the OFF/ON screenshots of the settings page, in English and Japanese, with the extension on
  * AtCoder's pages (logged out). Run it again when a feature looks different:
  *     xvfb-run -a node tools/settings_screenshots.cjs [image...]
+ * A red rectangle in the ON one shows what changes.
  * AtCoder shows the standings to logged-in users only: they are made here, with invented users.
  */
 const fs = require('fs');
@@ -50,18 +51,21 @@ const standings = (html, language) => {
         <tbody id="standings-tbody">${rows}<tr></tr><tr></tr></tbody></table></div>`);
 };
 
-/** name: the pages to open, the settings to turn on, and what to show. */
+/**
+ * name: the pages to open, the settings to turn on, and what to show. mark: what changes, in one
+ * rectangle for each list of elements, or for each element with markEach.
+ */
 const SCREENSHOTS = {
-    prediction: { url: `${CONTEST}/standings`, on: { prediction: 0 }, clip: ['thead', '#standings-tbody tr:nth-child(4)'], ready: '.ext-added' },
-    difficulty: { url: `${CONTEST}/tasks`, on: { showTaskDifficulty: 1 }, clip: '#main-container table', ready: 'table .user-red' },
+    prediction: { url: `${CONTEST}/standings`, on: { prediction: 0 }, clip: ['thead', '#standings-tbody tr:nth-child(4)'], ready: '.ext-added', mark: ['th.ext-added', '#standings-tbody tr:nth-child(-n+4) .ext-added'] },
+    difficulty: { url: `${CONTEST}/tasks`, on: { showTaskDifficulty: 1 }, clip: '#main-container table', ready: 'table .user-red', mark: ['#main-container tbody td:nth-child(2) a'] },
     virtual: {
         url: `${CONTEST}/tasks`, always: { showTaskDifficulty: 1 }, off: { hideTaskDifficultyInVirtual: 0 }, on: { hideTaskDifficultyInVirtual: 1 },
-        virtual: true, clip: ['#main-container table', '#fixed-server-timer'], viewport: { width: 760, height: 600 },
+        virtual: true, clip: ['#main-container table', '#fixed-server-timer'], viewport: { width: 760, height: 600 }, mark: ['#main-container tbody td:nth-child(2) a'],
     },
-    'print-submit': { url: `${CONTEST}/tasks_print`, on: { showPrintPageSubmit: 1 }, ready: '.ext-submit', clip: { height: 235 }, viewport: { width: 640, height: 900 } },
-    practice: { url: `${CONTEST}/standings`, on: { showPracticeSolves: 1 }, clip: ['thead', '#standings-tbody tr:nth-child(4)'], ready: '.ext-practice-score' },
-    'test-cases': { url: 'https://atcoder.jp/contests/abc298/tasks/abc298_a', on: { testcaseSize: 512 }, clip: { height: 275 }, viewport: { width: 640, height: 900 } },
-    download: { url: 'https://atcoder.jp/contests/abc298/tasks/abc298_a', on: { showDownloadTestcasesButton: 1 }, ready: '#dltc', clip: 'title', viewport: { width: 640, height: 900 } },
+    'print-submit': { url: `${CONTEST}/tasks_print`, on: { showPrintPageSubmit: 1 }, ready: '.ext-submit', markEach: '.ext-submit', clip: { height: 235 }, viewport: { width: 640, height: 900 } },
+    practice: { url: `${CONTEST}/standings`, on: { showPracticeSolves: 1 }, clip: ['thead', '#standings-tbody tr:nth-child(4)'], ready: '.ext-practice-score', markEach: '.ext-practice-score a' },
+    'test-cases': { url: 'https://atcoder.jp/contests/abc298/tasks/abc298_a', on: { testcaseSize: 512 }, mark: ['#task-statement > .part, #task-statement > hr'], clip: { height: 275 }, viewport: { width: 640, height: 900 } },
+    download: { url: 'https://atcoder.jp/contests/abc298/tasks/abc298_a', on: { showDownloadTestcasesButton: 1 }, ready: '#dltc', markEach: '#dltc', clip: 'title', viewport: { width: 820, height: 900 } },
 };
 
 /** The part of the page to show, in the viewport. */
@@ -72,7 +76,7 @@ const findClip = (page, clip) => page.evaluate(async clip => {
     const right = box(document.querySelector('#main-container span.h2')?.parentElement ?? document.body).right;
     if (clip === 'title') {
         const title = box(document.querySelector('span.h2'));
-        return { x: title.x - 8, y: title.y - 8, width: right - title.x, height: 100 };
+        return { x: title.x - 8, y: title.y - 8, width: right - title.x, height: 330 };
     }
     // From the last sample, of the first task on the print page.
     if (clip.height) {
@@ -86,12 +90,29 @@ const findClip = (page, clip) => page.evaluate(async clip => {
     return { x, y, width: Math.max(...elements.map(e => e.right)) - x, height: Math.max(...elements.map(e => e.bottom)) - y };
 }, clip);
 
+/** Red rectangles around what changes, inside the part to show. */
+const drawRectangles = (page, mark, markEach, area) => page.evaluate(({ mark, markEach, area }) => {
+    const visible = selector => [...document.querySelectorAll(selector)].filter(element => element.offsetParent);
+    const groups = markEach ? visible(markEach).map(element => [element]) : [mark.flatMap(visible)];
+    for (const group of groups) {
+        const boxes = group.map(element => element.getBoundingClientRect());
+        const left = Math.max(area.x + 1, Math.min(...boxes.map(box => box.left)) - 5);
+        const top = Math.max(area.y + 1, Math.min(...boxes.map(box => box.top)) - 5);
+        const right = Math.min(area.x + area.width - 1, Math.max(...boxes.map(box => box.right)) + 5);
+        const bottom = Math.min(area.y + area.height - 1, Math.max(...boxes.map(box => box.bottom)) + 5);
+        const rectangle = document.createElement('div');
+        rectangle.style.cssText = `position: fixed; z-index: 9999; left: ${left}px; top: ${top}px; width: ${right - left}px; height: ${bottom - top}px;
+            box-sizing: border-box; border: 3px solid #e11d48; border-radius: 6px;`;
+        document.body.append(rectangle);
+    }
+}, { mark, markEach, area });
+
 (async () => {
     const names = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(SCREENSHOTS);
     const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'settings-screenshots-'));
     const context = await chromium.launchPersistentContext(profile, {
         headless: false, deviceScaleFactor: 2,
-        args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`],
+        args: ['--ozone-platform=x11', `--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`],
     });
     const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker');
     const page = await context.newPage();
@@ -103,7 +124,7 @@ const findClip = (page, clip) => page.evaluate(async clip => {
         const answer = body => route => route.fulfill({ contentType: 'text/html; charset=utf-8', body });
 
         for (const name of names) {
-            const { url, always, off, on, ready, clip, virtual, viewport } = SCREENSHOTS[name];
+            const { url, always, off, on, ready, clip, virtual, viewport, mark, markEach } = SCREENSHOTS[name];
             await page.setViewportSize(viewport ?? { width: 820, height: 900 });
             await page.unrouteAll();
             await page.route(`${CONTEST}/standings`, answer(standings(html, language)));
@@ -126,6 +147,7 @@ const findClip = (page, clip) => page.evaluate(async clip => {
 
             for (const [state, changes] of [['off', off], ['on', on]]) {
                 await worker.evaluate(settings => chrome.storage.local.set({ user_settings: JSON.stringify(settings) }), { ...OFF, ...always, ...changes });
+                await page.mouse.move(0, 0);
                 await page.goto(url);
                 if (state === 'on' && ready)
                     await page.locator(ready).first().waitFor();
@@ -133,7 +155,10 @@ const findClip = (page, clip) => page.evaluate(async clip => {
                 // AtCoder's menu would cover the page after a scroll.
                 await page.addStyleTag({ content: '#contest-nav-tabs { position: static !important; } .navbar-fixed-top { visibility: hidden; }' });
                 const file = path.join(folder, `${name}-${state}`);
-                await page.screenshot({ path: `${file}.png`, clip: await findClip(page, clip) });
+                const area = await findClip(page, clip);
+                if (state === 'on')
+                    await drawRectangles(page, mark ?? [], markEach, area);
+                await page.screenshot({ path: `${file}.png`, clip: area });
                 execFileSync('python3', ['-c', 'import sys; from PIL import Image; Image.open(sys.argv[1] + ".png").convert("RGB").save(sys.argv[1] + ".webp", quality=80, method=6)', file]);
                 fs.rmSync(`${file}.png`);
                 console.log(language, name, state);
