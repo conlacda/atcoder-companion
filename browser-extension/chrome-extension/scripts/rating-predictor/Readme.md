@@ -35,9 +35,13 @@ Make prediction for the extended standing table after the contest was over only.
 
 ## Heuristic contest
 
+AtCoder's formulas:
+* Rating: [AHC Rating System (ver.2)](https://img.atcoder.jp/file/AHC_rating_v2_en.pdf), implemented in `heuristic_predicted_standing_table.js`
+* Performance: [AHC Rating System (ver.3)](https://info.atcoder.jp/entry/ahc_rating_v3_en), from AHC074. Calculated by the backend
+
 ### Running contest
 
-Get data from github
+Get data from github. When AtCoder refreshes the standings, the past performances are downloaded again if a user who submitted has none: users enter the data at their first submission.
 
 ### Past contest
 Get data from atcoder

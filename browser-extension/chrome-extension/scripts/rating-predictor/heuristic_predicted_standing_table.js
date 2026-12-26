@@ -36,16 +36,15 @@ class HeuristicPredictedStandingTable extends StandingTable {
             const upPerformance = this.rank2Perf[Math.floor(rank) - 1] ?? 0; // ?? 0: users who joined after our data was made
             const downPerformance = this.rank2Perf[Math.ceil(rank) - 1] ?? 0;
             const perfInContest = Math.floor((upPerformance + downPerformance) / 2);
+            // Our data has a new user a few minutes after their first submission.
+            const hasHistory = userScreenName in this.roundedPerfHistories;
             let newRating = oldRating;
-            if (isRated && !isDeleted) {
-                // The history is more accurate than the last performance.
-                if (userScreenName in this.roundedPerfHistories) {
-                    const decayedPerfsAndWeights = this.getDecayedPerfsAndWeights(
-                        [...this.roundedPerfHistories[userScreenName][0], perfInContest],
-                        [...this.roundedPerfHistories[userScreenName][1], getContestName()]
-                    );
-                    newRating = this.calculateRatingFromPerfArr(decayedPerfsAndWeights);
-                }
+            if (isRated && !isDeleted && hasHistory) {
+                const decayedPerfsAndWeights = this.getDecayedPerfsAndWeights(
+                    [...this.roundedPerfHistories[userScreenName][0], perfInContest],
+                    [...this.roundedPerfHistories[userScreenName][1], getContestName()]
+                );
+                newRating = this.calculateRatingFromPerfArr(decayedPerfsAndWeights);
             }
 
             this.perfRatingData.set(userScreenName, {
@@ -53,7 +52,7 @@ class HeuristicPredictedStandingTable extends StandingTable {
                 userScreenName: userScreenName,
                 oldRating: oldRating,
                 newRating: newRating,
-                isRated: isRated,
+                isRated: isRated && hasHistory, // no history yet: "-", not "±0"
                 confident: true
             });
         }

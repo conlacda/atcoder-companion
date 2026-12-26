@@ -126,6 +126,22 @@ class StandingTable {
         });
     }
 
+    // Our data changes during the contest: the performance of each rank, and the histories of the new users.
+    async updatePredictionData(standings) {
+        const contest = new Contest(getContestName());
+        // The histories are big: only when a user who submitted has none.
+        const needsHistories = this.roundedPerfHistories && standings.StandingsData.some(user =>
+            user.IsRated && user.TotalResult.Count > 0 && !(user.UserScreenName in this.roundedPerfHistories));
+        const [rank2Perf, newHistories] = await Promise.all([
+            contest.fetchPredictedPerfArr(),
+            needsHistories ? contest.fetchRoundedPerfHistory() : {}
+        ]);
+        this.rank2Perf = rank2Perf;
+        // Added to the old ones: main.js gets the current user's history from AtCoder.
+        if (needsHistories)
+            this.roundedPerfHistories = { ...this.roundedPerfHistories, ...newHistories };
+    }
+
     // Listen the standings data changes when user click the refresh button, or with the auto refresh
     listenStandingsChange() {
         // Intercept XMLHttpRequest
@@ -135,11 +151,11 @@ class StandingTable {
             const xhr = this;
             xhr.addEventListener('load', async () => {
                 if (this.responseURL.endsWith(`contests/${getContestName()}/standings/json`) && this.status === 200) {
-                    // TODO: fetch roundedPerfHistories
+                    const standings = JSON.parse(this.responseText);
                     // Only the predicting tables use our data, not the finished contest's.
                     if (standingTable.rank2Perf)
-                        standingTable.rank2Perf = await (new Contest(getContestName())).fetchPredictedPerfArr();
-                    standingTable.standings = JSON.parse(this.responseText);
+                        await standingTable.updatePredictionData(standings);
+                    standingTable.standings = standings;
                 }
 
                 // The virtual standings: "Show ghost" adds a parameter to the URL.

@@ -313,4 +313,80 @@ test.describe('Test a contest that is not over', () => {
             await page.unrouteAll();
         }
     });
+
+    test('A refresh gets the histories of the users who submitted after the page was opened', async () => {
+        // A stand-in for AtCoder's page of a running heuristic contest, and for our data on GitHub.
+        const user = (name: string, rank: number, rating: number) =>
+            ({ UserScreenName: name, Rank: rank, Rating: rating, IsRated: true, UserIsDeleted: false, TotalResult: { Count: 1 } });
+        const history = [[1500, 1500], ['ahc001', 'ahc002']];
+        const contest = (name: string, start: string) => ({ short_name: name, start_time: start, duration: 14400, weight: 0.5 });
+        const data: Record<string, any> = {
+            'heuristic_contests.json': [contest('ahc001', '2098-01-01'), contest('ahc002', '2098-06-01'), contest('ahc999', '2099-01-01')],
+            'ahc999_ranking_to_perf.json': [2800, 2000],
+            'ahc999_rounded_perf_history.json': { early: history },
+        };
+        let standings = [user('early', 1, 1500)];
+        let historyDownloads = 0;
+
+        await page.route('https://atcoder.jp/contests/ahc999/standings', route => route.fulfill({
+            contentType: 'text/html; charset=utf-8',
+            body: `<!DOCTYPE html><html><head></head><body>
+                <table><thead><tr><th>Rank</th><th>User</th></tr></thead><tbody id="standings-tbody"></tbody></table>
+                <script>
+                    var userScreenName = '', isHeuristic = true, endTime = {}, getServerTime = () => ({ isAfter: () => false });
+                    var vueStandings = {
+                        contestScreenName: 'ahc999', isVirtual: false, isExtended: false,
+                        update(standings) {
+                            this.standings = standings;
+                            this.currentStandings = standings.StandingsData;
+                            document.querySelector('#standings-tbody').innerHTML = standings.StandingsData
+                                .map(user => '<tr id="' + user.UserScreenName + '"><td>' + user.Rank + '</td><td>' + user.UserScreenName + '</td></tr>')
+                                .join('') + '<tr><td>FA</td></tr><tr><td>AC</td></tr>';
+                        },
+                        refresh() {
+                            const xhr = new XMLHttpRequest();
+                            xhr.open('GET', '/contests/ahc999/standings/json');
+                            xhr.onload = () => this.update(JSON.parse(xhr.responseText));
+                            xhr.send();
+                        },
+                    };
+                    vueStandings.update(${JSON.stringify({ StandingsData: standings })});
+                </script></body></html>`,
+        }));
+        await page.route('https://atcoder.jp/contests/ahc999/standings/json', route => route.fulfill({ json: { StandingsData: standings } }));
+        await page.route('https://raw.githubusercontent.com/conlacda/ac-perf-data/**', route => {
+            const file = route.request().url().split('/').pop()!;
+            if (file.endsWith('_rounded_perf_history.json'))
+                historyDownloads++;
+            return route.fulfill({ json: data[file], headers: { 'access-control-allow-origin': '*' } });
+        });
+
+        const refresh = () => page.evaluate(() => (window as any).vueStandings.refresh());
+        const cells = (name: string) => page.locator(`#${name} td.ext-added`);
+        try {
+            await page.goto('https://atcoder.jp/contests/ahc999/standings');
+            await expect(cells('early')).toHaveText(['2800', /^\+\d+$/, /^1500↗\d+$/]);
+            expect(historyDownloads).toBe(1);
+
+            // Everyone has a history: no new download.
+            standings = [user('early', 1, 1600)];
+            await refresh();
+            await expect(cells('early').last()).toHaveText(/^1600/);
+            expect(historyDownloads).toBe(1);
+
+            // A new user, not in our data yet: no "±0".
+            standings = [user('late', 1, 1500), user('early', 2, 1500)];
+            await refresh();
+            await expect(cells('late')).toHaveText(['2800', '-', '-']);
+            await expect(cells('early').first()).toHaveText('2000');
+
+            // Our data has the new user: the next refresh shows the rating change.
+            data['ahc999_rounded_perf_history.json'] = { early: history, late: history };
+            await refresh();
+            await expect(cells('late')).toHaveText(['2800', /^\+\d+$/, /^1500↗\d+$/]);
+            expect(historyDownloads).toBe(3);
+        } finally {
+            await page.unrouteAll();
+        }
+    });
 });
