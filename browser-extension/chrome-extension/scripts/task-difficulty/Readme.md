@@ -13,7 +13,7 @@ pages and the print page (`/tasks_print`). Off by default (it is a spoiler): the
 * **Color**: AtCoder's rating colors. Raw values can be negative: `positivize` maps those under 400 to 0-400 (gray).
 * **Cache**: 3 days in atcoder.jp's `localStorage` (`task-difficulty:<contest>`). The backend calculates a contest twice, after the final results and 6.5 days after the end, because AtCoder removes cheaters in between. A missing file is not cached: it may be published soon.
 * **Not shown**: the number itself, contests that have not ended, heuristic contests, and during a virtual participation (`hideTaskDifficultyInVirtual`, "Hide in virtual contests" in the popup, on by default).
-* **Print page**: it shows the letters of the tasks but not their IDs, so the IDs are read on the task list (one more request).
+* **Print page**: it shows the letters of the tasks but not their IDs, so the IDs are read on the task list (one more request, shared with the Submit links: `shared/task_list.js`).
 * **Virtual participation**: AtCoder's task pages do not tell that one is running: see `shared/virtual_contest.js`, and [virtual-timer](../virtual-timer/Readme.md).
 
 The formula and the publishing are in the backend, the `ac-perf-data` project (`docs/task-difficulty.md` there; it is not in the public repository).

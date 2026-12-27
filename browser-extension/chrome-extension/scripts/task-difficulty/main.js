@@ -71,25 +71,13 @@
         return;
     }
 
-    // Each row of the task list links to its task twice: the letter, then the name.
-    const tasksOf = taskList => {
-        const taskPath = '/contests/' + contest + '/tasks/';
-        return Array.from(taskList.querySelectorAll('#main-container table tbody tr'), row => {
-            const [letter, name] = Array.from(row.querySelectorAll('a')).filter(link => link.pathname.startsWith(taskPath));
-            return name && { letter: letter.textContent.trim(), name, id: name.pathname.slice(taskPath.length).replace(/\/$/, '') };
-        }).filter(Boolean);
-    };
-
     if (print) {
-        // The print page has the letters only, and old contests share tasks: ABC042's C is arc058_a.
-        const response = await fetchWithRetry('/contests/' + contest + '/tasks');
-        const taskList = new DOMParser().parseFromString(await response.text(), 'text/html');
-        const idByLetter = new Map(tasksOf(taskList).map(({ letter, id }) => [letter, id]));
+        const tasks = await getTasksByLetter();
         for (const heading of document.querySelectorAll('#main-container span.h2'))
-            colorByDifficulty(heading, idByLetter.get(heading.textContent.split(' - ')[0].trim()));
+            colorByDifficulty(heading, tasks.get(heading.textContent.split(' - ')[0].trim())?.id);
         return;
     }
 
-    for (const { name, id } of tasksOf(document))
+    for (const { name, id } of readTaskList(document))
         colorByDifficulty(name, id);
 })();

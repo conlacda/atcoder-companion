@@ -75,6 +75,24 @@ test('Each task ends with AtCoder\'s Submit link, and nothing else is added', as
     await page.emulateMedia({ media: null });
 });
 
+// AtCoder's own task list: it has the IDs for the colors, and the Submit links of the logged-in user.
+for (const { colors, submit } of [{ colors: true, submit: true }, { colors: true, submit: false }, { colors: false, submit: true }]) {
+    test(`The task list is asked once, colors: ${colors}, Submit: ${submit}`, async () => {
+        await saveSetting(submit);
+        await page.locator('#show-task-difficulty').setChecked(colors);
+        const requests: string[] = [];
+        page.on('request', request => requests.push(request.url()));
+        await page.goto(PRINT_PAGE);
+        await expect(page.locator('#main-container span.h2[class*="user-"]')).toHaveCount(colors ? 4 : 0);
+        await expect(page.locator('a.ext-submit')).toHaveCount(submit ? 4 : 0);
+        await page.waitForTimeout(500);
+        expect(requests.filter(url => url === 'https://atcoder.jp/contests/abc042/tasks')).toHaveLength(1);
+
+        await page.goto(settingsUrl);
+        await page.locator('#show-task-difficulty').setChecked(false);
+    });
+}
+
 test('Submit opens a new tab, and the page stays as it is', async () => {
     await mockTaskList(true);
     await page.context().route('https://atcoder.jp/contests/abc042/submit?*', route => route.fulfill({ contentType: 'text/html', body: '' }));
