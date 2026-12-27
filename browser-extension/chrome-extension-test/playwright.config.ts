@@ -12,8 +12,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
   retries: process.env.CI ? 1 : 0,
-  /* Each one has its own Chromium. Not more: they all ask AtCoder for pages. */
-  workers: 3,
+  /* One test at a time: AtCoder answers "429 Too Many Requests" to several browsers. */
+  workers: 1,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
@@ -21,8 +21,8 @@ export default defineConfig({
     /* Base URL to use in actions like `await page.goto('/')`. */
     // baseURL: 'http://127.0.0.1:3000',
 
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on-first-retry',
+    /* No traces: on the big standings pages, they make the retried tests time out. */
+    trace: 'off',
   },
 
   /* Configure projects for major browsers */
