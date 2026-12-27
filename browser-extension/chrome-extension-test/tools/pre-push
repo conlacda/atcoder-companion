@@ -40,7 +40,7 @@ revision=$(git rev-parse HEAD)
 while read -r _ local_oid remote_ref _; do
     if [[ $remote_ref == refs/heads/* && $local_oid == "$revision" ]]; then
         log=$(git rev-parse --path-format=absolute --git-path atcoder-live-tests.log)
-        nohup "$PWD/browser-extension/chrome-extension-test/tools/pre-push" --run "$revision" </dev/null >>"$log" 2>&1 &
+        setsid --fork "$PWD/browser-extension/chrome-extension-test/tools/pre-push" --run "$revision" </dev/null >>"$log" 2>&1
         printf 'AtCoder live tests queued. Results in %s\n' "$log" >&2
         break
     fi
