@@ -5,7 +5,7 @@
  * which has them when the user can submit.
  */
 (async () => {
-    if (!(await getUserSettings()).showPrintPageSubmit)
+    if (!(await getUserSettings()).showSubmitBtnsInTaskPrint)
         return;
 
     const contest = window.location.pathname.split('/')[2];

@@ -165,14 +165,14 @@ test('A change is saved at once, and shown by the popup', async () => {
 
 test('The open page follows a change made in the popup', async () => {
     await page.goto(settingsUrl);
-    await expect(page.locator('#show-print-page-submit')).not.toBeChecked();
+    await expect(page.locator('#show-submit-btns-in-task-print')).not.toBeChecked();
     // The popup has the focus. (Playwright's pages always have it.)
     await page.evaluate(() => document.hasFocus = () => false);
     const popup = await context.newPage();
     await popup.goto(popupUrl);
-    await popup.locator('#show-print-page-submit').setChecked(true);
-    await expect(page.locator('#show-print-page-submit')).toBeChecked();
-    await popup.locator('#show-print-page-submit').setChecked(false);
-    await expect(page.locator('#show-print-page-submit')).not.toBeChecked();
+    await popup.locator('#show-submit-btns-in-task-print').setChecked(true);
+    await expect(page.locator('#show-submit-btns-in-task-print')).toBeChecked();
+    await popup.locator('#show-submit-btns-in-task-print').setChecked(false);
+    await expect(page.locator('#show-submit-btns-in-task-print')).not.toBeChecked();
     await popup.close();
 });

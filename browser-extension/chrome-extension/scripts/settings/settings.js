@@ -13,7 +13,7 @@ const SETTINGS = [
     },
     { key: 'showTaskDifficulty', id: 'show-task-difficulty', name: 'taskDifficulty', explanation: 'taskDifficultyExplanation', image: 'difficulty' },
     { key: 'hideTaskDifficultyInVirtual', id: 'hide-task-difficulty-in-virtual', name: 'taskDifficultyVirtual', explanation: 'taskDifficultyVirtualExplanation', image: 'virtual', needs: 'showTaskDifficulty' },
-    { key: 'showPrintPageSubmit', id: 'show-print-page-submit', name: 'printPageSubmit', explanation: 'printPageSubmitExplanation', image: 'print-submit' },
+    { key: 'showSubmitBtnsInTaskPrint', id: 'show-submit-btns-in-task-print', name: 'printPageSubmit', explanation: 'printPageSubmitExplanation', image: 'print-submit' },
     { key: 'showPracticeSolves', id: 'show-practice-solves', name: 'practiceSolves', explanation: 'practiceSolvesExplanation', image: 'practice' },
     {
         key: 'testcaseSize', id: 'testcase-size', name: 'testCases', explanation: 'testCasesExplanation', image: 'test-cases',

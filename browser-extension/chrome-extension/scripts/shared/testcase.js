@@ -171,7 +171,7 @@ class Testcase {
      * @type {string}
      */
     get inputname() {
-        return i18n('testCaseInput', this.txtfile);
+        return i18n('testcaseInput', this.txtfile);
     }
 
     /**
@@ -180,7 +180,7 @@ class Testcase {
      * @type {string}
      */
     get outputname() {
-        return i18n('testCaseOutput', this.txtfile);
+        return i18n('testcaseOutput', this.txtfile);
     }
 
     isSample() {

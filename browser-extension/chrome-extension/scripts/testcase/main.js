@@ -15,16 +15,15 @@ const copyButton = $('span[data-toggle="tooltip"]:visible').first();
         return;
 
     if (userSettings.showDownloadTestcasesButton) {
-        const downloadButton = (new DOMParser()).parseFromString(`<button class="btn btn-default btn-sm" id="dltc" title="${i18n('downloadOnce')}">${i18n('downloadAll', humanReadable(allTestCasesSz))}</button>`, "text/html").body.firstChild;
+        const downloadButton = (new DOMParser()).parseFromString(`<button class="btn btn-default btn-sm" id="dltc">${i18n('downloadTestcases', humanReadable(allTestCasesSz))}</button>`, "text/html").body.firstChild;
         document.querySelector('span.h2').appendChild(downloadButton);
         downloadButton.onclick = async () => {
             downloadButton.disabled = true;
-            downloadButton.textContent += '\u{231B}';
+            downloadButton.textContent += '⌛';
             await downloadAllTestCases(contest, problemID);
-            setTimeout(() => {
-                downloadButton.textContent = downloadButton.textContent.replace('⌛', '');
-                downloadButton.disabled = false;
-            }, 2000);
+            await sleep(2000);
+            downloadButton.textContent = downloadButton.textContent.replace('⌛', '');
+            downloadButton.disabled = false;
         }
     }
 

@@ -20,14 +20,14 @@ const mockTaskList = (canSubmit: boolean) => page.route('https://atcoder.jp/cont
 
 const saveSetting = async (on: boolean) => {
     await page.goto(settingsUrl);
-    await page.locator('#show-print-page-submit').setChecked(on);
+    await page.locator('#show-submit-btns-in-task-print').setChecked(on);
 };
 
 test.beforeAll(async ({ sharedContext: context, extensionId }) => {
     page = await context.newPage();
     settingsUrl = `chrome-extension://${extensionId}/settings.html`;
     await page.goto(settingsUrl);
-    originalSetting = await page.locator('#show-print-page-submit').isChecked();
+    originalSetting = await page.locator('#show-submit-btns-in-task-print').isChecked();
 });
 
 test.beforeEach(async () => {
@@ -45,7 +45,7 @@ test.afterAll(async () => {
 
 test('The setting is off by default, and nothing is added nor asked then', async () => {
     await page.goto(settingsUrl);
-    expect(await page.evaluate('DEFAULT_USER_SETTINGS.showPrintPageSubmit')).toEqual(0);
+    expect(await page.evaluate('DEFAULT_USER_SETTINGS.showSubmitBtnsInTaskPrint')).toEqual(0);
 
     await saveSetting(false);
     let requests = 0;

@@ -4,14 +4,13 @@
  */
 const I18N_MESSAGES = {
     // Task pages
-    downloadAll: { en: 'Download all test cases ({0})', ja: 'すべてのテストケースをダウンロード ({0})' },
-    downloadOnce: { en: 'Just click once to download.', ja: '1回クリックするだけでダウンロードできます。' },
+    downloadTestcases: { en: 'Download all test cases ({0})', ja: 'すべてのテストケースをダウンロード ({0})' },
     loadLargeTestCases: {
         en: 'The size of all the test cases is too large ({0}). Loading all of them might make your browser crash. Still load?',
         ja: 'テストケースの合計サイズが大きすぎます ({0})。すべて読み込むとブラウザが落ちることがあります。読み込みますか？',
     },
-    testCaseInput: { en: '{0} Input', ja: '{0} 入力' },
-    testCaseOutput: { en: '{0} Output', ja: '{0} 出力' },
+    testcaseInput: { en: '{0} Input', ja: '{0} 入力' },
+    testcaseOutput: { en: '{0} Output', ja: '{0} 出力' },
 
     // Task list
     status: { en: 'Status', ja: '結果' },
@@ -109,7 +108,7 @@ const getAtCoderLanguage = () => document.querySelector('meta[http-equiv="Conten
  * @returns {string}
  * @example
  * i18n('status'); // 'Status', or '結果' in Japanese
- * i18n('testCaseInput', 'sample00.txt'); // 'sample00.txt Input', or 'sample00.txt 入力'
+ * i18n('testcaseInput', 'sample00.txt'); // 'sample00.txt Input', or 'sample00.txt 入力'
  */
 const i18n = (key, ...values) =>
     I18N_MESSAGES[key][getAtCoderLanguage()].replace(/\{(\d)\}/g, (_, index) => values[index]);

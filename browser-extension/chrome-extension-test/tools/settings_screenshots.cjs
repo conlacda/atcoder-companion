@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
 
 const EXTENSION = path.join(__dirname, '../../chrome-extension');
 const CONTEST = 'https://atcoder.jp/contests/abc489';
-const OFF = { prediction: 2, testcaseSize: 0, showDownloadTestcasesButton: 0, showPracticeSolves: 0, showTaskDifficulty: 0, hideTaskDifficultyInVirtual: 1, showPrintPageSubmit: 0 };
+const OFF = { prediction: 2, testcaseSize: 0, showDownloadTestcasesButton: 0, showPracticeSolves: 0, showTaskDifficulty: 0, hideTaskDifficultyInVirtual: 1, showSubmitBtnsInTaskPrint: 0 };
 const pause = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 /** The task list's page, for a logged-in user, with another content. */
@@ -62,7 +62,7 @@ const SCREENSHOTS = {
         url: `${CONTEST}/tasks`, always: { showTaskDifficulty: 1 }, off: { hideTaskDifficultyInVirtual: 0 }, on: { hideTaskDifficultyInVirtual: 1 },
         virtual: true, clip: ['#main-container table', '#fixed-server-timer'], viewport: { width: 760, height: 600 }, mark: ['#main-container tbody td:nth-child(2) a'],
     },
-    'print-submit': { url: `${CONTEST}/tasks_print`, on: { showPrintPageSubmit: 1 }, ready: '.ext-submit', markEach: '.ext-submit', clip: { height: 235 }, viewport: { width: 640, height: 900 } },
+    'print-submit': { url: `${CONTEST}/tasks_print`, on: { showSubmitBtnsInTaskPrint: 1 }, ready: '.ext-submit', markEach: '.ext-submit', clip: { height: 235 }, viewport: { width: 640, height: 900 } },
     practice: { url: `${CONTEST}/standings`, on: { showPracticeSolves: 1 }, clip: ['thead', '#standings-tbody tr:nth-child(4)'], ready: '.ext-practice-score', markEach: '.ext-practice-score a' },
     'test-cases': { url: 'https://atcoder.jp/contests/abc298/tasks/abc298_a', on: { testcaseSize: 512 }, mark: ['#task-statement > .part, #task-statement > hr'], clip: { height: 275 }, viewport: { width: 640, height: 900 } },
     download: { url: 'https://atcoder.jp/contests/abc298/tasks/abc298_a', on: { showDownloadTestcasesButton: 1 }, ready: '#dltc', markEach: '#dltc', clip: 'title', viewport: { width: 820, height: 900 } },
