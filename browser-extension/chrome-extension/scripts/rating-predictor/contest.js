@@ -1,27 +1,38 @@
 /**
- * Long heuristic contests can have divisions, each with its own standings: /standings/human_only and
- * /standings/with_ai.
- * @returns {string} This page's division, '' on the other pages.
+ * AHC only: the division of this standings page. Only some long contests have divisions.
+ * @returns {string|null}
+ * - 'human_only': /standings/human_only
+ * - 'with_ai': /standings/with_ai
+ * - null: the other standings, and all the algorithm contests
  */
-const getDivision = () => {
-    const page = /^\/contests\/[^/]+\/standings\/([^/]+)\/?$/.exec(location.pathname)?.[1] ?? '';
-    return ['extended', 'virtual', 'team'].includes(page) ? '' : page;
+const getAhcDivision = () => {
+    const page = /^\/contests\/[^/]+\/standings\/([^/]+)\/?$/.exec(location.pathname)?.[1];
+    return !page || ['extended', 'virtual', 'team'].includes(page) ? null : page;
 };
 
+/**
+ * @example
+ * getStandingsJsonPath('abc400'); // 'contests/abc400/standings/json'
+ * getStandingsJsonPath('ahc074'); // 'contests/ahc074/standings/human_only/json' on /standings/human_only
+ */
 const getStandingsJsonPath = (contestName) => {
-    const division = getDivision();
+    const division = getAhcDivision();
     return `contests/${contestName}/standings/${division ? `${division}/` : ''}json`;
 };
 
-/** Our data has one file per division. The first division of AtCoder's menu has the contest's own file. */
-const getDivisionSuffix = (contestName) => {
-    const division = getDivision();
+/**
+ * AHC only: our data has one file per division. The first division of AtCoder's menu has the contest's own file.
+ * @example
+ * getAhcDivisionSuffix('ahc074'); // '' on /standings/human_only, the first one: ahc074_ranking_to_perf.json
+ * getAhcDivisionSuffix('ahc074'); // '_with_ai' on /standings/with_ai: ahc074_with_ai_ranking_to_perf.json
+ */
+const getAhcDivisionSuffix = (contestName) => {
+    const division = getAhcDivision();
     if (!division)
         return '';
-    const standings = `/contests/${contestName}/standings/`;
-    const links = Array.from(document.querySelectorAll('a[href]'), a => a.getAttribute('href'));
-    const first = links.find(href => href.startsWith(standings) && !href.includes('?'));
-    return first === standings + division ? '' : `_${division}`;
+    // The links with a "?" change the language.
+    const firstLink = document.querySelector(`a[href^="/contests/${contestName}/standings/"]:not([href*="?"])`);
+    return firstLink?.pathname.endsWith(`/${division}`) ? '' : `_${division}`;
 };
 
 class Contest {
@@ -72,7 +83,7 @@ class Contest {
 
     // Not cached: the file is 404 in the first minutes, and a cached 404 would stay.
     async fetchPredictedPerfArr(needToCache = false) {
-        const resourceUrl = `https://raw.githubusercontent.com/conlacda/ac-perf-data/main/data/${this.contestName}${getDivisionSuffix(this.contestName)}_ranking_to_perf.json`;
+        const resourceUrl = `https://raw.githubusercontent.com/conlacda/ac-perf-data/main/data/${this.contestName}${getAhcDivisionSuffix(this.contestName)}_ranking_to_perf.json`;
         const option = (needToCache) ? {} : { cache: "no-store" };
         let res = await fetchWithRetry(resourceUrl, option);
         if (res.status !== 200)
