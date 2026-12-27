@@ -20,7 +20,7 @@ export class VirtualContestMock {
 
     async start() {
         const response = await this.page.request.get(`https://atcoder.jp/contests/${this.contest}/tasks`);
-        this.html = (await response.text()).replace('var userScreenName = ""', `var userScreenName = "${USER}"`);
+        this.html = (await response.text()).replace(/var userScreenName = "[^"]*"/, `var userScreenName = "${USER}"`);
         const answer = (html: () => string) => (route: Route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: html() });
         await this.page.route(`https://atcoder.jp/contests/${this.contest}/tasks`, answer(() => this.html));
         await this.page.route(`https://atcoder.jp/contests/${this.contest}/virtual*`, route => {

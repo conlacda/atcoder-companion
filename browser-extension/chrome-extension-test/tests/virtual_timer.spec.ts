@@ -129,7 +129,14 @@ test('Ask again after the registration page with a parameter too', async () => {
 test('Ask nothing when logged out', async () => {
     const requests: string[] = [];
     page.on('request', request => requests.push(request.url()));
-    await page.goto('https://atcoder.jp/contests/abc488/tasks/abc488_a');
+    // The test Chrome can be logged in: remove the user name.
+    const task = 'https://atcoder.jp/contests/abc488/tasks/abc488_a';
+    await page.route(task, async route => {
+        const response = await route.fetch();
+        const html = (await response.text()).replace(/var userScreenName = "[^"]*"/, 'var userScreenName = ""');
+        await route.fulfill({ response, body: html });
+    });
+    await page.goto(task);
     await page.waitForTimeout(1000);
     await expect(clock()).toHaveText(DATE);
     expect(requests.filter(url => url.endsWith('/virtual'))).toEqual([]);
