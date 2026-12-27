@@ -130,9 +130,10 @@ class StandingTable {
     // Our data changes during the contest: the performance of each rank, and the histories of the new users.
     async fetchPredictionData(standings) {
         const contest = new Contest(getContestName());
+        // A failed download must not stop the refresh: "-" without performances, or the current histories.
         const [rank2Perf, newHistories] = await Promise.all([
-            contest.fetchPredictedPerfArr(),
-            this.needsNewHistories(standings) ? contest.fetchRoundedPerfHistory() : null
+            contest.fetchPredictedPerfArr().catch(() => []),
+            this.needsNewHistories(standings) ? contest.fetchRoundedPerfHistory().catch(() => null) : null
         ]);
         // Added to the old ones: main.js gets the current user's history from AtCoder.
         const roundedPerfHistories = newHistories
@@ -164,11 +165,13 @@ class StandingTable {
         XMLHttpRequest.prototype.open = function (...args) {
             const xhr = this;
             xhr.addEventListener('load', () => {
-                if (this.responseURL.endsWith(getStandingsJsonPath(getContestName())) && this.status === 200)
+                const isStandingsRefresh = this.responseURL.endsWith(getStandingsJsonPath(getContestName())) && this.status === 200;
+                if (isStandingsRefresh)
                     standingTable.refreshStandings(JSON.parse(this.responseText));
 
-                // The virtual standings: "Show ghost" adds a parameter to the URL.
-                if (this.responseURL.split('?')[0].endsWith(`contests/${getContestName()}/standings/virtual/json`) && this.status === 200) {
+                // "Show ghost" adds a parameter to the URL.
+                const isVirtualStandingsRefresh = this.responseURL.split('?')[0].endsWith(`contests/${getContestName()}/standings/virtual/json`) && this.status === 200;
+                if (isVirtualStandingsRefresh) {
                     standingTable.virtualStandings = JSON.parse(this.responseText);
                     standingTable.calPerfAndRating();
                     standingTable.fillDataToColumns();

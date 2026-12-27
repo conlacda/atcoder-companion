@@ -290,14 +290,14 @@ test.describe('Test the extended standings tables', () => {
 });
 
 test.describe('Test a contest that is not over', () => {
-    /** ABC487's standings, with its end moved to 2099: AtCoder has no final results for it yet. */
-    const openRunningContest = async () => {
-        await page.route('https://atcoder.jp/contests/abc487/standings', async route => {
+    /** The contest's standings, with its end moved to 2099: AtCoder has no final results for it yet. */
+    const openRunningContest = async (contest: string) => {
+        await page.route(`https://atcoder.jp/contests/${contest}/standings`, async route => {
             const response = await route.fetch();
             const body = (await response.text()).replace(/var endTime = moment\("[^"]+"\)/, 'var endTime = moment("2099-01-01T00:00:00+09:00")');
             await route.fulfill({ response, body });
         });
-        await page.goto('https://atcoder.jp/contests/abc487/standings');
+        await page.goto(`https://atcoder.jp/contests/${contest}/standings`);
         await resetSettings();
     };
 
@@ -306,7 +306,7 @@ test.describe('Test a contest that is not over', () => {
         const recordRequest = (request: { url: () => string }) => requests.push(request.url());
         page.on('request', recordRequest);
         try {
-            await openRunningContest();
+            await openRunningContest('abc487');
             await testTable();
             expect(requests.filter(url => url.endsWith('/results/json'))).toEqual([]);
             expect(requests).toContain('https://raw.githubusercontent.com/conlacda/ac-perf-data/main/data/abc487_rounded_perf_history.json');
@@ -316,37 +316,53 @@ test.describe('Test a contest that is not over', () => {
         }
     });
 
-    test('A refresh without performances shows "-", and 0 is a performance', async () => {
-        let performances: number[] | undefined; // Undefined: the real ones.
-        await page.route('https://raw.githubusercontent.com/**/abc487_ranking_to_perf.json', route => performances
-            ? route.fulfill({ json: performances, headers: { 'Access-Control-Allow-Origin': '*' } })
-            : route.continue());
-        const cells = page.locator('#standings-tbody td.ext-added');
-        const refresh = () => page.evaluate(() => vueStandings.refresh(true));
-        try {
-            await openRunningContest();
-            await showRatedOnly();
-            await expect(cells.filter({ hasText: /^\+\d+$/ }).first()).toBeVisible();
-            const predictions = await cells.allTextContents();
-            const change = predictions.findIndex(text => text.startsWith('+')); // A user's second column.
+    for (const contest of ['abc487', 'ahc065']) {
+        test(`${contest}: a refresh without performances shows "-", and 0 is a performance`, async () => {
+            let performances: number[] | undefined; // Undefined: the real ones.
+            let offline = false;
+            await page.route(`https://raw.githubusercontent.com/**/${contest}_ranking_to_perf.json`, route => {
+                if (offline)
+                    return route.abort();
+                return performances
+                    ? route.fulfill({ json: performances, headers: { 'Access-Control-Allow-Origin': '*' } })
+                    : route.continue();
+            });
+            const cells = page.locator('#standings-tbody td.ext-added');
+            const refresh = () => page.evaluate(() => vueStandings.refresh(true));
+            try {
+                await openRunningContest(contest);
+                await showRatedOnly();
+                await expect(cells.filter({ hasText: /^\+\d+$/ }).first()).toBeVisible();
+                const predictions = await cells.allTextContents();
+                const change = predictions.findIndex(text => text.startsWith('+')); // A user's second column.
 
-            performances = [];
-            await refresh();
-            await expect(cells).toHaveText(predictions.map(() => '-'));
+                performances = [];
+                await refresh();
+                await expect(cells).toHaveText(predictions.map(() => '-'));
 
-            performances = Array(20_000).fill(0);
-            await refresh();
-            await expect(cells.nth(change - 1)).toHaveText('147');
-            await expect(cells.nth(change)).toHaveText(/^-\d+$/);
+                performances = Array(20_000).fill(0);
+                await refresh();
+                await expect(cells.nth(change - 1)).toHaveText('147');
+                await expect(cells.nth(change)).toHaveText(/^-\d+$/);
 
-            performances = undefined;
-            await refresh();
-            await expect(cells).toHaveText(predictions);
-        } finally {
-            await showRatedOnly(false);
-            await page.unrouteAll();
-        }
-    });
+                performances = undefined;
+                await refresh();
+                await expect(cells).toHaveText(predictions);
+
+                // The download fails 10 times, with 40 seconds of pauses: make them shorter.
+                await page.evaluate(() => {
+                    const setTimeout = window.setTimeout;
+                    window.setTimeout = ((callback: () => void, ms = 0) => setTimeout(callback, ms / 100)) as typeof window.setTimeout;
+                });
+                offline = true;
+                await refresh();
+                await expect(cells).toHaveText(predictions.map(() => '-'));
+            } finally {
+                await showRatedOnly(false);
+                await page.unrouteAll();
+            }
+        });
+    }
 
     const user = (name: string, rank: number, rating = 1500, competitions = 20) =>
         ({ UserScreenName: name, Rank: rank, Rating: rating, Competitions: competitions, IsRated: true, UserIsDeleted: false, TotalResult: { Count: 1 } });
