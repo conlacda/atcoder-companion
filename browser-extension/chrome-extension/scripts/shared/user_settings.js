@@ -38,8 +38,7 @@ const getUserSettings = async() => {
 })();
 
 // The popup shows the language last used on AtCoder.
-document.addEventListener('DOMContentLoaded', async () => {
-    const language = getAtCoderLanguage();
-    if (language && language !== await readLocalStorage('language', null))
-        writeLocalStorage('language', language);
+document.addEventListener('DOMContentLoaded', () => {
+    if (location.hostname === 'atcoder.jp')
+        writeLocalStorage('language', getAtCoderLanguage());
 });

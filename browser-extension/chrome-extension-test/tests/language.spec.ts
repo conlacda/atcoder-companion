@@ -42,21 +42,23 @@ test('A task page is in AtCoder\'s language, then the popup too', async () => {
         await openIn(language, TASK_WITH_TEST_CASES);
         await expect(downloadButton).toHaveText(download);
         await page.goto(popupUrl);
+        await page.reload(); // Opening the popup does not change the saved language.
         await expect(page.locator('#open-settings-page')).toHaveText(settings);
-        await expect(page.locator('html')).toHaveAttribute('lang', language);
+        await expect(page.locator(`html:lang(${language})`)).toBeAttached();
     }
 });
 
 // AtCoder shows submissions to logged-in users only: its tables, without the rest of the page.
-test('A submission page has our columns in both languages', async () => {
+test('A submission page has our columns in both languages, English by default', async () => {
     const url = 'https://atcoder.jp/contests/abc298/submissions/60492340';
     for (const [language, caseName, columns] of [
         ['ja', 'ケース名', ['入力', '出力', 'デバッグ']],
         ['en', 'Case Name', ['Input', 'Output', 'Debug']],
+        [null, 'Case Name', ['Input', 'Output', 'Debug']],
     ] as const) {
         await page.route(url, route => route.fulfill({
             contentType: 'text/html; charset=utf-8',
-            body: `<html><head><meta http-equiv="Content-Language" content="${language}"></head><body>
+            body: `<html><head>${language ? `<meta http-equiv="Content-Language" content="${language}">` : ''}</head><body>
                 <table class="table"><tr><th></th><td></td></tr><tr><th></th><td><a href="/contests/abc298/tasks/abc298_h">Ex - Sum of Min of Length</a></td></tr></table>
                 <table class="table"><thead><tr><th>${caseName}</th><th></th></tr></thead><tbody><tr><td>sample00.txt</td><td>AC</td></tr></tbody></table>
             </body></html>`,

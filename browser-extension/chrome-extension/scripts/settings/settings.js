@@ -38,7 +38,7 @@ const createRow = (setting, ...children) => createElement('div', { className: se
         : createElement('input', { type: 'checkbox', id: setting.id }));
 
 const createScreenshot = (setting, state) => createElement('img', {
-    src: `images/settings/${document.documentElement.lang}/${setting.image}-${state}.webp`,
+    src: `images/settings/${getAtCoderLanguage()}/${setting.image}-${state}.webp`,
     alt: `${i18n(setting.name)} (${state.toUpperCase()})`,
 });
 
@@ -114,8 +114,8 @@ const showSettings = (userSettings) => {
 };
 
 (async () => {
-    // The language last used on AtCoder, else the browser's.
-    document.documentElement.lang = await readLocalStorage('language', navigator.language.startsWith('ja') ? 'ja' : 'en');
+    // The language last used on AtCoder, in the same tag as AtCoder's.
+    document.head.append(createElement('meta', { httpEquiv: 'Content-Language', content: await readLocalStorage('language', 'en') }));
     for (const element of document.querySelectorAll('[data-i18n]'))
         element.textContent = i18n(element.dataset.i18n);
     document.getElementById('version').textContent = `v${chrome.runtime.getManifest().version}`;

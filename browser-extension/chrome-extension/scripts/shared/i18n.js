@@ -96,20 +96,20 @@ const I18N_MESSAGES = {
         ja: '問題のテストケースをすべてZIPでダウンロードできるボタンを追加します。使えるのは一部の古いコンテストだけです。',
     },
 
-    archive: { en: 'Test case archive', ja: 'テストケース集' },
+    archive: { en: 'Archived test cases', ja: '過去のテストケース' },
     reportBug: { en: 'Report a bug', ja: '不具合を報告' },
 };
 
-/** @returns {string|undefined} AtCoder's language, 'en' or 'ja'; undefined on a page without it. */
-const getAtCoderLanguage = () => document.querySelector('meta[http-equiv="Content-Language"]')?.content;
+const getAtCoderLanguage = () => document.querySelector('meta[http-equiv="Content-Language"]')?.content || 'en';
 
 /**
- * Call it once the page is loaded. The popup is not an AtCoder page: it sets its own `lang`.
+ * Call it once the page is loaded.
  * @param {string} key
  * @param {...(string|number)} values - They replace {0}, {1}...
  * @returns {string}
+ * @example
+ * i18n('status'); // 'Status', or '結果' in Japanese
+ * i18n('testCaseInput', 'sample00.txt'); // 'sample00.txt Input', or 'sample00.txt 入力'
  */
-const i18n = (key, ...values) => {
-    const language = (getAtCoderLanguage() ?? document.documentElement.lang) === 'ja' ? 'ja' : 'en';
-    return I18N_MESSAGES[key][language].replace(/\{(\d)\}/g, (_, index) => values[index]);
-};
+const i18n = (key, ...values) =>
+    I18N_MESSAGES[key][getAtCoderLanguage()].replace(/\{(\d)\}/g, (_, index) => values[index]);
