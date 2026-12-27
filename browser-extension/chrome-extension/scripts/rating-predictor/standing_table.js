@@ -1,8 +1,8 @@
 class StandingTable {
     constructor() {
         this.perfRatingData = new Map();
-        this.lastRefresh = 0;
-        this.shownRefresh = 0;
+        this.lastRefreshOrder = 0;
+        this.shownRefreshOrder = 0;
         this._table = document.querySelector('table');
         this.observer = new MutationObserver(() => this.fillDataToColumns());
         this.listenStandingsChange();
@@ -79,25 +79,21 @@ class StandingTable {
         });
     }
 
+    appendHeaderCell(row, icon, title) {
+        const cell = document.createElement('th');
+        cell.className = 'ext-added';
+        cell.title = title;
+        cell.textContent = icon;
+        row.append(cell);
+    }
+
     // Adds the header and footer cells of the 3 columns.
     addHeaderAndFooter() {
         // Header
         const tr = this._table.querySelector('thead').querySelector('tr');
-        tr.appendChild(Object.assign(document.createElement('th'), {
-            innerText: '⚡',
-            title: i18n('performance'),
-            className: 'ext-added',
-        }));
-        tr.appendChild(Object.assign(document.createElement('th'), {
-            innerText: '🔺',
-            title: i18n('diff'),
-            className: 'ext-added',
-        }));
-        tr.appendChild(Object.assign(document.createElement('th'), {
-            innerText: '🌈',
-            title: i18n('colorChange'),
-            className: 'ext-added',
-        }));
+        this.appendHeaderCell(tr, '⚡', i18n('performance'));
+        this.appendHeaderCell(tr, '🔺', i18n('diff'));
+        this.appendHeaderCell(tr, '🌈', i18n('colorChange'));
 
         // Footer
         const trows = this._table.querySelector('tbody').querySelectorAll('tr:not(.ext-practice-row)');
@@ -139,20 +135,24 @@ class StandingTable {
             this.needsNewHistories(standings) ? contest.fetchRoundedPerfHistory() : null
         ]);
         // Added to the old ones: main.js gets the current user's history from AtCoder.
-        return newHistories
-            ? { rank2Perf, roundedPerfHistories: { ...this.roundedPerfHistories, ...newHistories } }
-            : { rank2Perf };
+        const roundedPerfHistories = newHistories
+            ? { ...this.roundedPerfHistories, ...newHistories }
+            : this.roundedPerfHistories;
+        return { rank2Perf, roundedPerfHistories };
     }
 
     async refreshStandings(standings) {
-        const refresh = ++this.lastRefresh;
+        const refreshOrder = ++this.lastRefreshOrder;
         // Only the predicting tables use our data, not the finished contest's.
-        const predictionData = this.rank2Perf ? await this.fetchPredictionData(standings) : {};
+        const predictionData = this.rank2Perf ? await this.fetchPredictionData(standings) : null;
         // A slow download can end after the next refresh's: keep the newer standings.
-        if (refresh < this.shownRefresh)
+        if (refreshOrder < this.shownRefreshOrder)
             return;
-        this.shownRefresh = refresh;
-        Object.assign(this, predictionData);
+        this.shownRefreshOrder = refreshOrder;
+        if (predictionData) {
+            this.rank2Perf = predictionData.rank2Perf;
+            this.roundedPerfHistories = predictionData.roundedPerfHistories;
+        }
         this.standings = standings;
     }
 

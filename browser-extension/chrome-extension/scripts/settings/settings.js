@@ -24,7 +24,9 @@ const SETTINGS = [
 
 /** @returns {HTMLElement} */
 const createElement = (tag, properties = {}, ...children) => {
-    const element = Object.assign(document.createElement(tag), properties);
+    const element = document.createElement(tag);
+    for (const [name, value] of Object.entries(properties))
+        element[name] = value;
     element.append(...children);
     return element;
 };
