@@ -2,3 +2,4 @@
 actions-runner/
 /browser-extension/dist/
 *.txt
+node_modules/
