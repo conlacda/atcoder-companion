@@ -11,6 +11,8 @@ export class VirtualContestMock {
     minutesAgo: number | undefined;
     /** AtCoder refuses this number of requests first. */
     refused = 0;
+    /** AtCoder answers after it. */
+    ready = Promise.resolve();
     /** The requests for the /virtual page. */
     requests = 0;
     /** The task list's page. */
@@ -23,8 +25,9 @@ export class VirtualContestMock {
         this.html = (await response.text()).replace(/var userScreenName = "[^"]*"/, `var userScreenName = "${USER}"`);
         const answer = (html: () => string) => (route: Route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: html() });
         await this.page.route(`https://atcoder.jp/contests/${this.contest}/tasks`, answer(() => this.html));
-        await this.page.route(`https://atcoder.jp/contests/${this.contest}/virtual*`, route => {
+        await this.page.route(`https://atcoder.jp/contests/${this.contest}/virtual*`, async route => {
             this.requests++;
+            await this.ready;
             if (this.refused-- > 0)
                 return route.fulfill({ status: 429 });
             return answer(() => this.html.replace('<h2>Tasks</h2>', `<h2>Virtual Participation</h2>${this.startTag()}`))(route);

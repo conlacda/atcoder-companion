@@ -3,9 +3,16 @@
  * contest. AtCoder does it on the virtual standings only. A small line tells it from a real contest.
  */
 (async () => {
-    const virtualContest = await getVirtualContest().catch(() => null);
     const clock = document.querySelector('#fixed-server-timer');
-    if (!virtualContest || !clock)
+    if (!clock)
+        return;
+
+    // AtCoder can take time to answer: the user may already have chosen what the clock shows.
+    let clickedByUser = false;
+    clock.addEventListener('click', () => clickedByUser = true, { once: true });
+
+    const virtualContest = await getVirtualContest().catch(() => null);
+    if (!virtualContest)
         return;
 
     // The clock (AtCoder's base.js) reads them every second.
@@ -27,6 +34,8 @@
 
     // A click changes what it shows: remaining time, date, almost hidden. It is on the date, as the
     // contest is over.
-    clock.click();
-    clock.click();
+    if (!clickedByUser) {
+        clock.click();
+        clock.click();
+    }
 })();

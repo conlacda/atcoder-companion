@@ -21,6 +21,7 @@ test.beforeAll(async ({ sharedContext: context }) => {
 test.beforeEach(async () => {
     await virtual.forget();
     virtual.requests = 0;
+    virtual.ready = Promise.resolve();
 });
 
 test.afterAll(async () => {
@@ -45,6 +46,29 @@ test('AtCoder\'s clock shows the time left of the 100 minutes', async () => {
     await clock().click();
     await expect(clock()).toHaveText(/^Remaining Time/);
 });
+
+// The date is AtCoder's default after a contest. A click hides the clock, and the next one shows the date again.
+for (const { clicks, text, opacity } of [
+    { clicks: 0, text: /^Remaining Time/, opacity: '1' },
+    { clicks: 1, text: DATE, opacity: '0.1' },
+    { clicks: 2, text: DATE, opacity: '1' },
+]) {
+    test(`When AtCoder answers slowly, the user's clicks are kept: ${clicks}`, async () => {
+        let answer!: () => void;
+        virtual.ready = new Promise<void>(resolve => answer = resolve);
+        virtual.minutesAgo = 35;
+        await page.goto(TASKS);
+        await expect.poll(() => virtual.requests).toEqual(1);
+        await expect(clock()).toHaveText(DATE);
+        for (let i = 0; i < clicks; i++)
+            await clock().click();
+
+        answer();
+        await expect.poll(label).toEqual('"Virtual contest"');
+        await expect(clock()).toHaveText(text);
+        await expect(clock()).toHaveCSS('opacity', opacity);
+    });
+}
 
 test('Before the start, it counts down', async () => {
     virtual.minutesAgo = -30;
