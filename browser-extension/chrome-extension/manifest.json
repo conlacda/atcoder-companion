@@ -29,7 +29,6 @@
     "content_scripts": [
         {
             "js": [
-                "scripts/shared/jquery_.js",
                 "scripts/shared/fflate.min.js",
                 "scripts/shared/utils.js",
                 "scripts/shared/user_settings.js",

@@ -5,7 +5,6 @@
  */
 let { contest, problemID } = getProblemInfo();
 contest = mappingForTestCase[contest] ?? contest;
-const copyButton = $('span[data-toggle="tooltip"]:visible').first();
 
 (async () => {
     const userSettings = await getUserSettings();
@@ -15,16 +14,15 @@ const copyButton = $('span[data-toggle="tooltip"]:visible').first();
         return;
 
     if (userSettings.showDownloadTestcasesButton) {
-        const downloadButton = (new DOMParser()).parseFromString(`<button class="btn btn-default btn-sm" id="dltc" title="Just click once to download.">Download all test cases (${humanReadable(allTestCasesSz)})</button>`, "text/html").body.firstChild;
+        const downloadButton = (new DOMParser()).parseFromString(`<button class="btn btn-default btn-sm" id="dltc">Download all test cases (${humanReadable(allTestCasesSz)})</button>`, "text/html").body.firstChild;
         document.querySelector('span.h2').appendChild(downloadButton);
         downloadButton.onclick = async () => {
             downloadButton.disabled = true;
-            downloadButton.textContent += '\u{231B}';
+            downloadButton.textContent += '⌛';
             await downloadAllTestCases(contest, problemID);
-            setTimeout(() => {
-                downloadButton.textContent = downloadButton.textContent.replace('⌛', '');
-                downloadButton.disabled = false;
-            }, 2000);
+            await sleep(2000);
+            downloadButton.textContent = downloadButton.textContent.replace('⌛', '');
+            downloadButton.disabled = false;
         }
     }
 
@@ -39,6 +37,9 @@ const copyButton = $('span[data-toggle="tooltip"]:visible').first();
     // Add testcase to the test case section
     const taskStatement = document.getElementById('task-statement');
     const testcases = await fetchTestCasesByUserSettings(contest, problemID);
+    // AtCoder's first "Copy" button on screen: the ones of the other language are hidden.
+    const copyButton = Array.from(document.querySelectorAll('span[data-toggle="tooltip"]')).find(button => button.offsetHeight > 0);
+    const tooltipTop = -(copyButton?.offsetHeight ?? 0);
     testcases.forEach((tc) => {
         if (tc.isSample())
             return;
@@ -47,7 +48,7 @@ const copyButton = $('span[data-toggle="tooltip"]:visible').first();
             <hr>
             <div class="part">
                 <section style="position:relative">
-                    <div class="tooltip fade top in" role="tooltip" style="display: none; position: absolute; top: ${-copyButton.outerHeight()}px" id="tooltip_copy_input_${tc.txtfile}">
+                    <div class="tooltip fade top in" role="tooltip" style="display: none; position: absolute; top: ${tooltipTop}px" id="tooltip_copy_input_${tc.txtfile}">
                         <div class="tooltip-arrow" style="left: 50%"></div>
                         <div class="tooltip-inner">Copied!</div>
                     </div>
@@ -96,7 +97,7 @@ const copyButton = $('span[data-toggle="tooltip"]:visible').first();
         const outputElement = `
             <div class="part">
                 <section style="position:relative">
-                    <div class="tooltip fade top in" role="tooltip" style="display: none; position: absolute; top: ${-copyButton.outerHeight()}px" id="tooltip_copy_output_${tc.txtfile}">
+                    <div class="tooltip fade top in" role="tooltip" style="display: none; position: absolute; top: ${tooltipTop}px" id="tooltip_copy_output_${tc.txtfile}">
                         <div class="tooltip-arrow" style="left: 50%"></div>
                         <div class="tooltip-inner">Copied!</div>
                     </div>
