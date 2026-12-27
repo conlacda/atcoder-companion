@@ -91,6 +91,9 @@ npm test
 
 The login stays on your computer, in `~/.config/atcoder-companion/`. When it expires, the tests ask you to log in again.
 
+### Format the code
+Install [Bun](https://bun.com), then run `bun fmt`. Its options are in `bunfig.toml`.
+
 ### Run GitHub Actions locally
 Start the self-hosted GitHub Actions runner. It will listen for events defined in the GitHub Actions workflow file.
 

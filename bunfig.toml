@@ -1,0 +1,4 @@
+[fmt]
+singleQuote = true
+printWidth = 120
+ignorePatterns = ["jquery_.js"]

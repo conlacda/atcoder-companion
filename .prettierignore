@@ -1,8 +1,0 @@
-# Libraries
-jquery_.js
-*.min.js
-
-# Made by the tests
-playwright-report/
-test-results/
-.auth/
