@@ -64,8 +64,8 @@ const I18N_MESSAGES = {
     },
     taskDifficulty: { en: 'Task difficulty colors', ja: '問題名を難易度で色分け' },
     taskDifficultyExplanation: {
-        en: 'Colors the task names of past contests with AtCoder\'s rating colors. About half of the cyan users can solve a cyan task.',
-        ja: '過去のコンテストの問題名に、AtCoderのレーティングの色を付けます。水色の問題は、水色のユーザの約半数が解ける問題です。',
+        en: 'Colors the task names of past contests with AtCoder\'s rating colors. About half of the users with the same color as a task can solve it.',
+        ja: '過去のコンテストの問題名に、AtCoderのレーティングの色を付けます。問題と同じ色のユーザの約半数が解ける難易度です。',
     },
     taskDifficultyVirtual: { en: 'Hide in virtual contests', ja: 'バーチャル参加中は隠す' },
     taskDifficultyVirtualExplanation: {
