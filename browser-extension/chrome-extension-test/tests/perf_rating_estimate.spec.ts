@@ -128,7 +128,7 @@ const showPageOf = (user: string) => page.evaluate(user => {
 
 const userRow = (user: string): Locator => page.locator('#standings-tbody tr', { has: page.locator(`a.username[href="/users/${user}"]`) });
 
-test.describe('Test against the contests that have fixed result', (): void => {
+test.describe('Test against the contests that have fixed result', { tag: '@requires-login' }, (): void => {
     test('The 3 columns should be added by the extension', async (): Promise<void> => {
         await page.goto('https://atcoder.jp/contests/abc360/standings');
         await resetSettings();
@@ -230,7 +230,7 @@ test.describe('Test against the contests that have fixed result', (): void => {
     });
 });
 
-test.describe('Test the virtual standings tables', (): void => {
+test.describe('Test the virtual standings tables', { tag: '@requires-login' }, (): void => {
     test('Algorithm contests', async (): Promise<void> => {
         await page.goto('https://atcoder.jp/contests/abc365/standings/virtual');
         await resetSettings();
@@ -279,7 +279,7 @@ test.describe('Test the virtual standings tables', (): void => {
     });
 });
 
-test.describe('Test the extended standings tables', () => {
+test.describe('Test the extended standings tables', { tag: '@requires-login' }, () => {
     test('Heuristic contest\'s extended standings table', async () => {
         await page.goto('https://atcoder.jp/contests/ahc033/standings/extended ');
         await resetSettings();
@@ -301,7 +301,7 @@ test.describe('Test a contest that is not over', () => {
         await resetSettings();
     };
 
-    test('Ask AtCoder for no final results, and predict with the data on GitHub', async () => {
+    test('Ask AtCoder for no final results, and predict with the data on GitHub', { tag: '@requires-login' }, async () => {
         const requests: string[] = [];
         const recordRequest = (request: { url: () => string }) => requests.push(request.url());
         page.on('request', recordRequest);
@@ -317,7 +317,7 @@ test.describe('Test a contest that is not over', () => {
     });
 
     for (const contest of ['abc487', 'ahc065']) {
-        test(`${contest}: a refresh without performances shows "-", and 0 is a performance`, async () => {
+        test(`${contest}: a refresh without performances shows "-", and 0 is a performance`, { tag: '@requires-login' }, async () => {
             let performances: number[] | undefined; // Undefined: the real ones.
             let offline = false;
             await page.route(`https://raw.githubusercontent.com/**/${contest}_ranking_to_perf.json`, route => {

@@ -79,22 +79,27 @@ xvfb-run -a node tools/settings_screenshots.cjs
 ```
 
 ### Tests
-In `browser-extension/chrome-extension-test`, log in to AtCoder once, then run the tests. They open their own Chromium with the extension, then Firefox, without a window (`npm test -- --headed` shows them).
+Run these commands in `browser-extension/chrome-extension-test` for the same signed-out tests as GitHub Actions. They run mocked tests and check public AtCoder pages in Chromium and Firefox.
 
 ```sh
-npm run login
+npm ci
+npx playwright install chromium firefox
 npm test
 ```
 
-The login stays on your computer, in `~/.config/atcoder-companion/`. When it expires, the tests ask you to log in again.
+For the full Chromium suite, open your test Chrome with remote debugging on `127.0.0.1:9222` and sign in to AtCoder there. Load the unpacked `browser-extension/chrome-extension` folder in `chrome://extensions` once. Run the following command from `browser-extension/chrome-extension-test`.
+
+```sh
+npm run test:cdp
+```
+
+Playwright opens a temporary window in the same Chrome profile, reloads the unpacked extension, and uses your existing login. Keep the test window visible while the suite runs. If you need to create a test Chrome profile, launch Chrome with `--remote-debugging-port=9222` and `--user-data-dir` set to its own directory. Chrome keeps your login in that profile. Run the attached-browser suite from a checkout you've reviewed.
+
+The local pre-push hook queues the login-required tests in the background when you push your checked-out branch to `origin`. The push prints the path to the results log. Keep the test Chrome open for those runs. To enable the hook in another clone with no existing pre-push hook, run this from the repository root.
+
+```sh
+ln -s ../../browser-extension/chrome-extension-test/tools/pre-push .git/hooks/pre-push
+```
 
 ### Format the code
 Install [Bun](https://bun.com), then run `bun fmt`. Its options are in `bunfig.toml`.
-
-### Run GitHub Actions locally
-Start the self-hosted GitHub Actions runner. It will listen for events defined in the GitHub Actions workflow file.
-
-```shell
-cd actions-runner
-./run.cmd
-```

@@ -15,7 +15,7 @@ test.afterAll(async () => {
     await page.close();
 });
 
-test('Test status of a participated contest', async () => {
+test('Test status of a participated contest', { tag: '@requires-login' }, async () => {
     // Test the status column is added
     await page.goto('https://atcoder.jp/contests/abc292/tasks');
     await expect(page.locator('table').nth(0)).toContainText('Status');
@@ -37,7 +37,7 @@ test('Test status of an un-participated contest', async () => {
     await expect(page.locator('table').nth(0)).not.toContainText('Status');
 })
 
-test('Click on the status badge to move to the page that contains the user\'s submissions', async () => {
+test('Click on the status badge to move to the page that contains the user\'s submissions', { tag: '@requires-login' }, async () => {
     await page.goto('https://atcoder.jp/contests/abc292/tasks');
     // Check click on the second td tag
     const secondTd = page.locator('table').locator('tbody').locator('tr').nth(1).locator('td').first();

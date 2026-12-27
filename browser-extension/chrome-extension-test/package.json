@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
-    "login": "node tools/login.cjs"
+    "test:cdp": "PLAYWRIGHT_CDP_URL=http://127.0.0.1:9222 playwright test --project=chromium",
+    "test:cdp:auth": "PLAYWRIGHT_AUTH_ONLY=1 npm run test:cdp --"
   },
   "keywords": [],
   "author": "",

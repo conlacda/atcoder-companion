@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -eu
+umask 077
+
+cd "$(git rev-parse --show-toplevel)"
+
+if [[ ${1-} == --run ]]; then
+    revision=$2
+    test_paths=(browser-extension/chrome-extension browser-extension/chrome-extension-test)
+    exec 9>"$(git rev-parse --git-path atcoder-live-tests.lock)"
+    flock 9
+    matches_checkout() {
+        [[ $(git rev-parse HEAD) == "$revision" ]] &&
+            git diff --quiet "$revision" -- "${test_paths[@]}" &&
+            [[ -z $(git ls-files --others --exclude-standard -- "${test_paths[@]}") ]]
+    }
+    if ! matches_checkout; then
+        printf 'Skipped AtCoder live tests for %s because the checkout changed.\n' "$revision"
+        exit 0
+    fi
+
+    printf '\nAtCoder live tests for %s\n' "$revision"
+    report=$(git rev-parse --path-format=absolute --git-path atcoder-live-report)
+    results=$(git rev-parse --path-format=absolute --git-path atcoder-live-results)
+    result=0
+    PLAYWRIGHT_HTML_OUTPUT_DIR="$report" npm --prefix browser-extension/chrome-extension-test run test:cdp:auth -- --reporter=line,html --output="$results" || result=$?
+    if ! matches_checkout; then
+        printf 'Discarded AtCoder live test result for %s because the checkout changed during the run.\n' "$revision"
+    elif (( result == 0 )); then
+        printf 'AtCoder live tests passed for %s\n' "$revision"
+    else
+        printf 'AtCoder live tests failed for %s (exit %s)\n' "$revision" "$result"
+        exit "$result"
+    fi
+    exit 0
+fi
+
+[[ ${1-} == origin ]] || exit 0
+revision=$(git rev-parse HEAD)
+while read -r _ local_oid remote_ref _; do
+    if [[ $remote_ref == refs/heads/* && $local_oid == "$revision" ]]; then
+        log=$(git rev-parse --path-format=absolute --git-path atcoder-live-tests.log)
+        nohup "$PWD/browser-extension/chrome-extension-test/tools/pre-push" --run "$revision" </dev/null >>"$log" 2>&1 &
+        printf 'AtCoder live tests queued. Results in %s\n' "$log" >&2
+        break
+    fi
+done
+
+exit 0

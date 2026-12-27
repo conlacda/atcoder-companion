@@ -30,7 +30,7 @@ test.describe('Test settings for perf/rating estimation', () => {
         expect(userSettings.prediction).toEqual(0);
     });
 
-    test('Show for past contests only', async () => {
+    test('Show for past contests only', { tag: '@requires-login' }, async () => {
         await page.goto(`chrome-extension://${_extensionId}/settings.html`);
         await page.locator('#prediction').selectOption('1');
 
@@ -44,7 +44,7 @@ test.describe('Test settings for perf/rating estimation', () => {
         expect(userSettings.prediction).toEqual(1);
     });
 
-    test('Disabled', async () => {
+    test('Disabled', { tag: '@requires-login' }, async () => {
         await page.goto(`chrome-extension://${_extensionId}/settings.html`);
         await page.locator('#prediction').selectOption('2');
         

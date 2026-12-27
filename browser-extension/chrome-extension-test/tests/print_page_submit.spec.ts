@@ -5,7 +5,7 @@ test.describe.configure({ mode: 'serial' });
 
 let page: Page;
 let settingsUrl: string;
-let originalSetting: boolean;
+let originalSettings: string | undefined;
 const PRINT_PAGE = 'https://atcoder.jp/contests/abc042/tasks_print';
 // C and D are ARC058's A and B.
 const TASKS = [['A', 'abc042_a'], ['B', 'abc042_b'], ['C', 'arc058_a'], ['D', 'arc058_b']];
@@ -18,20 +18,24 @@ const mockTaskList = (canSubmit: boolean) => page.route('https://atcoder.jp/cont
         <td>${canSubmit ? `<a href="/contests/abc042/submit?taskScreenName=${task}">Submit</a>` : ''}</td></tr>`).join('')}</tbody></table></div>`,
 }));
 
-const saveSetting = async (on: boolean) => {
+const saveSettings = async (changes: { showSubmitBtnsInTaskPrint: number; showTaskDifficulty?: number }) => {
     await page.goto(settingsUrl);
-    await page.locator('#show-submit-btns-in-task-print').setChecked(on);
+    await page.evaluate(async changes => {
+        const { user_settings = '{}' } = await chrome.storage.local.get('user_settings');
+        const settings = { ...JSON.parse(user_settings), ...changes };
+        await chrome.storage.local.set({ user_settings: JSON.stringify(settings) });
+    }, changes);
 };
 
 test.beforeAll(async ({ sharedContext: context, extensionId }) => {
     page = await context.newPage();
     settingsUrl = `chrome-extension://${extensionId}/settings.html`;
     await page.goto(settingsUrl);
-    originalSetting = await page.locator('#show-submit-btns-in-task-print').isChecked();
+    originalSettings = await page.evaluate(async () => (await chrome.storage.local.get('user_settings')).user_settings);
 });
 
 test.beforeEach(async () => {
-    await saveSetting(true);
+    await saveSettings({ showSubmitBtnsInTaskPrint: 1, showTaskDifficulty: 0 });
 });
 
 test.afterEach(async () => {
@@ -39,7 +43,10 @@ test.afterEach(async () => {
 });
 
 test.afterAll(async () => {
-    await saveSetting(originalSetting);
+    await page.goto(settingsUrl);
+    await page.evaluate(settings => settings === undefined
+        ? chrome.storage.local.remove('user_settings')
+        : chrome.storage.local.set({ user_settings: settings }), originalSettings);
     await page.close();
 });
 
@@ -47,7 +54,7 @@ test('The setting is off by default, and nothing is added nor asked then', async
     await page.goto(settingsUrl);
     expect(await page.evaluate('DEFAULT_USER_SETTINGS.showSubmitBtnsInTaskPrint')).toEqual(0);
 
-    await saveSetting(false);
+    await saveSettings({ showSubmitBtnsInTaskPrint: 0 });
     let requests = 0;
     await mockTaskList(true);
     page.on('request', request => requests += request.url() === 'https://atcoder.jp/contests/abc042/tasks' ? 1 : 0);
@@ -77,9 +84,8 @@ test('Each task ends with AtCoder\'s Submit link, and nothing else is added', as
 
 // AtCoder's own task list: it has the IDs for the colors, and the Submit links of the logged-in user.
 for (const { colors, submit } of [{ colors: true, submit: true }, { colors: true, submit: false }, { colors: false, submit: true }]) {
-    test(`The task list is asked once, colors: ${colors}, Submit: ${submit}`, async () => {
-        await saveSetting(submit);
-        await page.locator('#show-task-difficulty').setChecked(colors);
+    test(`The task list is asked once, colors: ${colors}, Submit: ${submit}`, submit ? { tag: '@requires-login' } : {}, async () => {
+        await saveSettings({ showSubmitBtnsInTaskPrint: Number(submit), showTaskDifficulty: Number(colors) });
         const requests: string[] = [];
         page.on('request', request => requests.push(request.url()));
         await page.goto(PRINT_PAGE);
@@ -87,9 +93,6 @@ for (const { colors, submit } of [{ colors: true, submit: true }, { colors: true
         await expect(page.locator('a.ext-submit')).toHaveCount(submit ? 4 : 0);
         await page.waitForTimeout(500);
         expect(requests.filter(url => url === 'https://atcoder.jp/contests/abc042/tasks')).toHaveLength(1);
-
-        await page.goto(settingsUrl);
-        await page.locator('#show-task-difficulty').setChecked(false);
     });
 }
 

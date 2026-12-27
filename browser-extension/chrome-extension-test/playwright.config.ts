@@ -1,11 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const attachedChrome = Boolean(process.env.PLAYWRIGHT_CDP_URL);
+const authOnly = process.env.PLAYWRIGHT_AUTH_ONLY === '1';
+const requiresLogin = /@requires-login|(?:custom_test|practice_standings|submission_details)\.spec\.ts\b/;
+
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
   testDir: './tests',
-  globalSetup: './global_setup.ts',
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -31,12 +34,15 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
       testIgnore: '**/firefox.spec.ts',
+      grep: authOnly ? requiresLogin : undefined,
+      grepInvert: attachedChrome ? undefined : requiresLogin,
     },
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
       /* The tests that need no settings page: Playwright cannot open it in Firefox. */
-      testMatch: ['firefox', 'mark_solved_problems', 'custom_test', 'virtual_timer', 'print_page_jump_links'].map(name => `**/${name}.spec.ts`),
+      testMatch: ['firefox', 'mark_solved_problems', 'virtual_timer', 'print_page_jump_links'].map(name => `**/${name}.spec.ts`),
+      grepInvert: requiresLogin,
     },
     // {
     //   name: 'webkit',
