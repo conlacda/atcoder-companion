@@ -1,6 +1,7 @@
 /**
  * Add a bar of links to the tasks, "A B C D", to the print page: it is one long page. The bar stays
- * below AtCoder's fixed header, so that users can go from any task to any other.
+ * below AtCoder's fixed header, so that users can go from any task to any other. Its style is in
+ * styles/tasks_print.css.
  */
 (() => {
     const titles = document.querySelectorAll('#main-container span.h2');
@@ -9,21 +10,7 @@
         return;
 
     const bar = document.createElement('div');
-    bar.className = 'col-sm-12 hidden-print ext-jump-links'; // hidden-print: not on paper.
-    Object.assign(bar.style, {
-        position: 'sticky',
-        zIndex: 1000, // Above the tasks, below the header's menus (1030).
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: '4px',
-        maxHeight: '25vh', // typical90 has 90 tasks.
-        overflowY: 'auto',
-        marginBottom: '15px',
-        paddingTop: '8px',
-        paddingBottom: '8px',
-        background: '#fff',
-        borderBottom: '1px solid #ddd',
-    });
+    bar.className = 'ext-jump-links hidden-print'; // hidden-print: not on paper.
     for (const title of titles) {
         const letter = title.textContent.split(' - ')[0].trim();
         title.id = `task-${letter}`;
