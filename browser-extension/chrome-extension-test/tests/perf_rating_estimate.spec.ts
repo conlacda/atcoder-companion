@@ -290,24 +290,60 @@ test.describe('Test the extended standings tables', () => {
 });
 
 test.describe('Test a contest that is not over', () => {
-    test('Ask AtCoder for no final results, and predict with the data on GitHub', async () => {
-        // ABC487's standings, with its end moved to 2099: AtCoder has no final results for it yet.
+    /** ABC487's standings, with its end moved to 2099: AtCoder has no final results for it yet. */
+    const openRunningContest = async () => {
         await page.route('https://atcoder.jp/contests/abc487/standings', async route => {
             const response = await route.fetch();
             const body = (await response.text()).replace(/var endTime = moment\("[^"]+"\)/, 'var endTime = moment("2099-01-01T00:00:00+09:00")');
             await route.fulfill({ response, body });
         });
+        await page.goto('https://atcoder.jp/contests/abc487/standings');
+        await resetSettings();
+    };
+
+    test('Ask AtCoder for no final results, and predict with the data on GitHub', async () => {
         const requests: string[] = [];
         const recordRequest = (request: { url: () => string }) => requests.push(request.url());
         page.on('request', recordRequest);
         try {
-            await page.goto('https://atcoder.jp/contests/abc487/standings');
-            await resetSettings();
+            await openRunningContest();
             await testTable();
             expect(requests.filter(url => url.endsWith('/results/json'))).toEqual([]);
             expect(requests).toContain('https://raw.githubusercontent.com/conlacda/ac-perf-data/main/data/abc487_rounded_perf_history.json');
         } finally {
             page.off('request', recordRequest);
+            await page.unrouteAll();
+        }
+    });
+
+    test('A refresh without performances shows "-", and 0 is a performance', async () => {
+        let performances: number[] | undefined; // Undefined: the real ones.
+        await page.route('https://raw.githubusercontent.com/**/abc487_ranking_to_perf.json', route => performances
+            ? route.fulfill({ json: performances, headers: { 'Access-Control-Allow-Origin': '*' } })
+            : route.continue());
+        const cells = page.locator('#standings-tbody td.ext-added');
+        const refresh = () => page.evaluate(() => vueStandings.refresh(true));
+        try {
+            await openRunningContest();
+            await showRatedOnly();
+            await expect(cells.filter({ hasText: /^\+\d+$/ }).first()).toBeVisible();
+            const predictions = await cells.allTextContents();
+            const change = predictions.findIndex(text => text.startsWith('+')); // A user's second column.
+
+            performances = [];
+            await refresh();
+            await expect(cells).toHaveText(predictions.map(() => '-'));
+
+            performances = Array(20_000).fill(0);
+            await refresh();
+            await expect(cells.nth(change - 1)).toHaveText('147');
+            await expect(cells.nth(change)).toHaveText(/^-\d+$/);
+
+            performances = undefined;
+            await refresh();
+            await expect(cells).toHaveText(predictions);
+        } finally {
+            await showRatedOnly(false);
             await page.unrouteAll();
         }
     });

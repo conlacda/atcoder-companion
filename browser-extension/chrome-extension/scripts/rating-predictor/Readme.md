@@ -35,6 +35,8 @@ The backend does this step, and the result is `<contest>_ranking_to_perf.json`.
 
 We take the user's rank among the rated users, then read the performance of this rank. Tied users have the average of their places: 3 users tied at the 2nd place are all 3rd.
 
+If the file has no performance for this rank, for example because its download failed, we show "-". A performance of 0 in the file is a real one.
+
 **Example**: in ABC490, rank 1000 is a performance of 1518.
 
 ### Step 3: the new rating

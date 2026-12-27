@@ -28,8 +28,12 @@ class AlgoPredictedStandingTable extends StandingTable {
             const isDeleted = standingsData[i].UserIsDeleted;
             const oldRating = standingsData[i].Rating;
             const rank = standingsData[i].RatedRank; // rank has not been rounded
-            const upPerformance = this.rank2Perf[Math.floor(rank) - 1] ?? 0; // ?? 0: users who joined after our data was made
-            const downPerformance = this.rank2Perf[Math.ceil(rank) - 1] ?? 0;
+            const upPerformance = this.rank2Perf[Math.floor(rank) - 1];
+            const downPerformance = this.rank2Perf[Math.ceil(rank) - 1];
+            // Our data is missing, or older than this user: "-" in the 3 columns. 0 is a real performance.
+            if (!Number.isFinite(upPerformance) || !Number.isFinite(downPerformance))
+                continue;
+
             const perfInContest = Math.floor((upPerformance + downPerformance) / 2);
             const competitionNum = standingsData[i].Competitions;
             let newRating = oldRating;
