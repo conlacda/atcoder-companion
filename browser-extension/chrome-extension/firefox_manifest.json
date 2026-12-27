@@ -32,7 +32,6 @@
     "content_scripts": [
         {
             "js": [
-                "scripts/shared/jquery_.js",
                 "scripts/shared/fflate.min.js",
                 "scripts/shared/i18n.js",
                 "scripts/shared/utils.js",

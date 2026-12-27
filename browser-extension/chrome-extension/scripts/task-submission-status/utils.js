@@ -1,10 +1,12 @@
+const parseHtml = (html) => new DOMParser().parseFromString(html, 'text/html');
+
 /**
  * Check if there is the next submission page or not.
  * @param {string} pageContent - The HTML content of the current page.
  * @returns {boolean} Returns true if the HTML contains a next page link, otherwise false.
  */
 const hasNextPage = (pageContent) => {
-    if ($($.parseHTML(pageContent)).find('table').length === 0)
+    if (!parseHtml(pageContent).querySelector('table'))
         return false;
 
     return !pageContent.includes('<li class="disabled"><a>Next &gt;</a></li>');
@@ -22,32 +24,28 @@ const addStatusColumnToTable = (result) => {
     if (Object.keys(result).length === 0)
         return;
 
-    const table = $('table:first');
-
     // Add status column to head
-    let headRow = $('thead:first').find('tr:first');
-    const firstHeadCell = headRow.find('th').eq(0);
-    let statusHeadCell = $(`<th class="ext-added">${i18n('status')}</th>`).width("3%");
-    statusHeadCell.insertBefore(firstHeadCell);
+    const statusHeadCell = document.createElement('th');
+    statusHeadCell.className = 'ext-added';
+    statusHeadCell.style.width = '3%';
+    statusHeadCell.textContent = i18n('status');
+    document.querySelector('thead tr').prepend(statusHeadCell);
 
     // Add status column to tbody
-    const tbody = table.find('tbody:first');
-    const rows = tbody.find('tr');
-    for (let i = 0; i < rows.length; i++) {
-        const firstCell = rows.eq(i).find('td:first'); // Get the first cell of the row
-        const problemName = firstCell.find('a').attr('href').split('/').at(-1);
-        const problem = firstCell.text();
-        const newCell = $('<td class="ext-added"></td>'); // Create a new cell
-        if (result[problem]?.status) {
-            newCell.html(BADGE[result[problem]?.status] ?? BADGE['JD'].replace('_STATUS_', result[problem]?.status)); // Add content to the cell
-            newCell.css('cursor', 'pointer');
-            newCell.children().css("cursor", "pointer");
-            newCell.on("click", () => {
-                const contest = getContest();
-                window.location.href = `/contests/${contest}/submissions/me?f.Task=${problemName}`;
+    for (const row of document.querySelector('tbody').rows) {
+        const firstCell = row.cells[0];
+        const problemName = firstCell.querySelector('a').getAttribute('href').split('/').at(-1);
+        const status = result[firstCell.textContent]?.status;
+        const newCell = row.insertCell(0);
+        newCell.className = 'ext-added';
+        if (status) {
+            newCell.innerHTML = BADGE[status] ?? BADGE['JD'].replace('_STATUS_', status);
+            newCell.style.cursor = 'pointer';
+            newCell.firstElementChild.style.cursor = 'pointer';
+            newCell.addEventListener('click', () => {
+                window.location.href = `/contests/${getContest()}/submissions/me?f.Task=${problemName}`;
             });
         }
-        newCell.insertBefore(firstCell);
     }
 }
 
@@ -56,18 +54,18 @@ class Submission {
 
     static fromHtml(tableRow) {
         const res = new Submission();
-        const tds = tableRow.find('td')
-        const isWJOrCE = tds.length === 8;
-        res.time = tds.eq(0).text();
-        res.task = tds.eq(1).text().split('-')[0].trim();
-        res.user = tds.eq(2).text().trim();
-        res.language = tds.eq(3).text();
-        res.score = tds.eq(4).text();
-        res.code_size = tds.eq(5).text();
-        res.status = tds.eq(6).text();
-        res.exec_time = isWJOrCE ? 0 : tds.eq(7).text();
-        res.memory = isWJOrCE ? 0 : tds.eq(8).text();
-        res.detail = isWJOrCE ? tds.eq(7).find('a:first').attr('href') : tds.eq(9).find('a:first').attr('href');
+        const cells = Array.from(tableRow.cells, cell => cell.textContent);
+        const isWJOrCE = cells.length === 8;
+        res.time = cells[0];
+        res.task = cells[1].split('-')[0].trim();
+        res.user = cells[2].trim();
+        res.language = cells[3];
+        res.score = cells[4];
+        res.code_size = cells[5];
+        res.status = cells[6];
+        res.exec_time = isWJOrCE ? 0 : cells[7];
+        res.memory = isWJOrCE ? 0 : cells[8];
+        res.detail = tableRow.querySelector('td:last-child a')?.getAttribute('href');
         return res;
     }
 
@@ -133,12 +131,11 @@ const fetchSubmissionPage = async (contest, page) => {
     }
 
     const pageContent = await res.text();
-    const document = $($.parseHTML(pageContent));
-    const tbody = document.find('tbody:first');
-    if (tbody.length === 0)
+    const tbody = parseHtml(pageContent).querySelector('tbody');
+    if (!tbody)
         return { pageContent, rows: null };
 
-    return { pageContent, rows: tbody.find('tr') };
+    return { pageContent, rows: tbody.rows };
 }
 
 const getSavedUser = (submissionResult) => {
@@ -207,7 +204,7 @@ const getLatestSubmissionStatus = async (contest) => {
             break;
 
         for (let i = 0; i < submissionPage.rows.length; i++) {
-            const submission = Submission.fromHtml(submissionPage.rows.eq(i));
+            const submission = Submission.fromHtml(submissionPage.rows[i]);
 
             if (savedUser === null)
                 savedUser = submission.user;

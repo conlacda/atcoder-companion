@@ -5,7 +5,6 @@
  */
 let { contest, problemID } = getProblemInfo();
 contest = mappingForTestCase[contest] ?? contest;
-const copyButton = $('span[data-toggle="tooltip"]:visible').first();
 
 (async () => {
     const userSettings = await getUserSettings();
@@ -38,6 +37,9 @@ const copyButton = $('span[data-toggle="tooltip"]:visible').first();
     // Add testcase to the test case section
     const taskStatement = document.getElementById('task-statement');
     const testcases = await fetchTestCasesByUserSettings(contest, problemID);
+    // AtCoder's first "Copy" button on screen: the ones of the other language are hidden.
+    const copyButton = Array.from(document.querySelectorAll('span[data-toggle="tooltip"]')).find(button => button.offsetHeight > 0);
+    const tooltipTop = -(copyButton?.offsetHeight ?? 0);
     testcases.forEach((tc) => {
         if (tc.isSample())
             return;
@@ -46,7 +48,7 @@ const copyButton = $('span[data-toggle="tooltip"]:visible').first();
             <hr>
             <div class="part">
                 <section style="position:relative">
-                    <div class="tooltip fade top in" role="tooltip" style="display: none; position: absolute; top: ${-copyButton.outerHeight()}px" id="tooltip_copy_input_${tc.txtfile}">
+                    <div class="tooltip fade top in" role="tooltip" style="display: none; position: absolute; top: ${tooltipTop}px" id="tooltip_copy_input_${tc.txtfile}">
                         <div class="tooltip-arrow" style="left: 50%"></div>
                         <div class="tooltip-inner">Copied!</div>
                     </div>
@@ -95,7 +97,7 @@ const copyButton = $('span[data-toggle="tooltip"]:visible').first();
         const outputElement = `
             <div class="part">
                 <section style="position:relative">
-                    <div class="tooltip fade top in" role="tooltip" style="display: none; position: absolute; top: ${-copyButton.outerHeight()}px" id="tooltip_copy_output_${tc.txtfile}">
+                    <div class="tooltip fade top in" role="tooltip" style="display: none; position: absolute; top: ${tooltipTop}px" id="tooltip_copy_output_${tc.txtfile}">
                         <div class="tooltip-arrow" style="left: 50%"></div>
                         <div class="tooltip-inner">Copied!</div>
                     </div>
