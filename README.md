@@ -60,9 +60,6 @@ Click one of the ![](images/bug.svg) buttons shown above to open a custom test p
 ## Reference
 * Some of the source code is based on [atcoder-rating-estimator](https://github.com/koba-e964/atcoder-rating-estimator).
 
-## Accuracy limitations
-When generating prediction data, the backend calculates performance using an integer rank. In reality, a rank can be rounded to the nearest 0.5 ([documentation, formula 2](https://www.dropbox.com/scl/fo/kwegqfivzi6poaxrzjv5c/AHjoZ-NKH5T-1h5xG__eUbc?dl=0&e=1&preview=rating.pdf&rlkey=mdcoluspeabxfouitvoqdb8cd)). This difference may cause prediction errors.
-
 ## Development
 ### Package the extensions
 

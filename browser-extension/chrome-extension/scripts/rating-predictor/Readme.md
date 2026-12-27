@@ -1,51 +1,137 @@
 # Predict rating changes
 
+* [Algorithm contest](#algorithm-contest) (ABC, ARC, AGC)
+* [Heuristic contest](#heuristic-contest) (AHC)
+
+After a contest, once AtCoder has the final results (`/contests/<contest>/results/json`), we show them and predict nothing. The extended standings show performances only then.
+
 ## Algorithm contest
 
-### Running contest
+The formulas are in AtCoder's document: [rating.pdf](https://www.dropbox.com/scl/fo/kwegqfivzi6poaxrzjv5c/AHjoZ-NKH5T-1h5xG__eUbc?dl=0&e=1&preview=rating.pdf&rlkey=mdcoluspeabxfouitvoqdb8cd). The numbers below, like (2), are its numbers.
 
-**Predicting performance**:
-* Calculate the average performance of every participants in the contest (**formular 1**). Note that we use **InnerPerformance** here.
-* Calculate the performance array (*PerfArr*) by rank (**formular 2**). In a contest, based on the perf of all participants, the performance array will vary. Now user in rank k have performance of PerfArr[k]
+### Input
 
-**Predicting rating**:
-To predict rating we have 2 formulars:
-* Predict with (curRating, contest_performance, past_competition_num)
-In the first way, we only need to return the *PerfArr*, the rest parameters can get from Atcoder API. Fast but less accurate for new comer (with < 5 rated contests)
-    ```js
-    cal_from_last(curRating, contest_performance, past_competition_num)
+| From | Data | Example |
+| --- | --- | --- |
+| AtCoder: `/contests/<contest>/standings/json` | Each user's rank, rating before the contest, and number of rated contests | rank 1000, 337, 3 |
+| GitHub: `<contest>_ranking_to_perf.json` | The performance of each rank, from the 1st | `[2400, 2400, ...]` |
+| GitHub: `<contest>_rounded_perf_history.json` | Each user's past performances, the oldest first | `{"user": [914, 524, 1099]}` |
+
+The GitHub files are in [ac-perf-data](https://github.com/conlacda/ac-perf-data/tree/main/data). Our backend updates them during the contest.
+
+### Step 1: the performance of each rank
+
+The backend does this step, and the result is `<contest>_ranking_to_perf.json`.
+
+1. `APerf`, the average of each user's past performances (1). The newest one counts the most: its weight is 0.9, then 0.9², 0.9³... A user without a past contest has 1200 in ABC.
+2. The performance of rank `r` is the `X` that solves (2):
     ```
-* Predict with the performance array (**Rounded Performance**)
-The second way is the correct way to calculate rating (**formular 8**). We need to return the rounded performance history of all participants.
-    ```js
-    past_performance = []
-    cur_performance = PerfArr[r]
-    all_perf_history = [...past_performance, cur_performance].reverse()
-    cal_from_perf_arr(all_perf_history)
+    sum of 1 / (1 + 6^((X - APerf) / 400)) for all the rated users = r - 0.5
     ```
 
+**Example**: 3 users, all with `APerf` = 1200. The 1st gets 1559, the 2nd 1200 and the 3rd 841.
 
-### Past contest
-> A past contest is a contest that has the final result
+### Step 2: the performance of a user
 
-Get data from atcoder
+We take the user's rank among the rated users, then read the performance of this rank. Tied users have the average of their places: 3 users tied at the 2nd place are all 3rd.
 
-**Extended standing**:
-Make prediction for the extended standing table after the contest was over only.
+**Example**: in ABC490, rank 1000 is a performance of 1518.
+
+### Step 3: the new rating
+
+Put the new performance before the past ones: `p1` is the newest, `pn` the oldest. Then (8) and (6):
+
+```
+average = 800 * log2( (0.9 * 2^(p1/800) + 0.9² * 2^(p2/800) + ... + 0.9ⁿ * 2^(pn/800)) / (0.9 + 0.9² + ... + 0.9ⁿ) )
+rating  = average - f(n)
+```
+
+`f(n)` lowers the rating of the users with few contests:
+
+| n | 1 | 2 | 3 | 4 | 5 | 10 | 20 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| f(n) | 1200 | 745 | 545 | 427 | 347 | 157 | 46 |
+
+A rating under 400 is then changed, so that it stays above 0: `400 / e^((400 - rating) / 400)`.
+
+**Example**: the past performances are 914, 524 and 1099, and the new one is 1518.
+
+```
+performances, the newest first: 1518, 1099, 524, 914
+average = 1103
+rating  = 1103 - f(4) = 1103 - 427 = 676
+```
+
+The rating was 337, so the change is +339.
+
+The code is `calc_rating` in `rating.js`.
+
+### Without the full history
+
+Our history can miss a user or a contest: its length is then not the number of rated contests on AtCoder. We use the rating before the contest instead, with `n` past contests. A rating under 400 first goes back to its value before the change of step 3: `400 + 400 * ln(rating / 400)`. For 337, it is 331.
+
+```
+old    = rating before + f(n)
+weight = 9 - 9 * 0.9ⁿ
+rating = 800 * log2( (weight * 2^(old/800) + 2^(performance/800)) / (weight + 1) ) - f(n + 1)
+```
+
+The rating before the contest is rounded, so the result is usually 0 to 2 points off, and sometimes more for a rating under 50. For a first contest (`n` = 0), step 3 is exact.
+
+**Example**: with the rating 337, 3 past contests and the performance 1518, the result is 676 too.
+
+The code is `calc_rating_from_last` in `rating.js`.
 
 ## Heuristic contest
 
-AtCoder's formulas:
-* Rating: [AHC Rating System (ver.2)](https://img.atcoder.jp/file/AHC_rating_v2_en.pdf), implemented in `heuristic_predicted_standing_table.js`
-* Performance: [AHC Rating System (ver.3)](https://info.atcoder.jp/entry/ahc_rating_v3_en), from AHC074. Calculated by the backend
+AtCoder's documents: [rating](https://img.atcoder.jp/file/AHC_rating_v2_en.pdf) (ver.2) and [performance](https://info.atcoder.jp/entry/ahc_rating_v3_en) (ver.3, from AHC074).
+
+### Input
+
+| From | Data | Example |
+| --- | --- | --- |
+| AtCoder: `/contests/<contest>/standings/json` | Each user's rank and rating before the contest | rank 100, 273 |
+| GitHub: `<contest>_ranking_to_perf.json` | The performance of each rank, from the 1st | `[3335, 3084, ...]` |
+| GitHub: `<contest>_rounded_perf_history.json` | Each user's past performances and their contests, the oldest first | `{"user": [[59, 1480], ["ahc064", "ahc075"]]}` |
+| GitHub: `heuristic_contests.json` | The date and the weight of each contest: 0.5 for a short one since 2025, else 1 | AHC076: 0.5 |
+
+Users enter the GitHub files at their first submission. When AtCoder refreshes the standings, we download the past performances again if a user who submitted has none. Until then, this user has no predicted rating ("-").
+
+### The performance
+
+The backend calculates the performance of each rank, with the formula of ver.3. We read the user's rank in it, like in an algorithm contest.
+
+**Example**: in AHC076, rank 100 is a performance of 1761.
+
+### The new rating
+
+1. Old performances count less. For each one, the new one too, `days` after its contest:
+    ```
+    p = performance + 150 - 100 * days / 365
+    ```
+2. Each `p` gives 100 values, with the weight of its contest:
+    ```
+    p - 724.4744301 * ln(j), for j = 1, 2, ... 100
+    ```
+3. Sort all the values of all the contests from the highest: `q1, q2, ...`. `s1, s2, ...` are the sums of their weights so far (`s0` = 0):
+    ```
+    rating = sum of q_i * (0.8271973364^s_(i-1) - 0.8271973364^s_i)
+    ```
+
+A rating under 400 is changed like in an algorithm contest.
+
+**Example**: a user has 59 in AHC064 and 1480 in AHC075, then 1761 in AHC076. The three contests have the weight 0.5.
+
+| Contest | Performance | Days before AHC076 | p |
+| --- | --- | --- | --- |
+| AHC064 | 59 | 244 | 142 |
+| AHC075 | 1480 | 27 | 1623 |
+| AHC076 | 1761 | 0 | 1911 |
+
+The 300 values of these three `p` give 789. The rating was 273, so the change is +516.
+
+The code is in `heuristic_predicted_standing_table.js`.
 
 ### Divisions
 
 A long contest can have divisions (Human Only, With AI), each with its own standings page and performances. The performance file of the first one in AtCoder's menu has the contest's name, like a contest without divisions; the others have their division's name too (`ahc074_with_ai_ranking_to_perf.json`).
-
-### Running contest
-
-Get data from github. When AtCoder refreshes the standings, the past performances are downloaded again if a user who submitted has none: users enter the data at their first submission.
-
-### Past contest
-Get data from atcoder
