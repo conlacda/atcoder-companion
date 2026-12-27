@@ -42,6 +42,9 @@ jobs:
       - name: Check Chrome debugging connection
         run: curl --fail --silent --show-error --max-time 5 "$PLAYWRIGHT_CDP_URL/json/version"
 
+      - name: Reload the extension in Chrome
+        run: node tools/reload_extension.cjs
+
       - name: Run Playwright tests
         run: npm run test:cdp
 
