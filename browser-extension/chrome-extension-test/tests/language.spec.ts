@@ -47,7 +47,10 @@ test('A task page is in AtCoder\'s language, then the popup too', async () => {
 });
 
 // AtCoder shows submissions to logged-in users only: its tables, without the rest of the page.
-test('A submission page has our columns in both languages, English by default', async () => {
+test('A submission page has our columns in both languages, English by default', async ({ sharedContext: context }) => {
+    // A new tab: after AtCoder's pages and the popup in the same one, page.route() sometimes never ends.
+    await page.close();
+    page = await context.newPage();
     const url = 'https://atcoder.jp/contests/abc298/submissions/60492340';
     for (const [language, caseName, columns] of [
         ['ja', 'ケース名', ['入力', '出力', 'デバッグ']],
