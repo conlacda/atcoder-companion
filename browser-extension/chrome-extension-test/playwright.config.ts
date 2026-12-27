@@ -30,8 +30,14 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+      testIgnore: '**/firefox.spec.ts',
     },
-    //
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+      /* The tests that need no settings page: Playwright cannot open it in Firefox. */
+      testMatch: ['firefox', 'mark_solved_problems', 'custom_test', 'virtual_timer', 'print_page_jump_links'].map(name => `**/${name}.spec.ts`),
+    },
     // {
     //   name: 'webkit',
     //   use: { ...devices['Desktop Safari'] },

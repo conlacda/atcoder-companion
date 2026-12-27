@@ -79,7 +79,7 @@ xvfb-run -a node tools/settings_screenshots.cjs
 ```
 
 ### Tests
-In `browser-extension/chrome-extension-test`, log in to AtCoder once, then run the tests. They open their own Chromium with the extension, without a window (`npm test -- --headed` shows it).
+In `browser-extension/chrome-extension-test`, log in to AtCoder once, then run the tests. They open their own Chromium with the extension, then Firefox, without a window (`npm test -- --headed` shows them).
 
 ```sh
 npm run login
