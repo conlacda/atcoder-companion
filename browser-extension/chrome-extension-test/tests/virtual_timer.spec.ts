@@ -2,8 +2,6 @@ import { test, expect } from '../fixtures';
 import { Page } from "@playwright/test";
 import { VirtualContestMock } from './helpers/virtual_contest';
 
-require('dotenv').config({ path: './.env' });
-
 test.describe.configure({ mode: 'serial' });
 
 let page: Page;

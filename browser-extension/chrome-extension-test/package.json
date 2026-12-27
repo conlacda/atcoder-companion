@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
-    "test:cdp": "PLAYWRIGHT_CDP_URL=http://127.0.0.1:9222 playwright test --project=chromium"
+    "login": "node tools/login.cjs"
   },
   "keywords": [],
   "author": "",
@@ -13,8 +13,5 @@
   "devDependencies": {
     "@playwright/test": ">=1.55.1",
     "@types/node": "^20.12.7"
-  },
-  "dependencies": {
-    "dotenv": "^16.4.5"
   }
 }

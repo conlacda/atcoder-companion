@@ -1,8 +1,6 @@
 import { test, expect } from '../fixtures';
 import { Page } from '@playwright/test';
 
-require('dotenv').config({ path: './.env' });
-
 /**
  * A long heuristic contest with divisions, like AHC074: each division has its standings page and its
  * performances. Stand-ins for AtCoder's pages and for our data on GitHub: no login needed.

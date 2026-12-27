@@ -81,8 +81,15 @@ All the settings are in `browser-extension/chrome-extension/scripts/settings/set
 xvfb-run -a node tools/settings_screenshots.cjs
 ```
 
-### .env
-Before running the tests, copy `.env.example` to `.env`, then add your AtCoder account credentials.
+### Tests
+In `browser-extension/chrome-extension-test`, log in to AtCoder once, then run the tests. They open their own Chromium with the extension, without a window (`npm test -- --headed` shows it).
+
+```sh
+npm run login
+npm test
+```
+
+The login stays on your computer, in `~/.config/atcoder-companion/`. When it expires, the tests ask you to log in again.
 
 ### Run GitHub Actions locally
 Start the self-hosted GitHub Actions runner. It will listen for events defined in the GitHub Actions workflow file.

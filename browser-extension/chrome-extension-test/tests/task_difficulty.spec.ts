@@ -2,8 +2,6 @@ import { test, expect } from '../fixtures';
 import { Page } from "@playwright/test";
 import { VirtualContestMock } from './helpers/virtual_contest';
 
-require('dotenv').config({ path: './.env' });
-
 // chromium.launch PersistentContext prevents you from using multiple pages, so do not use parallel mode.
 // The parallel mode opens each tab for each test, and the context will be closed after one test.
 test.describe.configure({ mode: 'serial' });

@@ -14,8 +14,6 @@ TODO: test against a running contest
 import {test, expect} from '../fixtures';
 import {Page, Locator} from "@playwright/test";
 
-require('dotenv').config({path: './.env'});
-
 test.describe.configure({mode: 'serial'});
 
 let page: Page;
