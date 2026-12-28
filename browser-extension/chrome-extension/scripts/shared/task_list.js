@@ -1,26 +1,15 @@
-/**
- * AtCoder's task list (/contests/<contest>/tasks).
- * @param {Document} page
- * @returns {{letter: string, id: string, name: HTMLAnchorElement, submit: HTMLAnchorElement|undefined}[]}
- * submit: only when the user can submit.
- */
-const readTaskList = (page) => {
-    const contestPath = `/contests/${location.pathname.split('/')[2]}`;
-    const taskPath = `${contestPath}/tasks/`;
-    return Array.from(page.querySelectorAll('#main-container table tbody tr'), (row) => {
-        const links = Array.from(row.querySelectorAll('a'));
-        // Each row links to its task twice: the letter, then the name.
-        const [letter, name] = links.filter((link) => link.pathname.startsWith(taskPath));
-        return (
-            name && {
-                letter: letter.textContent.trim(),
-                id: name.pathname.slice(taskPath.length).replace(/\/$/, ''),
-                name,
-                submit: links.find((link) => link.pathname === `${contestPath}/submit`),
-            }
-        );
-    }).filter(Boolean);
-};
+/** Reads AtCoder's task list (/contests/<contest>/tasks). submit: only when the user can submit. */
+const readTaskList = (page) =>
+    Array.from(page.querySelectorAll('tbody tr'), (row) => {
+        // Each row links to its task twice.
+        const [letter, name] = row.querySelectorAll('a[href*="/tasks/"]');
+        return {
+            letter: letter.textContent,
+            id: letter.getAttribute('href').split('/').at(-1),
+            name,
+            submit: row.querySelector('a[href*="/submit"]'),
+        };
+    });
 
 const fetchTasksByLetter = async () => {
     const response = await fetchWithRetry(`/contests/${location.pathname.split('/')[2]}/tasks`);
