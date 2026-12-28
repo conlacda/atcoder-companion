@@ -44,7 +44,6 @@ const I18N_MESSAGES = {
 
     // Settings: the popup and the page
     explanations: { en: 'Explanations', ja: '説明' },
-    whatIsIt: { en: 'What is it?', ja: '説明を見る' },
     settingsIntroduction: {
         en: 'Changes are saved at once. Reload the AtCoder page to see them. In most screenshots, OFF is AtCoder without the extension. The red rectangles show what changes.',
         ja: '変更はすぐに保存されます。AtCoderのページを再読み込みすると反映されます。ほとんどのスクリーンショットで、OFFは拡張機能を使っていない状態です。赤い枠は変わる部分です。',

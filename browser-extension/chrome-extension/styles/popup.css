@@ -1,30 +1,12 @@
 body {
-    display: flex;
-    width: max-content;
+    width: 440px;
 }
 
 main {
-    width: 340px;
     padding: 14px;
 }
 
 #picture {
-    width: 440px;
-    padding: 14px 0 14px 14px;
-}
-
-#picture[hidden] {
-    display: none;
-}
-
-/* The picture under the settings. */
-body.narrow {
-    display: block;
-    width: 340px;
-}
-
-.narrow #picture {
-    width: auto;
     padding: 0 14px 14px;
 }
 

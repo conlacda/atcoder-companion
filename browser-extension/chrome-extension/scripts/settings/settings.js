@@ -3,38 +3,29 @@
  * To add one: here, its default value in shared/user_settings.js, its texts in shared/i18n.js, and its
  * screenshots in images/settings.
  *
- * key: in the saved settings, the id of its switch or list, and its texts in I18N_MESSAGES: <key> and
- * <key>Explanation.
- * image: images/settings/<language>/<image>-<off|on>.webp.
+ * key: in the saved settings, the id of its switch or list, its texts in I18N_MESSAGES (<key> and
+ * <key>Explanation), and its screenshots (images/settings/<language>/<key>-<off|on>.webp).
  * needs: the setting that must be on. options: a list to choose from, instead of a switch.
  */
 const SETTINGS = [
     {
         key: 'prediction',
-        image: 'prediction',
         options: [
             [0, 'predictionAlways'],
             [1, 'predictionPast'],
             [2, 'predictionOff'],
         ],
     },
-    {
-        key: 'showPracticeSolves',
-        image: 'practice',
-    },
+    { key: 'showPracticeSolves' },
     {
         key: 'testcaseSize',
-        image: 'test-cases',
         options: [
             [0, 'testCasesSample'],
             [512, 'testCasesSmall'],
             [100000000000000, 'testCasesAll'],
         ],
     },
-    {
-        key: 'showDownloadTestcasesButton',
-        image: 'download',
-    },
+    { key: 'showDownloadTestcasesButton' },
 ];
 
 /** @returns {HTMLElement} */
@@ -65,63 +56,32 @@ const createRow = (setting, ...children) =>
 
 const createScreenshot = (setting, state) =>
     createElement('img', {
-        src: `images/settings/${getAtCoderLanguage()}/${setting.image}-${state}.webp`,
+        src: `images/settings/${getAtCoderLanguage()}/${setting.key}-${state}.webp`,
         alt: `${i18n(setting.key)} (${state.toUpperCase()})`,
     });
 
 /**
- * In the popup: pointing at "?" shows a big picture beside the settings. Nothing can be drawn outside
- * a popup, but it grows with its content (to 800 x 600 at most). It is attached to its right side, so
- * the picture is on the left: the settings do not move under the mouse.
+ * In the popup: a click on "?" shows a picture under the settings. The popup grows with its content, to
+ * 600 px high at most. Beside the settings, the picture would move them while the popup grows.
  */
 const createPopupSetting = (setting) => {
     const button = createElement('button', { type: 'button', className: 'info', textContent: '?' });
-    button.setAttribute('aria-label', `${i18n(setting.key)}: ${i18n('whatIsIt')}`);
-    button.addEventListener('mouseenter', () => showPicture(setting, button));
-    button.addEventListener('mouseleave', hidePictureSoon);
-    // With the keyboard.
-    button.addEventListener('focus', () => button.matches(':focus-visible') && showPicture(setting, button));
-    button.addEventListener('blur', hidePictureSoon);
+    button.addEventListener('click', () => togglePicture(setting, button));
     return [createRow(setting, button)];
 };
 
-// The popup takes a moment to grow: until then, the settings are not under the mouse.
-const GROWING_MS = 600;
-let hideTimer;
-let openedAt = 0;
-
-const showPicture = (setting, button) => {
-    clearTimeout(hideTimer);
-    document.querySelector('.info.open')?.classList.remove('open');
-    button.classList.add('open');
+/** Shows the picture of a setting, or hides it if it is already open. */
+const togglePicture = (setting, button) => {
     const picture = document.getElementById('picture');
-    if (picture.hidden) {
-        openedAt = Date.now();
-        // In a narrow window, there is no room beside the settings.
-        setTimeout(() => {
-            if (!picture.hidden && window.innerWidth < document.body.scrollWidth) {
-                document.body.classList.add('narrow');
-                document.querySelector('main').after(picture);
-            }
-        }, GROWING_MS);
-    }
+    picture.hidden = button.classList.contains('open');
+    document.querySelector('.info.open')?.classList.remove('open');
+    if (picture.hidden) return;
+
+    button.classList.add('open');
     picture.replaceChildren(
         createElement('h2', { textContent: i18n(setting.key) }),
         createElement('p', { textContent: i18n(`${setting.key}Explanation`) }),
         createScreenshot(setting, 'on'),
-    );
-    picture.hidden = false;
-};
-
-/** Not at once: the mouse may go to another "?", or to the picture. */
-const hidePictureSoon = () => {
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(
-        () => {
-            document.querySelector('.info.open')?.classList.remove('open');
-            document.getElementById('picture').hidden = true;
-        },
-        Math.max(250, openedAt + GROWING_MS + 200 - Date.now()),
     );
 };
 
@@ -168,10 +128,7 @@ const showSettings = (userSettings) => {
     const isPopup = Boolean(settingsPageLink);
     document.getElementById('settings').append(...SETTINGS.flatMap(isPopup ? createPopupSetting : createPageSetting));
     if (isPopup) {
-        const picture = document.getElementById('picture');
-        picture.addEventListener('mouseenter', () => clearTimeout(hideTimer));
-        picture.addEventListener('mouseleave', hidePictureSoon);
-        // Ready before the mouse comes.
+        // Loaded before the first click.
         for (const setting of SETTINGS) createScreenshot(setting, 'on');
     }
     settingsPageLink?.addEventListener('click', async (event) => {

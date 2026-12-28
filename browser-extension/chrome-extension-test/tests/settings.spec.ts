@@ -21,17 +21,17 @@ test.afterEach(async () => {
     await page.close();
 });
 
-test('Pointing at a "?" in the popup shows what the setting does', async () => {
+test('A click on "?" in the popup shows what the setting does', async () => {
     page = await context.newPage();
     await page.goto(popupUrl);
     const picture = page.locator('#picture');
     await expect(page.locator('.row')).not.toHaveCount(0);
     for (const row of await page.locator('.row').all()) {
-        await row.locator('.info').hover();
+        await row.locator('.info').click();
         await expect(picture).toBeVisible();
         await expect(picture).toContainText(await row.locator('label').innerText());
     }
-    await page.locator('h1').hover();
+    await page.locator('.info.open').click();
     await expect(picture).toBeHidden();
 });
 
