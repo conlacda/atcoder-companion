@@ -23,48 +23,57 @@
         '.json';
 
     // The difficulties rarely change: only when AtCoder removes cheaters after the contest.
-    const CACHE_MS = 3 * 24 * 60 * 60 * 1000;
-    const cachePrefix = 'task-difficulty:';
+    const MS = 1;
+    const CACHE_DURATION = 3 * 24 * 60 * 60 * 1000 * MS;
+    const CACHE_KEY = 'task-difficulty';
 
-    const loadScores = async () => {
-        for (const key of Object.keys(localStorage)) {
-            if (key.startsWith(cachePrefix) && Date.now() - JSON.parse(localStorage.getItem(key)).time >= CACHE_MS)
-                localStorage.removeItem(key);
+    /** The saved difficulties of each contest, without the expired ones. */
+    const readCache = () => {
+        const cache = JSON.parse(localStorage.getItem(CACHE_KEY)) ?? {};
+        for (const savedContest of Object.keys(cache)) {
+            if (Date.now() - cache[savedContest].time >= CACHE_DURATION) {
+                delete cache[savedContest];
+            }
         }
-        const saved = localStorage.getItem(cachePrefix + contest);
-        if (saved) return JSON.parse(saved).scores;
+        return cache;
+    };
+
+    const loadTaskDifficulties = async () => {
+        const cache = readCache();
+        if (cache[contest]) return cache[contest].taskDifficulties;
 
         // A missing file is not saved: it may be published soon.
         const response = await fetch(url);
         if (!response.ok) return null;
-        const scores = await response.json();
-        if (!scores || typeof scores !== 'object' || Array.isArray(scores)) return null;
+        const taskDifficulties = await response.json();
+        if (!taskDifficulties || typeof taskDifficulties !== 'object' || Array.isArray(taskDifficulties)) return null;
+        cache[contest] = { time: Date.now(), taskDifficulties };
         try {
-            localStorage.setItem(cachePrefix + contest, JSON.stringify({ time: Date.now(), scores }));
+            localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
         } catch {
             // The storage is full: load them again next time.
         }
-        return scores;
+        return taskDifficulties;
     };
 
-    let scores;
+    let taskDifficulties;
     try {
-        scores = await loadScores();
-        if (!scores || (settings.hideTaskDifficultyInVirtual && (await getVirtualContest()))) return;
+        taskDifficulties = await loadTaskDifficulties();
+        if (!taskDifficulties || (settings.hideTaskDifficultyInVirtual && (await getVirtualContest()))) return;
     } catch {
         return; // Also when the virtual participation is unknown.
     }
 
     // The file leaves out the tasks that nobody solved in the contest, and the easy A and B of a few ABCs.
     // Only the easy ones come before the first task of the file.
-    const firstTaskWithDifficulty = Object.keys(scores)[0];
-    const isUnsolved = (id) => !Object.hasOwn(scores, id) && id > firstTaskWithDifficulty;
+    const firstTaskWithDifficulty = Object.keys(taskDifficulties)[0];
+    const isUnsolved = (id) => !Object.hasOwn(taskDifficulties, id) && id > firstTaskWithDifficulty;
 
     const colorByDifficulty = (element, id) => {
         if (isUnsolved(id)) {
             element.classList.add('ext-unsolved-task');
-        } else if (Number.isFinite(scores[id])) {
-            element.classList.add(Color.rating(Math.round(positivize(scores[id]))).className);
+        } else if (Number.isFinite(taskDifficulties[id])) {
+            element.classList.add(Color.rating(Math.round(positivize(taskDifficulties[id]))).className);
         }
     };
 
