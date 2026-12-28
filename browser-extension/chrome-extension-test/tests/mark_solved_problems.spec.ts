@@ -55,29 +55,32 @@ test('Click on the status badge to move to the page that contains the user\'s su
 });
 
 /** AtCoder's list of the user's submissions, the newest first. Until its result, and for CE, a submission has 2 cells less. */
-const mockSubmissions = (submissions: [string, string][]) => page.route('https://atcoder.jp/contests/abc999/submissions/me?*', route => route.fulfill({
+const mockSubmissions = (contest: string, submissions: [string, string][]) => page.route(`https://atcoder.jp/contests/${contest}/submissions/me?*`, route => route.fulfill({
     contentType: 'text/html; charset=utf-8',
     body: `<html><body><ul class="pagination"><li class="disabled"><a>Next &gt;</a></li></ul><table><thead><tr><th>Submission Time</th></tr></thead><tbody>${submissions.map(([task, status], i) => `<tr>
-        <td><time>2024-05-07 22:27:${59 - i}</time></td><td><a href="/contests/abc999/tasks/abc999_${task.toLowerCase()}">${task} - Name</a></td>
-        <td><a href="/users/user">user</a> <a href="/contests/abc999/submissions?f.User=user"><span></span></a></td><td>C++</td><td>100</td><td>607 Byte</td>
+        <td><time>2024-05-07 22:27:${59 - i}</time></td><td><a href="/contests/${contest}/tasks/${contest}_${task.toLowerCase()}">${task} - Name</a></td>
+        <td><a href="/users/user">user</a> <a href="/contests/${contest}/submissions?f.User=user"><span></span></a></td><td>C++</td><td>100</td><td>607 Byte</td>
         ${/^(CE|WJ|\d+\/\d+)$/.test(status) ? `<td colspan="3"><span>${status}</span></td>` : `<td><span>${status}</span></td><td>1 ms</td><td>3888 KiB</td>`}
-        <td><a href="/contests/abc999/submissions/${100 - i}">Detail</a></td></tr>`).join('')}</tbody></table></body></html>`,
+        <td><a href="/contests/${contest}/submissions/${100 - i}">Detail</a></td></tr>`).join('')}</tbody></table></body></html>`,
 }));
 
 test('Each task shows its best status, and is updated until the judge ends', async () => {
-    await page.route('https://atcoder.jp/contests/abc999/tasks', route => route.fulfill({
+    // The shared browser profile keeps the extension's submission cache between test runs.
+    const contest = `mock-submission-status-${crypto.randomUUID()}`;
+    const tasksUrl = `https://atcoder.jp/contests/${contest}/tasks`;
+    await page.route(tasksUrl, route => route.fulfill({
         contentType: 'text/html; charset=utf-8',
         body: `<html><body><table><thead><tr><th></th><th>Task Name</th></tr></thead><tbody>${['A', 'B', 'C', 'D', 'E'].map(task => `<tr>
-            <td><a href="/contests/abc999/tasks/abc999_${task.toLowerCase()}">${task}</a></td><td>Name</td></tr>`).join('')}</tbody></table></body></html>`,
+            <td><a href="/contests/${contest}/tasks/${contest}_${task.toLowerCase()}">${task}</a></td><td>Name</td></tr>`).join('')}</tbody></table></body></html>`,
     }));
     const statuses = page.locator('tbody td.ext-added');
 
-    await mockSubmissions([['D', '3/10'], ['C', 'WJ'], ['C', 'WA'], ['B', 'CE'], ['A', 'WA'], ['A', 'AC']]);
-    await page.goto('https://atcoder.jp/contests/abc999/tasks');
+    await mockSubmissions(contest, [['D', '3/10'], ['C', 'WJ'], ['C', 'WA'], ['B', 'CE'], ['A', 'WA'], ['A', 'AC']]);
+    await page.goto(tasksUrl);
     await expect(statuses).toHaveText(['AC', 'CE', 'WJ', '3/10', '']);
     await expect(page.locator('thead th').first()).toHaveText('Status');
 
-    await mockSubmissions([['D', 'RE'], ['C', 'AC'], ['C', 'WA'], ['B', 'CE'], ['A', 'WA'], ['A', 'AC']]);
+    await mockSubmissions(contest, [['D', 'RE'], ['C', 'AC'], ['C', 'WA'], ['B', 'CE'], ['A', 'WA'], ['A', 'AC']]);
     await expect(statuses).toHaveText(['AC', 'CE', 'AC', 'RE', ''], { timeout: 10_000 });
     await expect(page.locator('thead th')).toHaveCount(3);
     await page.unrouteAll();
