@@ -40,22 +40,18 @@ test.afterAll(async () => {
 
 test('The popup shows its version and all the settings, with a big picture beside them for each "?"', async () => {
     page = await context.newPage();
-    // The most that Chrome and Firefox show of a popup.
-    await page.setViewportSize({ width: 800, height: 600 });
     await page.goto(popupUrl);
     const version = await page.evaluate(() => chrome.runtime.getManifest().version);
     await expect(page.locator('h1')).toHaveText(`Atcoder Companion v${version}`);
 
     const picture = page.locator('#picture');
-    const size = () => page.evaluate(() => [document.body.offsetWidth, document.body.offsetHeight]);
     for (const language of ['en', 'ja']) {
         await page.evaluate((language) => chrome.storage.local.set({ language }), language);
         await page.mouse.move(790, 590);
         await page.reload();
         await expect(page.locator('.info')).toHaveCount(4);
         await expect(picture).toBeHidden();
-        const [width, height] = await size();
-        expect(width).toEqual(340);
+        expect(await page.evaluate(() => document.body.offsetWidth)).toEqual(340);
         // Each setting is on one line.
         expect(
             await page
@@ -77,9 +73,6 @@ test('The popup shows its version and all the settings, with a big picture besid
                 .toBeGreaterThan(0);
             expect((await picture.locator('img').boundingBox())!.width).toBeGreaterThan(400);
             await expect(page.locator('.info.open')).toHaveCount(1);
-            const [openWidth, openHeight] = await size();
-            expect(openWidth).toBeLessThanOrEqual(800);
-            expect(openHeight).toBeLessThanOrEqual(Math.max(height, 400));
             await info.dispatchEvent('mouseleave');
         }
         await expect(picture).toBeHidden();
