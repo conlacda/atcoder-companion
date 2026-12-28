@@ -49,21 +49,21 @@ const loadVirtualStart = async () => {
     const response = await fetchWithRetry(`/contests/${virtualContestName}/virtual`);
     if (!response.ok && response.status !== 404)
         throw new Error(`Unknown virtual participation: HTTP ${response.status}`);
-    const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const responseText = await response.text();
+    // Recheck if another tab changed the cached participation during the request.
+    if (localStorage.getItem(virtualCacheKey) !== savedEntry) return loadVirtualStart();
+
+    const html = new DOMParser().parseFromString(responseText, 'text/html');
     // The page also shows the contest's own times. A participation starts after the contest.
     const start =
         Array.from(html.querySelectorAll('#main-container time'), (time) => moment(time.textContent.trim()))
             .find((time) => time.isAfter(originalEndTime))
             ?.valueOf() ?? null;
-    const latestEntry = localStorage.getItem(virtualCacheKey);
-    // The participation may have changed while waiting: ask again.
-    if (latestEntry !== savedEntry) return loadVirtualStart();
-
     writeVirtualCache({ time: Date.now(), start });
     return start;
 };
 
-/** One request per page, for the scripts that need it. */
+// Share the lookup across callers on this page.
 let virtualStartRequest = null;
 
 /**

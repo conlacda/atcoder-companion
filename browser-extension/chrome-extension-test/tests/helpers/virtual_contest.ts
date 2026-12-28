@@ -1,63 +1,62 @@
-import { Page, Route } from '@playwright/test';
+import type { BrowserContext } from '@playwright/test';
 
-const USER_NAME = 'tester';
-
-/**
- * A logged-in user's virtual participation in a contest, without an account: AtCoder's real task
- * list with a user name, and the participation's start on the /virtual page.
- */
+/** Serve AtCoder's real clock with a simulated user and virtual start time. */
 export class VirtualContestMock {
-    minutesSinceVirtualStart: number | undefined;
-    numberOfRequestsToRefuse = 0;
-    waitBeforeAnswering = Promise.resolve();
-    virtualPageRequestCount = 0;
-    taskListHtml = '';
+    minutesSinceVirtualStart?: number;
+    readonly tasksUrl: string;
+    readonly registrationUrl: string;
+    private userNumber = 0;
+    private lookupsReady = Promise.resolve();
 
     constructor(
-        private page: Page,
-        private contestName: string,
-    ) {}
+        private context: BrowserContext,
+        contest: string,
+    ) {
+        const contestUrl = `https://atcoder.jp/contests/${contest}`;
+        this.tasksUrl = `${contestUrl}/tasks`;
+        this.registrationUrl = `${contestUrl}/virtual`;
+    }
 
     async start() {
-        const taskListResponse = await this.page.request.get(`https://atcoder.jp/contests/${this.contestName}/tasks`);
-        this.taskListHtml = (await taskListResponse.text()).replace(
-            /var userScreenName = "[^"]*"/,
-            `var userScreenName = "${USER_NAME}"`,
-        );
-        const respondWithHtml = (getHtml: () => string) => (route: Route) =>
-            route.fulfill({ contentType: 'text/html; charset=utf-8', body: getHtml() });
-        await this.page.route(
-            `https://atcoder.jp/contests/${this.contestName}/tasks`,
-            respondWithHtml(() => this.taskListHtml),
-        );
-        await this.page.route(`https://atcoder.jp/contests/${this.contestName}/virtual*`, async (route) => {
-            this.virtualPageRequestCount++;
-            const startTagAtRequest = this.startTag();
-            await this.waitBeforeAnswering;
-            if (this.numberOfRequestsToRefuse-- > 0) return route.fulfill({ status: 429 });
-            return respondWithHtml(() =>
-                this.taskListHtml.replace('<h2>Tasks</h2>', `<h2>Virtual Participation</h2>${startTagAtRequest}`),
-            )(route);
+        const response = await this.context.request.get(`${this.tasksUrl}?lang=en`);
+        if (!response.ok()) throw new Error(`AtCoder task list returned HTTP ${response.status()}`);
+        const taskList = await response.text();
+        const taskPage = () => ({
+            contentType: 'text/html; charset=utf-8',
+            body: taskList.replace(
+                /var userScreenName = "[^"]*"/,
+                `var userScreenName = "virtual_timer_${this.userNumber}"`,
+            ),
+        });
+
+        await this.context.route(this.tasksUrl, (route) => route.fulfill(taskPage()));
+        await this.context.route(`${this.registrationUrl}*`, async (route) => {
+            if (route.request().isNavigationRequest()) return route.fulfill(taskPage());
+
+            // A slow response still describes the participation when the request was made.
+            const start = this.minutesSinceVirtualStart;
+            const time =
+                start === undefined ? '' : `<time>${new Date(Date.now() - start * 60_000).toISOString()}</time>`;
+            await this.lookupsReady;
+            await route.fulfill({ contentType: 'text/html', body: `<main id="main-container">${time}</main>` });
         });
     }
 
+    reset() {
+        // Each test gets its own user, so any cache entries belong to earlier tests.
+        this.userNumber++;
+        this.minutesSinceVirtualStart = undefined;
+        this.lookupsReady = Promise.resolve();
+    }
+
+    pauseLookups() {
+        let resume!: () => void;
+        this.lookupsReady = new Promise<void>((resolve) => (resume = resolve));
+        return resume;
+    }
+
     async stop() {
-        await this.removeSavedParticipation();
-        await this.page.unroute(`https://atcoder.jp/contests/${this.contestName}/tasks`);
-        await this.page.unroute(`https://atcoder.jp/contests/${this.contestName}/virtual*`);
-    }
-
-    async removeSavedParticipation() {
-        if (!this.page.url().startsWith('https://atcoder.jp/')) await this.page.goto('https://atcoder.jp/contests/');
-        await this.page.evaluate(
-            (key) => localStorage.removeItem(key),
-            `virtual-contest:${USER_NAME}:${this.contestName}`,
-        );
-    }
-
-    private startTag() {
-        if (this.minutesSinceVirtualStart === undefined) return '';
-        const startInJapan = new Date(Date.now() - this.minutesSinceVirtualStart * 60_000 + 9 * 3600_000).toISOString();
-        return `<a><time class="fixtime fixtime-second">${startInJapan.slice(0, 19).replace('T', ' ')}+0900</time></a>`;
+        await this.context.unroute(this.tasksUrl);
+        await this.context.unroute(`${this.registrationUrl}*`);
     }
 }
