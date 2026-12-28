@@ -36,7 +36,7 @@ test('The virtual clock counts down to the start, shows time left, and returns t
         await expect(clock()).toContainText('Contest begins in');
 
         await page.clock.fastForward(30 * 60_000);
-        await expect(clock()).toContainText('Remaining Time');
+        await expect(clock()).toHaveText(/^Remaining Time\s*01:[12]\d:/);
         expect(await label()).toContain('Virtual contest');
 
         await page.clock.fastForward(2 * 3600_000);
