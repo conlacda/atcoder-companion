@@ -1,4 +1,4 @@
-const USER_SETTING_KEY = "user_settings";
+const USER_SETTING_KEY = 'user_settings';
 
 /**
  * Retrieve information about the current problem from the URL path.
@@ -12,7 +12,7 @@ const getProblemInfo = () => {
     const title = document.querySelector('span.h2').innerText;
     const problemID = title.includes('-') ? title.split('-')[0].trim() : match[2].toUpperCase();
     return { contest, problemID };
-}
+};
 
 /**
  * Retrieve the name of the current contest from the URL path.
@@ -24,7 +24,7 @@ const getContest = () => {
     const match = regex.exec(curPath);
     const contestName = match[1];
     return contestName;
-}
+};
 
 /**
  * Sleep in miliseconds
@@ -32,8 +32,8 @@ const getContest = () => {
  * @returns {Promise<void>} - A Promise that resolves after the specified time
  */
 const sleep = (ms) => {
-    return new Promise(resolve => setTimeout(resolve, ms));
-}
+    return new Promise((resolve) => setTimeout(resolve, ms));
+};
 
 /**
  * Copies the provided text to the clipboard using the Clipboard API.
@@ -42,10 +42,10 @@ const sleep = (ms) => {
  */
 const copyToClipboard = async (clipboard) => {
     await navigator.clipboard.writeText(clipboard);
-}
+};
 
 // save file content to local
-const saveToLocal = async (content, fileName = "testcase.txt") => {
+const saveToLocal = async (content, fileName = 'testcase.txt') => {
     const blob = new Blob([content], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -55,7 +55,7 @@ const saveToLocal = async (content, fileName = "testcase.txt") => {
     link.click();
     URL.revokeObjectURL(url);
     document.body.removeChild(link);
-}
+};
 
 // Read data by key from local storage
 // If key does not exist, defaultVal should be returned
@@ -65,14 +65,14 @@ const readLocalStorage = async (key, defaultVal) => {
             resolve(result[key] ?? defaultVal);
         });
     });
-}
+};
 
 // Write data by {key: val} to local storage
 const writeLocalStorage = async (key, value) => {
     const obj = {};
     obj[key] = value;
     return chrome.storage.local.set(obj);
-}
+};
 
 const fetchWithRetry = async (url, options = {}, retryNum = 10) => {
     let delayMs = 500;
@@ -84,10 +84,7 @@ const fetchWithRetry = async (url, options = {}, retryNum = 10) => {
                 return response;
             }
 
-            const shouldRetry =
-                response.status === 408
-                || response.status === 429
-                || response.status >= 500;
+            const shouldRetry = response.status === 408 || response.status === 429 || response.status >= 500;
 
             if (!shouldRetry) {
                 return response;
@@ -105,4 +102,4 @@ const fetchWithRetry = async (url, options = {}, retryNum = 10) => {
         await sleep(delayMs);
         delayMs += 1000;
     }
-}
+};

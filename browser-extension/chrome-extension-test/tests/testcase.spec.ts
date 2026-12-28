@@ -1,5 +1,5 @@
 import { test, expect } from '../fixtures';
-import { Page, Locator } from "@playwright/test";
+import { Page, Locator } from '@playwright/test';
 
 // chromium.launch PersistentContext prevents you from using multiple pages, so do not use parallel mode.
 // The parallel mode opens each tab for each test, and the context will be closed after one test.
@@ -12,14 +12,12 @@ const captureDownloadName = async (downloadButton: Locator) => {
     const cdpSession = await page.context().newCDPSession(page);
     let extensionContextId: number | undefined;
 
-    cdpSession.on('Runtime.executionContextCreated', event => {
-        if (event.context.origin === `chrome-extension://${_extensionId}`)
-            extensionContextId = event.context.id;
+    cdpSession.on('Runtime.executionContextCreated', (event) => {
+        if (event.context.origin === `chrome-extension://${_extensionId}`) extensionContextId = event.context.id;
     });
     await cdpSession.send('Runtime.enable');
 
-    if (!extensionContextId)
-        throw new Error('Atcoder Companion execution context was not found');
+    if (!extensionContextId) throw new Error('Atcoder Companion execution context was not found');
 
     try {
         await cdpSession.send('Runtime.evaluate', {
@@ -34,15 +32,20 @@ const captureDownloadName = async (downloadButton: Locator) => {
 
         await downloadButton.click();
         let downloadName = '';
-        await expect.poll(async () => {
-            const response = await cdpSession.send('Runtime.evaluate', {
-                contextId: extensionContextId,
-                expression: 'globalThis.__playwrightDownloadName',
-                returnByValue: true,
-            });
-            downloadName = String(response.result.value ?? '');
-            return downloadName.length > 0;
-        }, { timeout: 60 * 1000 }).toBe(true);
+        await expect
+            .poll(
+                async () => {
+                    const response = await cdpSession.send('Runtime.evaluate', {
+                        contextId: extensionContextId,
+                        expression: 'globalThis.__playwrightDownloadName',
+                        returnByValue: true,
+                    });
+                    downloadName = String(response.result.value ?? '');
+                    return downloadName.length > 0;
+                },
+                { timeout: 60 * 1000 },
+            )
+            .toBe(true);
         return downloadName;
     } finally {
         await cdpSession.detach();
@@ -90,7 +93,7 @@ test.describe('Test cases should be added as the user settings', () => {
         await page.goto('https://atcoder.jp/contests/agc062/tasks/agc062_b');
         await expect(page.locator('#task-statement').locator('div.part')).toHaveCount(110);
     });
-})
+});
 
 test.describe('Test download test cases', () => {
     test('Download test cases button should be displayed', async () => {
@@ -113,7 +116,7 @@ test.describe('Test download test cases', () => {
         await expect(page.getByText('Download all test cases (31.5MB)')).toBeVisible();
         const downloadButton: Locator = page.locator('#dltc');
         const downloadName = await captureDownloadName(downloadButton);
-        expect(downloadName).toBe("abc346-C.zip");
+        expect(downloadName).toBe('abc346-C.zip');
         // TODO: It should be better to test unzip and then check the folder structure and file contents.
     });
 
@@ -121,7 +124,7 @@ test.describe('Test download test cases', () => {
         await page.goto('https://atcoder.jp/contests/abc256/tasks/abc256_h');
         const downloadButton: Locator = page.locator('#dltc');
         const downloadName = await captureDownloadName(downloadButton);
-        expect(downloadName).toBe("abc256-Ex.zip");
+        expect(downloadName).toBe('abc256-Ex.zip');
         // TODO: It should be better to test unzip and then check the folder structure and file contents.
     });
 
@@ -129,7 +132,7 @@ test.describe('Test download test cases', () => {
         await page.goto('https://atcoder.jp/contests/abc044/tasks/abc044_a');
         const downloadButton: Locator = page.locator('#dltc');
         const downloadName = await captureDownloadName(downloadButton);
-        expect(downloadName).toBe("arc060-A.zip");
+        expect(downloadName).toBe('arc060-A.zip');
         // TODO: It should be better to test unzip and then check the folder structure and file contents.
     });
 });
@@ -145,12 +148,15 @@ test.describe('A dialog should be displayed if the test cases size is too big', 
     });
     test('Accept the dialog', async () => {
         // Accept the dialog should be tested after dismissing. Because we cannot rewrite page.on('dialog')
-        page.on('dialog', dialog => {
-            expect(dialog.message() === 'The size of all the test cases is too large (31.5MB). Loading all of them might make your browser crash. Still load?').toBeTruthy();
+        page.on('dialog', (dialog) => {
+            expect(
+                dialog.message() ===
+                    'The size of all the test cases is too large (31.5MB). Loading all of them might make your browser crash. Still load?',
+            ).toBeTruthy();
             dialog.accept();
         });
         await page.goto('https://atcoder.jp/contests/abc346/tasks/abc346_c');
-        await expect(page.locator('#task-statement').locator('div.part')).toHaveCount(58, {timeout: 60 * 1000});
+        await expect(page.locator('#task-statement').locator('div.part')).toHaveCount(58, { timeout: 60 * 1000 });
     });
 });
 

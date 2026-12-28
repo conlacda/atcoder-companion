@@ -32,6 +32,9 @@ const problem = urlParams.get('problem');
     res = await fetchWithRetry(TC_OUTPUT_URL);
     if (res.status !== 200) return;
     const standardInputDiv = inputTextArea.parentElement.parentElement;
-    standardInputDiv.insertAdjacentHTML('afterend', `<div class="form-group"><label class="control-label col-sm-3 col-md-2">Expected Output</label><div class="col-sm-8"><textarea id="expected-output" rows="5" class="form-control customtest-textarea" readonly="readonly"></textarea><p><span class="gray">* There can be multiple outputs that are accepted as correct, depending on each problem.</span></p></div></div>`);
+    standardInputDiv.insertAdjacentHTML(
+        'afterend',
+        `<div class="form-group"><label class="control-label col-sm-3 col-md-2">Expected Output</label><div class="col-sm-8"><textarea id="expected-output" rows="5" class="form-control customtest-textarea" readonly="readonly"></textarea><p><span class="gray">* There can be multiple outputs that are accepted as correct, depending on each problem.</span></p></div></div>`,
+    );
     document.querySelector('#expected-output').value = await res.text();
 })();

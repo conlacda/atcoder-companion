@@ -38,7 +38,10 @@ class AlgoPredictedStandingTable extends StandingTable {
             if (isRated && !isDeleted) {
                 // The history is more accurate than the last rating.
                 if (userScreenName in this.roundedPerfHistories) {
-                    newRating = this.calculateRatingFromPerfArr(this.roundedPerfHistories[userScreenName], perfInContest);
+                    newRating = this.calculateRatingFromPerfArr(
+                        this.roundedPerfHistories[userScreenName],
+                        perfInContest,
+                    );
                 } else {
                     newRating = this.predictNewRatingFromLast(oldRating, perfInContest, competitionNum);
                 }
@@ -50,7 +53,7 @@ class AlgoPredictedStandingTable extends StandingTable {
                 oldRating: oldRating,
                 newRating: newRating,
                 isRated: isRated,
-                confident: (bottomRatedRank === rank) ? false: true
+                confident: bottomRatedRank === rank ? false : true,
             });
         }
     }
@@ -68,21 +71,23 @@ class AlgoPredictedStandingTable extends StandingTable {
     addRatedRankToStandings() {
         // add rated rank for the rated participants
         const len = this.standings.StandingsData.length;
-        let startIndex = 0, endIndex = 0;
+        let startIndex = 0,
+            endIndex = 0;
         let beforeRatedCount = 0;
         while (endIndex < len) {
             let ratedCount = 0;
-            while (endIndex + 1 < len && this.standings.StandingsData[endIndex + 1].Rank === this.standings.StandingsData[startIndex].Rank)
+            while (
+                endIndex + 1 < len &&
+                this.standings.StandingsData[endIndex + 1].Rank === this.standings.StandingsData[startIndex].Rank
+            )
                 endIndex++;
 
-            for (let i = startIndex; i <= endIndex; i++)
-                if (this.standings.StandingsData[i].IsRated) ratedCount++;
+            for (let i = startIndex; i <= endIndex; i++) if (this.standings.StandingsData[i].IsRated) ratedCount++;
 
             let actualRatedRank = (beforeRatedCount + 1 + beforeRatedCount + ratedCount) / 2;
             if (actualRatedRank < 1) actualRatedRank = 1;
 
-            for (let i = startIndex; i <= endIndex; i++)
-                this.standings.StandingsData[i].RatedRank = actualRatedRank;
+            for (let i = startIndex; i <= endIndex; i++) this.standings.StandingsData[i].RatedRank = actualRatedRank;
 
             beforeRatedCount += ratedCount;
             endIndex++;

@@ -12,17 +12,20 @@ class StandingTable {
 
         const displayingUsers = this.getDisplayingUserList();
         this.recalculatePerfAndRating();
-        const data = displayingUsers.map(userScreenName => this.perfRatingData.get(userScreenName));
+        const data = displayingUsers.map((userScreenName) => this.perfRatingData.get(userScreenName));
         const trows = this._table.querySelector('tbody').querySelectorAll('tr:not(.ext-practice-row)');
 
         // Remove old cells
-        document.querySelectorAll('.ext-added').forEach(e => e.remove());
+        document.querySelectorAll('.ext-added').forEach((e) => e.remove());
 
         // Add cells with new data
         for (let i = 0; i < trows.length - 2; i++) {
             const row = trows[i];
             const result = data[i];
-            const performance = this.appendResultCell(row, result?.performance ? Color.rating(result.performance) : '-');
+            const performance = this.appendResultCell(
+                row,
+                result?.performance ? Color.rating(result.performance) : '-',
+            );
             if (result?.confident === false) {
                 performance.title = 'not sure';
                 performance.append('*');
@@ -34,7 +37,8 @@ class StandingTable {
             let colorChange = '-';
             if (result?.isRated) {
                 const { oldRating, newRating } = result;
-                colorChange = oldRating === newRating ? Color.rating(newRating) : Color.colorChange(oldRating, newRating);
+                colorChange =
+                    oldRating === newRating ? Color.rating(newRating) : Color.colorChange(oldRating, newRating);
             }
             this.appendResultCell(row, colorChange);
         }
@@ -73,11 +77,9 @@ class StandingTable {
         let maxPerf = 5000;
         this.perfRatingData.forEach((data, user) => {
             // '-': deleted users, not in AtCoder's results (ABC487's 1st).
-            if (data.performance === '-')
-                return;
+            if (data.performance === '-') return;
             // AtCoder's performance of a rated user stays; only the estimates are lowered.
-            if (!data.isRated)
-                data.performance = Math.min(maxPerf, data.performance);
+            if (!data.isRated) data.performance = Math.min(maxPerf, data.performance);
             maxPerf = Math.min(maxPerf, data.performance);
         });
     }
@@ -86,21 +88,27 @@ class StandingTable {
     addHeaderAndFooter() {
         // Header
         const tr = this._table.querySelector('thead').querySelector('tr');
-        tr.appendChild(Object.assign(document.createElement('th'), {
-            innerText: '⚡',
-            title: 'Performance',
-            className: 'ext-added',
-        }));
-        tr.appendChild(Object.assign(document.createElement('th'), {
-            innerText: '🔺',
-            title: 'Diff',
-            className: 'ext-added',
-        }));
-        tr.appendChild(Object.assign(document.createElement('th'), {
-            innerText: '🌈',
-            title: 'Color change',
-            className: 'ext-added',
-        }));
+        tr.appendChild(
+            Object.assign(document.createElement('th'), {
+                innerText: '⚡',
+                title: 'Performance',
+                className: 'ext-added',
+            }),
+        );
+        tr.appendChild(
+            Object.assign(document.createElement('th'), {
+                innerText: '🔺',
+                title: 'Diff',
+                className: 'ext-added',
+            }),
+        );
+        tr.appendChild(
+            Object.assign(document.createElement('th'), {
+                innerText: '🌈',
+                title: 'Color change',
+                className: 'ext-added',
+            }),
+        );
 
         // Footer
         const trows = this._table.querySelector('tbody').querySelectorAll('tr:not(.ext-practice-row)');
@@ -114,7 +122,7 @@ class StandingTable {
     // The displaying rank array is the first column of the standings table.
     getDisplayingUserList() {
         if (isVuePresent('currentStandings')) {
-            return vueStandings.currentStandings.map(user => user.UserScreenName);
+            return vueStandings.currentStandings.map((user) => user.UserScreenName);
         }
 
         const tbody = this._table.querySelector('#standings-tbody');
@@ -138,7 +146,7 @@ class StandingTable {
                     // TODO: fetch roundedPerfHistories
                     // Only the predicting tables use our data, not the finished contest's.
                     if (standingTable.rank2Perf)
-                        standingTable.rank2Perf = await (new Contest(getContestName())).fetchPredictedPerfArr();
+                        standingTable.rank2Perf = await new Contest(getContestName()).fetchPredictedPerfArr();
                     standingTable.standings = JSON.parse(this.responseText);
                 }
             });

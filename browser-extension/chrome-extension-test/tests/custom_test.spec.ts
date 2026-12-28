@@ -1,4 +1,4 @@
-import { Locator, Page } from "@playwright/test";
+import { Locator, Page } from '@playwright/test';
 import { expect, test } from '../fixtures';
 
 // chromium.launch PersistentContext prevents you from using multiple pages, so do not use parallel mode.
@@ -9,7 +9,9 @@ let page: Page;
 
 test.beforeAll(async ({ sharedContext: context }) => {
     page = await context.newPage();
-    await page.goto('https://atcoder.jp/contests/abc347/custom_test?submissionId=51807898&testcase=00_sample_01&problem=B');
+    await page.goto(
+        'https://atcoder.jp/contests/abc347/custom_test?submissionId=51807898&testcase=00_sample_01&problem=B',
+    );
     const runButton: Locator = page.locator('a.btn.btn-primary:has-text("Run")').first();
     await runButton.click();
 });
@@ -18,9 +20,9 @@ test.afterAll(async () => {
     await page.close();
 });
 
-test('Check if source code contains submission\'s code', async () => {
+test("Check if source code contains submission's code", async () => {
     const toggleEditorButton: Locator = page.locator('.btn-toggle-editor').first();
-    if (await page.locator('.btn-toggle-editor.active:visible').count() == 0) {
+    if ((await page.locator('.btn-toggle-editor.active:visible').count()) == 0) {
         await toggleEditorButton.click();
     }
     const submissionCode: string = `
@@ -64,12 +66,12 @@ signed main(){
     await expect(page.locator('#plain-textarea')).toContainText(submissionCode);
 });
 
-test('Check if standard input contains the testcase\'s input', async () => {
+test("Check if standard input contains the testcase's input", async () => {
     const standardInputTxtArea: Locator = page.locator('#input');
     await expect(standardInputTxtArea).toHaveText('yay');
 });
 
-test('Check if standard output contains the testcase\'s input', async () => {
+test("Check if standard output contains the testcase's input", async () => {
     const standardOutputTxtArea: Locator = page.locator('#expected-output');
     await expect(standardOutputTxtArea).toHaveAttribute('readonly', 'readonly');
     expect(await standardOutputTxtArea.inputValue()).toContain('5');

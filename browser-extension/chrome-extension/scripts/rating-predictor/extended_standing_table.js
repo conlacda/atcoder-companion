@@ -14,12 +14,12 @@ class ExtendedStandingTable extends StandingTable {
         for (let i = 0; i < this.extendedStandings.StandingsData.length; i++) {
             const userScreenName = this.extendedStandings.StandingsData[i].UserScreenName;
             this.perfRatingData.set(userScreenName, {
-                performance: (this.finalStandings.length > i) ? positivize(this.finalStandings[i].Performance) : 0,
+                performance: this.finalStandings.length > i ? positivize(this.finalStandings[i].Performance) : 0,
                 userScreenName: userScreenName,
                 oldRating: 0,
                 newRating: 0,
                 isRated: false,
-                confident: true
+                confident: true,
             });
         }
     }

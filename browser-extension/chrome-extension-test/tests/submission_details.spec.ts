@@ -1,5 +1,5 @@
 import { test, expect } from '../fixtures';
-import { Page, Locator } from "@playwright/test";
+import { Page, Locator } from '@playwright/test';
 
 // chromium.launch PersistentContext prevents you from using multiple pages, so do not use parallel mode.
 // The parallel mode opens each tab for each test, and the context will be closed after one test.
@@ -10,22 +10,16 @@ const EXTENDED_PROBLEM_SUBMISSION_URL: string = 'https://atcoder.jp/contests/abc
 const CE_SUBMISSION_URL = 'https://atcoder.jp/contests/abc298/submissions/60492314';
 const MAPPING_PROBLEM_SUBMISSION_URL = 'https://atcoder.jp/contests/abc044/submissions/60493350';
 
-const captureClipboard = async (
-    copyButton: Locator,
-    copiedButton: Locator,
-    extensionId: string,
-) => {
+const captureClipboard = async (copyButton: Locator, copiedButton: Locator, extensionId: string) => {
     const cdpSession = await page.context().newCDPSession(page);
     let extensionContextId: number | undefined;
 
-    cdpSession.on('Runtime.executionContextCreated', event => {
-        if (event.context.origin === `chrome-extension://${extensionId}`)
-            extensionContextId = event.context.id;
+    cdpSession.on('Runtime.executionContextCreated', (event) => {
+        if (event.context.origin === `chrome-extension://${extensionId}`) extensionContextId = event.context.id;
     });
     await cdpSession.send('Runtime.enable');
 
-    if (!extensionContextId)
-        throw new Error('Atcoder Companion execution context was not found');
+    if (!extensionContextId) throw new Error('Atcoder Companion execution context was not found');
 
     try {
         await cdpSession.send('Runtime.evaluate', {
@@ -42,15 +36,17 @@ const captureClipboard = async (
         await expect(copiedButton).toBeVisible();
 
         let copiedText = '';
-        await expect.poll(async () => {
-            const response = await cdpSession.send('Runtime.evaluate', {
-                contextId: extensionContextId,
-                expression: 'globalThis.__playwrightCopiedText',
-                returnByValue: true,
-            });
-            copiedText = String(response.result.value ?? '');
-            return copiedText.length > 0;
-        }).toBe(true);
+        await expect
+            .poll(async () => {
+                const response = await cdpSession.send('Runtime.evaluate', {
+                    contextId: extensionContextId,
+                    expression: 'globalThis.__playwrightCopiedText',
+                    returnByValue: true,
+                });
+                copiedText = String(response.result.value ?? '');
+                return copiedText.length > 0;
+            })
+            .toBe(true);
         return copiedText;
     } finally {
         await cdpSession.detach();
@@ -61,14 +57,12 @@ const captureDownload = async (downloadButton: Locator, extensionId: string) => 
     const cdpSession = await page.context().newCDPSession(page);
     let extensionContextId: number | undefined;
 
-    cdpSession.on('Runtime.executionContextCreated', event => {
-        if (event.context.origin === `chrome-extension://${extensionId}`)
-            extensionContextId = event.context.id;
+    cdpSession.on('Runtime.executionContextCreated', (event) => {
+        if (event.context.origin === `chrome-extension://${extensionId}`) extensionContextId = event.context.id;
     });
     await cdpSession.send('Runtime.enable');
 
-    if (!extensionContextId)
-        throw new Error('Atcoder Companion execution context was not found');
+    if (!extensionContextId) throw new Error('Atcoder Companion execution context was not found');
 
     try {
         await cdpSession.send('Runtime.evaluate', {
@@ -88,17 +82,19 @@ const captureDownload = async (downloadButton: Locator, extensionId: string) => 
         });
 
         await downloadButton.click();
-        await expect.poll(async () => {
-            const response = await cdpSession.send('Runtime.evaluate', {
-                contextId: extensionContextId,
-                expression: `Boolean(
+        await expect
+            .poll(async () => {
+                const response = await cdpSession.send('Runtime.evaluate', {
+                    contextId: extensionContextId,
+                    expression: `Boolean(
                     globalThis.__playwrightDownloadBlob
                     && globalThis.__playwrightDownloadName
                 )`,
-                returnByValue: true,
-            });
-            return response.result.value;
-        }).toBe(true);
+                    returnByValue: true,
+                });
+                return response.result.value;
+            })
+            .toBe(true);
 
         const response = await cdpSession.send('Runtime.evaluate', {
             contextId: extensionContextId,
@@ -167,7 +163,7 @@ test.describe('Extension functions correctly on the submission details page', ()
             await page.goto(EXTENDED_PROBLEM_SUBMISSION_URL);
             const downloadButton: Locator = page.locator('#download-in-0');
             const download = await captureDownload(downloadButton, extensionId);
-            expect(download.suggestedFilename).toBe("in-sample00.txt");
+            expect(download.suggestedFilename).toBe('in-sample00.txt');
             const onlyNumberText = download.contents.replace(/\D/g, '');
             expect(onlyNumberText).toContain('5344525153411253');
         });
@@ -175,17 +171,19 @@ test.describe('Extension functions correctly on the submission details page', ()
             await page.goto(EXTENDED_PROBLEM_SUBMISSION_URL);
             const downloadButton: Locator = page.locator('#download-out-0');
             const download = await captureDownload(downloadButton, extensionId);
-            expect(download.suggestedFilename).toBe("out-sample00.txt");
+            expect(download.suggestedFilename).toBe('out-sample00.txt');
             const onlyNumberText = download.contents.replace(/\D/g, '');
             expect(onlyNumberText).toContain('463');
         });
-    })
+    });
 
     test('Debug button', async () => {
         await page.goto(EXTENDED_PROBLEM_SUBMISSION_URL);
         const debugButton: Locator = page.locator('#debug-0');
         await debugButton.click();
-        await page.waitForURL('https://atcoder.jp/contests/abc298/custom_test?submissionId=60492340&testcase=sample00&problem=Ex');
+        await page.waitForURL(
+            'https://atcoder.jp/contests/abc298/custom_test?submissionId=60492340&testcase=sample00&problem=Ex',
+        );
     });
 
     test('Do not show the debug button in a table that is not the result table', async () => {

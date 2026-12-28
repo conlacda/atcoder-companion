@@ -12,19 +12,19 @@ class PredictedVirtualStandingTable extends StandingTable {
     calPerfAndRating() {
         // Map (score, elapsed) to performance
         let sep = [];
-        const standingsData = this.standings.StandingsData.filter(user => user.IsRated);
+        const standingsData = this.standings.StandingsData.filter((user) => user.IsRated);
         for (let i = 0; i < standingsData.length; i++) {
             if (standingsData[i].IsRated) {
                 sep.push({
                     score: standingsData[i].TotalResult.Score,
                     elapsed: standingsData[i].TotalResult.Elapsed,
                     performance: this.rank2Perf[i] ?? 0,
-                    userScreenName: standingsData[i].UserScreenName
-                })
+                    userScreenName: standingsData[i].UserScreenName,
+                });
             }
         }
 
-        const isUnratedContest = this.standings.StandingsData.every(user => !user.IsRated);
+        const isUnratedContest = this.standings.StandingsData.every((user) => !user.IsRated);
 
         // Predict performance of (score, time) in virtualStandings
         this.perfRatingData = new Map();
@@ -45,7 +45,7 @@ class PredictedVirtualStandingTable extends StandingTable {
                 oldRating: 0,
                 newRating: 0,
                 isRated: false,
-                confident: true
+                confident: true,
             });
         }
     }

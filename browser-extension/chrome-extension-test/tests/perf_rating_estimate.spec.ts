@@ -11,10 +11,10 @@ TODO: test against a running contest
 * Heuristic 
 */
 
-import {test, expect} from '../fixtures';
-import {Page, Locator} from "@playwright/test";
+import { test, expect } from '../fixtures';
+import { Page, Locator } from '@playwright/test';
 
-test.describe.configure({mode: 'serial'});
+test.describe.configure({ mode: 'serial' });
 
 let page: Page;
 let _extensionId: string;
@@ -35,49 +35,42 @@ let tableConfigures = {
     perPage: 20,
     showAffiliation: false,
     showRatedOnly: false,
-    showFavOnly: false
+    showFavOnly: false,
 };
-
 
 const showAffiliation = async (show: boolean = true): Promise<void> => {
     tableConfigures.showAffiliation = true;
-    if (show)
-        await page.evaluate(() => vueStandings.showAffiliation = true);
-    else
-        await page.evaluate(() => vueStandings.showAffiliation = false);
-}
+    if (show) await page.evaluate(() => (vueStandings.showAffiliation = true));
+    else await page.evaluate(() => (vueStandings.showAffiliation = false));
+};
 
 const showRatedOnly = async (show: boolean = true): Promise<void> => {
     tableConfigures.showRatedOnly = true;
-    if (show)
-        await page.evaluate(() => vueStandings.showRatedOnly = true);
-    else
-        await page.evaluate(() => vueStandings.showRatedOnly = false);
-}
+    if (show) await page.evaluate(() => (vueStandings.showRatedOnly = true));
+    else await page.evaluate(() => (vueStandings.showRatedOnly = false));
+};
 
 const showFavOnly = async (show: boolean = true): Promise<void> => {
     tableConfigures.showFavOnly = true;
-    if (show)
-        await page.evaluate(() => vueStandings.showFavOnly = true);
-    else
-        await page.evaluate(() => vueStandings.showFavOnly = false);
-}
+    if (show) await page.evaluate(() => (vueStandings.showFavOnly = true));
+    else await page.evaluate(() => (vueStandings.showFavOnly = false));
+};
 
 const setPerPage = async (perPage: number = 1000): Promise<void> => {
     tableConfigures.perPage = perPage;
-    await page.locator('a.standings-per-page').getByText(`${perPage}`, {exact: true}).click();
-}
+    await page.locator('a.standings-per-page').getByText(`${perPage}`, { exact: true }).click();
+};
 
 const changePage = async (pageNum: number): Promise<void> => {
-    await page.getByRole('link', {name: '2', exact: true}).first().click();
-}
+    await page.getByRole('link', { name: '2', exact: true }).first().click();
+};
 
 const resetSettings = async (): Promise<void> => {
     await setPerPage(tableConfigures.perPage);
-    await showAffiliation(false)
+    await showAffiliation(false);
     await showRatedOnly(false);
     await showFavOnly(false);
-}
+};
 
 const testTable = async () => {
     // Check header
@@ -94,10 +87,10 @@ const testTable = async () => {
         match ||= /^\d+$/gm.test(text); // 2400
         match ||= /^[\+\-±]\d+$/gm.test(text); // +20 -20
         match ||= /^\d+[↗↘]\d+$/.test(text); // 1500↗1600 1600↘1500
-        match ||= (text === '-'); // -
+        match ||= text === '-'; // -
         expect(match).toBe(true);
     }
-}
+};
 
 const checkIfThereArePerfOnly = async (): Promise<void> => {
     // Test the performance column
@@ -116,17 +109,19 @@ const checkIfThereArePerfOnly = async (): Promise<void> => {
     for (const item of diffsAndColorChanges) {
         expect(item === '-').toBe(true);
     }
-}
+};
 
 /** Show the page of the standings with this user, like AtCoder's page buttons, with all the users. */
-const showPageOf = (user: string) => page.evaluate(user => {
-    const standings = (window as any).vueStandings;
-    standings.showFavOnly = false;
-    const index = standings.orderedStandings.findIndex((row: any) => row.UserScreenName === user);
-    Object.assign(standings, { page: Math.floor(index / standings.perPage) + 1, watchIndex: -1 });
-}, user);
+const showPageOf = (user: string) =>
+    page.evaluate((user) => {
+        const standings = (window as any).vueStandings;
+        standings.showFavOnly = false;
+        const index = standings.orderedStandings.findIndex((row: any) => row.UserScreenName === user);
+        Object.assign(standings, { page: Math.floor(index / standings.perPage) + 1, watchIndex: -1 });
+    }, user);
 
-const userRow = (user: string): Locator => page.locator('#standings-tbody tr', { has: page.locator(`a.username[href="/users/${user}"]`) });
+const userRow = (user: string): Locator =>
+    page.locator('#standings-tbody tr', { has: page.locator(`a.username[href="/users/${user}"]`) });
 
 test.describe('Test against the contests that have fixed result', (): void => {
     test('The 3 columns should be added by the extension', async (): Promise<void> => {
@@ -157,36 +152,45 @@ test.describe('Test against the contests that have fixed result', (): void => {
         }
     });
 
-    test('Users without a performance do not hide the others\'', async (): Promise<void> => {
+    test("Users without a performance do not hide the others'", async (): Promise<void> => {
         // ABC487's 1st is a deleted account, not in AtCoder's results: the first rated user in the results shows its own.
         await page.goto('https://atcoder.jp/contests/abc487/standings');
         await resetSettings();
         const first = await page.evaluate(async () =>
-            (await (await fetch('/contests/abc487/results/json')).json()).find((result: any) => result.IsRated));
-        await expect(userRow(first.UserScreenName).locator('td.ext-added').first()).toHaveText(String(first.Performance), { timeout: 15_000 });
+            (await (await fetch('/contests/abc487/results/json')).json()).find((result: any) => result.IsRated),
+        );
+        await expect(userRow(first.UserScreenName).locator('td.ext-added').first()).toHaveText(
+            String(first.Performance),
+            { timeout: 15_000 },
+        );
     });
 
-    test('Rated users show AtCoder\'s performance, 147 for a performance of 0', async (): Promise<void> => {
+    test("Rated users show AtCoder's performance, 147 for a performance of 0", async (): Promise<void> => {
         // The test account, hoanglong, rated in ABC410: 2211.
         await page.goto('https://atcoder.jp/contests/abc410/standings');
         await page.locator('#standings-tbody tr').first().waitFor();
         await showPageOf('hoanglong');
-        await expect(userRow('hoanglong').first().locator('td.ext-added').first()).toHaveText('2211', { timeout: 15_000 });
+        await expect(userRow('hoanglong').first().locator('td.ext-added').first()).toHaveText('2211', {
+            timeout: 15_000,
+        });
 
         // A rated user of ABC487 with a performance of 0, which our code must not take for a missing one.
         await page.goto('https://atcoder.jp/contests/abc487/standings');
         await page.locator('#standings-tbody tr').first().waitFor();
-        const zeroUser = await page.evaluate(async () => (await (await fetch('/contests/abc487/results/json')).json())
-            .find((result: any) => result.IsRated && result.Performance === 0).UserScreenName);
+        const zeroUser = await page.evaluate(
+            async () =>
+                (await (await fetch('/contests/abc487/results/json')).json()).find(
+                    (result: any) => result.IsRated && result.Performance === 0,
+                ).UserScreenName,
+        );
         await showPageOf(zeroUser);
         await expect(userRow(zeroUser).locator('td.ext-added').first()).toHaveText('147', { timeout: 15_000 });
     });
 
-    test('Unrated users get the average of AtCoder\'s performances around them, without our data', async (): Promise<void> => {
+    test("Unrated users get the average of AtCoder's performances around them, without our data", async (): Promise<void> => {
         const ourDataRequests: string[] = [];
         const recordRequest = (request: { url: () => string }) => {
-            if (request.url().includes('ranking_to_perf'))
-                ourDataRequests.push(request.url());
+            if (request.url().includes('ranking_to_perf')) ourDataRequests.push(request.url());
         };
         page.on('request', recordRequest);
         try {
@@ -194,24 +198,35 @@ test.describe('Test against the contests that have fixed result', (): void => {
             await page.locator('#standings-tbody tr').first().waitFor();
             // The first unrated user of ABC487 between two rated users with different performances, not tied.
             const { user, expected } = await page.evaluate(async () => {
-                const results = new Map((await (await fetch('/contests/abc487/results/json')).json()).map((result: any) => [result.UserScreenName, result]));
+                const results = new Map(
+                    (await (await fetch('/contests/abc487/results/json')).json()).map((result: any) => [
+                        result.UserScreenName,
+                        result,
+                    ]),
+                );
                 const data = (window as any).vueStandings.standings.StandingsData;
-                const official = (row: any) => row.IsRated ? results.get(row.UserScreenName)?.Performance : undefined;
+                const official = (row: any) => (row.IsRated ? results.get(row.UserScreenName)?.Performance : undefined);
                 for (let i = 1; i + 1 < data.length; i++) {
                     const [above, row, below] = [data[i - 1], data[i], data[i + 1]];
-                    if (row.IsRated || above.Rank === row.Rank || below.Rank === row.Rank)
-                        continue;
+                    if (row.IsRated || above.Rank === row.Rank || below.Rank === row.Rank) continue;
                     const [up, down] = [official(above), official(below)];
                     if (up !== undefined && down !== undefined && up !== down)
-                        return { user: row.UserScreenName, expected: (window as any).positivize(Math.floor((up + down) / 2)) };
+                        return {
+                            user: row.UserScreenName,
+                            expected: (window as any).positivize(Math.floor((up + down) / 2)),
+                        };
                 }
                 throw new Error('No such user');
             });
             await showPageOf(user);
-            await expect(userRow(user).locator('td.ext-added').first()).toHaveText(String(expected), { timeout: 15_000 });
+            await expect(userRow(user).locator('td.ext-added').first()).toHaveText(String(expected), {
+                timeout: 15_000,
+            });
 
             // Nor after AtCoder's refresh.
-            const refreshed = page.waitForResponse(response => response.url().endsWith('/contests/abc487/standings/json'));
+            const refreshed = page.waitForResponse((response) =>
+                response.url().endsWith('/contests/abc487/standings/json'),
+            );
             await page.evaluate(() => (window as any).vueStandings.refresh(true));
             const response = await refreshed;
             expect(response.status()).toBe(200); // On an error, no code would download our data.
@@ -223,7 +238,7 @@ test.describe('Test against the contests that have fixed result', (): void => {
         }
     });
 
-    test('Old contests with data is not correct', async(): Promise<void> => {
+    test('Old contests with data is not correct', async (): Promise<void> => {
         // https://atcoder.jp/contests/agc033/standings - last page
         // Some unrated users contain IsRated = true
         // TODO
@@ -255,7 +270,7 @@ test.describe('Test the virtual standings tables', (): void => {
 });
 
 test.describe('Test the extended standings tables', () => {
-    test('Heuristic contest\'s extended standings table', async () => {
+    test("Heuristic contest's extended standings table", async () => {
         await page.goto('https://atcoder.jp/contests/ahc033/standings/extended ');
         await resetSettings();
         await setPerPage(1000);
@@ -267,9 +282,12 @@ test.describe('Test the extended standings tables', () => {
 test.describe('Test a contest that is not over', () => {
     test('Ask AtCoder for no final results, and predict with the data on GitHub', async () => {
         // ABC487's standings, with its end moved to 2099: AtCoder has no final results for it yet.
-        await page.route('https://atcoder.jp/contests/abc487/standings', async route => {
+        await page.route('https://atcoder.jp/contests/abc487/standings', async (route) => {
             const response = await route.fetch();
-            const body = (await response.text()).replace(/var endTime = moment\("[^"]+"\)/, 'var endTime = moment("2099-01-01T00:00:00+09:00")');
+            const body = (await response.text()).replace(
+                /var endTime = moment\("[^"]+"\)/,
+                'var endTime = moment("2099-01-01T00:00:00+09:00")',
+            );
             await route.fulfill({ response, body });
         });
         const requests: string[] = [];
@@ -279,8 +297,10 @@ test.describe('Test a contest that is not over', () => {
             await page.goto('https://atcoder.jp/contests/abc487/standings');
             await resetSettings();
             await testTable();
-            expect(requests.filter(url => url.endsWith('/results/json'))).toEqual([]);
-            expect(requests).toContain('https://raw.githubusercontent.com/conlacda/ac-perf-data/main/data/abc487_rounded_perf_history.json');
+            expect(requests.filter((url) => url.endsWith('/results/json'))).toEqual([]);
+            expect(requests).toContain(
+                'https://raw.githubusercontent.com/conlacda/ac-perf-data/main/data/abc487_rounded_perf_history.json',
+            );
         } finally {
             page.off('request', recordRequest);
             await page.unrouteAll();

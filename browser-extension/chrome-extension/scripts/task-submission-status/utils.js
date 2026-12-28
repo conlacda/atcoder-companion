@@ -6,11 +6,10 @@ const parseHtml = (html) => new DOMParser().parseFromString(html, 'text/html');
  * @returns {boolean} Returns true if the HTML contains a next page link, otherwise false.
  */
 const hasNextPage = (pageContent) => {
-    if (!parseHtml(pageContent).querySelector('table'))
-        return false;
+    if (!parseHtml(pageContent).querySelector('table')) return false;
 
     return !pageContent.includes('<li class="disabled"><a>Next &gt;</a></li>');
-}
+};
 
 const DEFAULT_LAST_UPDATE = '2000-01-01 01:01:01';
 
@@ -20,9 +19,8 @@ const DEFAULT_LAST_UPDATE = '2000-01-01 01:01:01';
  * Each element of the array should be an object representing a submission.
  */
 const addStatusColumnToTable = (result) => {
-    document.querySelectorAll('.ext-added').forEach(e => e.remove());
-    if (Object.keys(result).length === 0)
-        return;
+    document.querySelectorAll('.ext-added').forEach((e) => e.remove());
+    if (Object.keys(result).length === 0) return;
 
     // Add status column to head
     const statusHeadCell = document.createElement('th');
@@ -47,14 +45,14 @@ const addStatusColumnToTable = (result) => {
             });
         }
     }
-}
+};
 
 class Submission {
-    constructor() { }
+    constructor() {}
 
     static fromHtml(tableRow) {
         const res = new Submission();
-        const cells = Array.from(tableRow.cells, cell => cell.textContent);
+        const cells = Array.from(tableRow.cells, (cell) => cell.textContent);
         const isWJOrCE = cells.length === 8;
         res.time = cells[0];
         res.task = cells[1].split('-')[0].trim();
@@ -85,9 +83,7 @@ class Submission {
     }
 
     isJudging() {
-        return this.status === 'WJ' ||
-            this.status === 'JD' ||
-            /^\d+\s*\/\s*\d+$/.test(this.status);
+        return this.status === 'WJ' || this.status === 'JD' || /^\d+\s*\/\s*\d+$/.test(this.status);
     }
 
     isAccepted() {
@@ -95,10 +91,8 @@ class Submission {
     }
 
     getPriority() {
-        if (this.isAccepted())
-            return 2;
-        if (this.isJudging())
-            return 1;
+        if (this.isAccepted()) return 2;
+        if (this.isJudging()) return 1;
         return 0;
     }
 }
@@ -113,11 +107,10 @@ const getSubmissionResult = async (contest) => {
     let res = {};
     for (const [task, submission] of Object.entries(submissionResult)) {
         const so = Submission.fromJson(submission);
-        if (!so.isJudging())
-            res[task] = so;
+        if (!so.isJudging()) res[task] = so;
     }
     return res;
-}
+};
 
 const fetchSubmissionPage = async (contest, page) => {
     const url = `https://atcoder.jp/contests/${contest}/submissions/me?page=${page}`;
@@ -132,16 +125,15 @@ const fetchSubmissionPage = async (contest, page) => {
 
     const pageContent = await res.text();
     const tbody = parseHtml(pageContent).querySelector('tbody');
-    if (!tbody)
-        return { pageContent, rows: null };
+    if (!tbody) return { pageContent, rows: null };
 
     return { pageContent, rows: tbody.rows };
-}
+};
 
 const getSavedUser = (submissionResult) => {
     const firstSubmission = Object.values(submissionResult)[0];
     return firstSubmission?.user ?? null;
-}
+};
 
 /**
  * Update the best known submission for a task.
@@ -157,8 +149,7 @@ const updateSubmissionResult = (submissionResult, submission) => {
         return;
     }
 
-    if (currentSubmission.isAccepted())
-        return;
+    if (currentSubmission.isAccepted()) return;
 
     const currentPriority = currentSubmission.getPriority();
     const newPriority = submission.getPriority();
@@ -170,7 +161,7 @@ const updateSubmissionResult = (submissionResult, submission) => {
     if (newPriority === currentPriority && currentSubmission.time < submission.time) {
         submissionResult[submission.task] = submission;
     }
-}
+};
 
 // TODO: update the structure of submissionResult to {data: {A: Submission, B: Submission}, lastUpdate: ..}
 const getLatestSubmissionStatus = async (contest) => {
@@ -187,27 +178,23 @@ const getLatestSubmissionStatus = async (contest) => {
     let isLastPageToCheck = false;
     while (true) {
         // AtCoder limits the request rate: a pause between the pages.
-        if (page > 0)
-            await sleep(650);
+        if (page > 0) await sleep(650);
         const submissionPage = await fetchSubmissionPage(contest, ++page);
 
         // If the first page has no submissions, clear any cached data from the previous account.
-        const hasNoSubmissions = submissionPage.rows === null ||
-            submissionPage.rows.length === 0;
+        const hasNoSubmissions = submissionPage.rows === null || submissionPage.rows.length === 0;
         if (page === 1 && hasNoSubmissions) {
             submissionResult = {};
             currentSessionLastUpdate = DEFAULT_LAST_UPDATE;
             break;
         }
 
-        if (submissionPage.rows === null)
-            break;
+        if (submissionPage.rows === null) break;
 
         for (let i = 0; i < submissionPage.rows.length; i++) {
             const submission = Submission.fromHtml(submissionPage.rows[i]);
 
-            if (savedUser === null)
-                savedUser = submission.user;
+            if (savedUser === null) savedUser = submission.user;
 
             if (submission.user !== savedUser) {
                 submissionResult = {};

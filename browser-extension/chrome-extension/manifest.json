@@ -18,10 +18,7 @@
         "48": "icons/icon-48.png",
         "128": "icons/icon-128.png"
     },
-    "permissions": [
-        "storage",
-        "unlimitedStorage"
-    ],
+    "permissions": ["storage", "unlimitedStorage"],
     "background": {
         "service_worker": "scripts/background.js",
         "type": "module"
@@ -40,23 +37,13 @@
                 "scripts/shared/user_settings.js",
                 "scripts/shared/testcase.js"
             ],
-            "matches": [
-                "*://atcoder.jp/*"
-            ],
+            "matches": ["*://atcoder.jp/*"],
             "run_at": "document_start"
         },
         {
-            "js": [
-                "scripts/shared/testcase_mapping.js",
-                "scripts/testcase/main.js"
-            ],
-            "matches": [
-                "*://atcoder.jp/contests/*/tasks/*"
-            ],
-            "exclude_matches": [
-                "*://atcoder.jp/contests/*/tasks/",
-                "*://atcoder.jp/contests/*/tasks/*/*"
-            ]
+            "js": ["scripts/shared/testcase_mapping.js", "scripts/testcase/main.js"],
+            "matches": ["*://atcoder.jp/contests/*/tasks/*"],
+            "exclude_matches": ["*://atcoder.jp/contests/*/tasks/", "*://atcoder.jp/contests/*/tasks/*/*"]
         },
         {
             "js": [
@@ -64,9 +51,7 @@
                 "scripts/task-submission-status/utils.js",
                 "scripts/task-submission-status/main.js"
             ],
-            "matches": [
-                "*://atcoder.jp/contests/*/tasks*"
-            ]
+            "matches": ["*://atcoder.jp/contests/*/tasks*"]
         },
         {
             "js": [
@@ -76,20 +61,12 @@
                 "scripts/submission-details/dom.js",
                 "scripts/submission-details/main.js"
             ],
-            "matches": [
-                "*://atcoder.jp/contests/*/submissions/*"
-            ],
-            "exclude_matches": [
-                "*://atcoder.jp/contests/*/submissions/me*"
-            ]
+            "matches": ["*://atcoder.jp/contests/*/submissions/*"],
+            "exclude_matches": ["*://atcoder.jp/contests/*/submissions/me*"]
         },
         {
-            "js": [
-                "scripts/custom-test/custom-test.js"
-            ],
-            "matches": [
-                "*://atcoder.jp/contests/*/custom_test?submissionId=*&testcase=*&problem=*"
-            ]
+            "js": ["scripts/custom-test/custom-test.js"],
+            "matches": ["*://atcoder.jp/contests/*/custom_test?submissionId=*&testcase=*&problem=*"]
         },
         {
             "js": [
@@ -109,22 +86,14 @@
                 "scripts/practice-standings/practice_table.js",
                 "scripts/practice-standings/main.js"
             ],
-            "matches": [
-                "*://atcoder.jp/contests/*/standings*"
-            ],
-            "exclude_matches": [
-                "*://atcoder.jp/contests/*/standings*/json"
-            ],
+            "matches": ["*://atcoder.jp/contests/*/standings*"],
+            "exclude_matches": ["*://atcoder.jp/contests/*/standings*/json"],
             "run_at": "document_idle",
             "world": "MAIN"
         },
         {
-            "js": [
-                "scripts/tasks_print/main.js"
-            ],
-            "matches": [
-                "*://atcoder.jp/contests/*/tasks_print"
-            ]
+            "js": ["scripts/tasks_print/main.js"],
+            "matches": ["*://atcoder.jp/contests/*/tasks_print"]
         }
     ]
 }
