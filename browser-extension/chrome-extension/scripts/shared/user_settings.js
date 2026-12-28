@@ -33,3 +33,8 @@ const getUserSettings = async () => {
     meta.content = JSON.stringify(await getUserSettings());
     document.head.appendChild(meta);
 })();
+
+// The popup shows the language last used on AtCoder.
+document.addEventListener('DOMContentLoaded', () => {
+    if (location.hostname === 'atcoder.jp') writeLocalStorage('language', getAtCoderLanguage());
+});
