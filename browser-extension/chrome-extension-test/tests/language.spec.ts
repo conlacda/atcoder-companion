@@ -62,17 +62,17 @@ test('A submission page has our columns in both languages', async ({ sharedConte
     }
 });
 
-test('Our texts are in English on a page without a language', async ({ sharedContext: context }) => {
+test('Our texts are in English by default, on a page without a language', async ({ sharedContext: context }) => {
     page = await context.newPage();
     // AtCoder's page in Japanese, without its language tag.
     await page.route(`${SUBMISSION}*`, async (route) => {
         const response = await route.fetch();
         const html = await response.text();
         const body = html.replace(/<meta http-equiv="Content-Language"[^>]*>/i, '');
-        expect(body).not.toEqual(html);
         await route.fulfill({ response, body });
     });
     await openIn('ja', SUBMISSION);
+    await expect(page.locator('meta[http-equiv="Content-Language"]')).toHaveCount(0);
     await expect(page.locator('#debug-0')).toBeVisible();
     expect(await lastColumns()).toEqual(['Input', 'Output', 'Debug']);
 });
