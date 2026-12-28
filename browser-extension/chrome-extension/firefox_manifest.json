@@ -25,10 +25,15 @@
     "background": {
         "scripts": ["scripts/background.js"]
     },
+    "web_accessible_resources": [
+        {
+            "resources": ["images/submission-details/*.svg"],
+            "matches": ["*://atcoder.jp/*"]
+        }
+    ],
     "content_scripts": [
         {
             "js": [
-                "scripts/shared/jquery_.js",
                 "scripts/shared/fflate.min.js",
                 "scripts/shared/utils.js",
                 "scripts/shared/testcase.js",
