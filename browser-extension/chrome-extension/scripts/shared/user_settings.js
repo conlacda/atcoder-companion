@@ -9,6 +9,8 @@ const DEFAULT_USER_SETTINGS = {
     prediction: 0,
     showDownloadTestcasesButton: 1,
     showPracticeSolves: 0,
+    showTaskDifficulty: 0,
+    hideTaskDifficultyInVirtual: 1,
 };
 
 /**
