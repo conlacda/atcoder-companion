@@ -16,30 +16,32 @@ const DEFAULT_USER_SETTINGS = {
     testcaseSize: 0, // 512,
     prediction: 0,
     showDownloadTestcasesButton: 1,
-    showPracticeSolves: 0
+    showPracticeSolves: 0,
 };
 
 (async () => {
-    const USER_SETTING_KEY = "user_settings";
+    const USER_SETTING_KEY = 'user_settings';
     let userSettings = JSON.parse(await readLocalStorage(USER_SETTING_KEY, JSON.stringify({})));
-    userSettings = {...DEFAULT_USER_SETTINGS, ...userSettings};
+    userSettings = { ...DEFAULT_USER_SETTINGS, ...userSettings };
 
     // Each change is saved at once.
     document.addEventListener('change', () => {
         userSettings.testcaseSize = parseInt(document.querySelector('input[name="testcase-size"]:checked').value);
         userSettings.prediction = parseInt(document.querySelector('input[name="prediction"]:checked').value);
-        userSettings.showDownloadTestcasesButton = document.getElementById('show-download-testcases-button').checked ? 1: 0;
+        userSettings.showDownloadTestcasesButton = document.getElementById('show-download-testcases-button').checked
+            ? 1
+            : 0;
         userSettings.showPracticeSolves = document.getElementById('show-practice-solves').checked ? 1 : 0;
         writeLocalStorage(USER_SETTING_KEY, JSON.stringify(userSettings));
     });
 
     const sizes = [0, 512, 100000000000000];
     for (let i = 0; i < sizes.length; i++) {
-        document.getElementById(`testcase-size-${sizes[i]}`).checked = (sizes[i] === userSettings.testcaseSize);
+        document.getElementById(`testcase-size-${sizes[i]}`).checked = sizes[i] === userSettings.testcaseSize;
     }
-    
+
     for (let i = 0; i < 3; i++) {
-        document.getElementById(`prediction-${i}`).checked = (i == userSettings.prediction);
+        document.getElementById(`prediction-${i}`).checked = i == userSettings.prediction;
     }
 
     document.getElementById('show-download-testcases-button').checked = userSettings.showDownloadTestcasesButton;

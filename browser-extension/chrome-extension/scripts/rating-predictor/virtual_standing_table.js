@@ -22,15 +22,14 @@ class VirtualStandingTable extends StandingTable {
         }
 
         for (let i = 0; i < this.standings.StandingsData.length; i++) {
-            if (!this.standings.StandingsData[i].IsRated)
-                continue;
+            if (!this.standings.StandingsData[i].IsRated) continue;
 
             const username = this.standings.StandingsData[i].UserScreenName;
             ratedResult.push({
                 username: username,
                 score: this.standings.StandingsData[i].TotalResult.Score,
                 elapsed: this.standings.StandingsData[i].TotalResult.Elapsed,
-                performance: user2Perf.get(username) ?? 0 // some users are not in the final results
+                performance: user2Perf.get(username) ?? 0, // some users are not in the final results
             });
         }
 
@@ -47,9 +46,7 @@ class VirtualStandingTable extends StandingTable {
                 j++;
             }
 
-            while (j < ratedResult.length
-                && score === ratedResult[j].score
-                && elapsed > ratedResult[j].elapsed) {
+            while (j < ratedResult.length && score === ratedResult[j].score && elapsed > ratedResult[j].elapsed) {
                 j++;
             }
 
@@ -60,7 +57,7 @@ class VirtualStandingTable extends StandingTable {
                 oldRating: 0,
                 newRating: 0,
                 isRated: false, // do not use virtualStandings.StandingsData[i].IsRated,
-                confident: true
+                confident: true,
             });
         }
     }

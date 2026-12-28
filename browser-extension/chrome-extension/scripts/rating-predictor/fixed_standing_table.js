@@ -15,13 +15,12 @@ class FixedStandingTable extends StandingTable {
         this.perfRatingData = new Map(); // map of {username: DataObject{}}
 
         const isUnratedContest = this.fixedResult.every((x) => !x.IsRated);
-        if (isUnratedContest)
-            return;
+        if (isUnratedContest) return;
 
         /*
-        * Set data for rated participants but there are not results data for them
-        * Check users at the last page of https://atcoder.jp/contests/agc032/standings
-        */
+         * Set data for rated participants but there are not results data for them
+         * Check users at the last page of https://atcoder.jp/contests/agc032/standings
+         */
         for (let i = 0; i < this.standings.StandingsData.length; i++) {
             this.perfRatingData.set(this.standings.StandingsData[i].UserScreenName, {
                 performance: '-',
@@ -29,7 +28,7 @@ class FixedStandingTable extends StandingTable {
                 oldRating: this.standings.StandingsData[i].OldRating,
                 newRating: this.standings.StandingsData[i].OldRating,
                 isRated: false,
-                confident: true
+                confident: true,
             });
         }
 
@@ -41,42 +40,48 @@ class FixedStandingTable extends StandingTable {
                 oldRating: this.fixedResult[i].OldRating,
                 newRating: this.fixedResult[i].NewRating,
                 isRated: this.fixedResult[i].IsRated,
-                confident: true
+                confident: true,
             });
         }
 
         // Unrated users: the average of AtCoder's performances of the rated users around them.
-        const rawPerformances = new Map(this.fixedResult.map(result => [result.UserScreenName, result.Performance]));
-        const ratedPerformances = this.standings.StandingsData.filter(data => data.IsRated).map(data => rawPerformances.get(data.UserScreenName));
+        const rawPerformances = new Map(this.fixedResult.map((result) => [result.UserScreenName, result.Performance]));
+        const ratedPerformances = this.standings.StandingsData.filter((data) => data.IsRated).map((data) =>
+            rawPerformances.get(data.UserScreenName),
+        );
         for (const data of this.standings.StandingsData) {
-            if (data.IsRated)
-                continue;
+            if (data.IsRated) continue;
 
-            const upPerformance = ratedPerformances[Math.floor(data.RatedRank) - 1] ?? ratedPerformances[Math.ceil(data.RatedRank) - 1];
+            const upPerformance =
+                ratedPerformances[Math.floor(data.RatedRank) - 1] ?? ratedPerformances[Math.ceil(data.RatedRank) - 1];
             const downPerformance = ratedPerformances[Math.ceil(data.RatedRank) - 1] ?? upPerformance;
             if (upPerformance !== undefined)
-                this.perfRatingData.get(data.UserScreenName).performance = positivize(Math.floor((upPerformance + downPerformance) / 2));
+                this.perfRatingData.get(data.UserScreenName).performance = positivize(
+                    Math.floor((upPerformance + downPerformance) / 2),
+                );
         }
     }
 
     addRatedRankToStandings() {
         // add rated rank for the rated participants
         const len = this.standings.StandingsData.length;
-        let startIndex = 0, endIndex = 0;
+        let startIndex = 0,
+            endIndex = 0;
         let beforeRatedCount = 0;
         while (endIndex < len) {
             let ratedCount = 0;
-            while (endIndex + 1 < len && this.standings.StandingsData[endIndex + 1].Rank === this.standings.StandingsData[startIndex].Rank)
+            while (
+                endIndex + 1 < len &&
+                this.standings.StandingsData[endIndex + 1].Rank === this.standings.StandingsData[startIndex].Rank
+            )
                 endIndex++;
 
-            for (let i = startIndex; i <= endIndex; i++)
-                if (this.standings.StandingsData[i].IsRated) ratedCount++;
+            for (let i = startIndex; i <= endIndex; i++) if (this.standings.StandingsData[i].IsRated) ratedCount++;
 
             let actualRatedRank = (beforeRatedCount + 1 + beforeRatedCount + ratedCount) / 2;
             if (actualRatedRank < 1) actualRatedRank = 1;
 
-            for (let i = startIndex; i <= endIndex; i++)
-                this.standings.StandingsData[i].RatedRank = actualRatedRank;
+            for (let i = startIndex; i <= endIndex; i++) this.standings.StandingsData[i].RatedRank = actualRatedRank;
 
             beforeRatedCount += ratedCount;
             endIndex++;

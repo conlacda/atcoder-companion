@@ -1,4 +1,4 @@
-import { Page } from "@playwright/test";
+import { Page } from '@playwright/test';
 import { expect, test } from '../fixtures';
 
 test.describe.configure({ mode: 'serial' });
@@ -24,14 +24,12 @@ test('Check clipboard after copying', async ({ extensionId }) => {
     const cdpSession = await page.context().newCDPSession(page);
     let extensionContextId: number | undefined;
 
-    cdpSession.on('Runtime.executionContextCreated', event => {
-        if (event.context.origin === `chrome-extension://${extensionId}`)
-            extensionContextId = event.context.id;
+    cdpSession.on('Runtime.executionContextCreated', (event) => {
+        if (event.context.origin === `chrome-extension://${extensionId}`) extensionContextId = event.context.id;
     });
     await cdpSession.send('Runtime.enable');
 
-    if (!extensionContextId)
-        throw new Error('Atcoder Companion execution context was not found');
+    if (!extensionContextId) throw new Error('Atcoder Companion execution context was not found');
 
     // Capture what the extension writes without relying on the host OS clipboard.
     await cdpSession.send('Runtime.evaluate', {
@@ -64,10 +62,7 @@ test('Check clipboard after copying', async ({ extensionId }) => {
     await clickAndExpectClipboard(0, '7 7 7 1');
 
     // 28th button
-    await clickAndExpectClipboard(28, '4 3\n' +
-        '4 1 B\n' +
-        '3 2 W\n' +
-        '1 3 B');
+    await clickAndExpectClipboard(28, '4 3\n' + '4 1 B\n' + '3 2 W\n' + '1 3 B');
 
     // Last button
     await clickAndExpectClipboard(51, '707081320');

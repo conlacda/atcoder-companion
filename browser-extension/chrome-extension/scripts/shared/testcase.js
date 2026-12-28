@@ -1,4 +1,4 @@
-const SOURCE_PREFIX = "https://raw.githubusercontent.com/conlacda/atcoder-testcases";
+const SOURCE_PREFIX = 'https://raw.githubusercontent.com/conlacda/atcoder-testcases';
 
 // If the size of test cases is larger than 10MB, a dialog should be displayed to warn the user.
 const LARGE_SIZE_IN_BYTES = 10 * 1024 * 1024;
@@ -29,7 +29,7 @@ const fetchTestCasesList = async (contest, problem) => {
     }
 
     return testCasesList;
-}
+};
 
 /**
  * Fetch the content of testcases with size not greater than userSettings.testcaseSize
@@ -43,17 +43,21 @@ const fetchTestCasesByUserSettings = async (contest, problem) => {
 
     // filter test cases by user's settings
     const userSettings = await getUserSettings();
-    testcases = testcases.filter((tc) => tc.inputsize <= userSettings.testcaseSize && tc.outputsize <= userSettings.testcaseSize);
+    testcases = testcases.filter(
+        (tc) => tc.inputsize <= userSettings.testcaseSize && tc.outputsize <= userSettings.testcaseSize,
+    );
 
-    await Promise.all(testcases.map(async tc => {
-        const input = await fetchWithRetry(`${SOURCE_PREFIX}/${contest}/${contest}/${problem}/in/${tc.txtfile}`)
-        tc.input = await input.text();
-        const output = await fetchWithRetry(`${SOURCE_PREFIX}/${contest}/${contest}/${problem}/out/${tc.txtfile}`)
-        tc.output = await output.text();
-    }));
+    await Promise.all(
+        testcases.map(async (tc) => {
+            const input = await fetchWithRetry(`${SOURCE_PREFIX}/${contest}/${contest}/${problem}/in/${tc.txtfile}`);
+            tc.input = await input.text();
+            const output = await fetchWithRetry(`${SOURCE_PREFIX}/${contest}/${contest}/${problem}/out/${tc.txtfile}`);
+            tc.output = await output.text();
+        }),
+    );
 
     return testcases;
-}
+};
 
 /**
  * Return the total size of test cases (input and output) that meet the size set in user settings.
@@ -71,10 +75,10 @@ const sizeOfTestCasesByUserSettings = async (contest, problem) => {
         if (tc.inputsize <= userSettings.testcaseSize && tc.outputsize <= userSettings.testcaseSize) {
             sizeInBytes += tc.inputsize + tc.outputsize;
         }
-    })
+    });
 
     return sizeInBytes;
-}
+};
 
 /**
  * Returns size of all test cases in bytes
@@ -91,7 +95,7 @@ const sizeOfAllTestCases = async (contest, problem) => {
     }
 
     return sizeInBytes;
-}
+};
 
 /**
  * Converts a size in bytes to a human-readable format.
@@ -99,7 +103,7 @@ const sizeOfAllTestCases = async (contest, problem) => {
  * @returns {string} A human-readable representation of the size.
  */
 const humanReadable = (sizeInBytes) => {
-    const roundToNearestHalf = x => Math.round(x * 2) / 2;
+    const roundToNearestHalf = (x) => Math.round(x * 2) / 2;
 
     if (sizeInBytes < 1024) {
         return `${sizeInBytes}B`;
@@ -111,7 +115,7 @@ const humanReadable = (sizeInBytes) => {
     }
 
     return `${roundToNearestHalf(sizeInKB / 1024)}MB`;
-}
+};
 
 /**
  * Downloads all test cases for a given contest and problem as a zip file.
@@ -124,12 +128,14 @@ const downloadAllTestCases = async (contest, problem) => {
     const files = { in: {}, out: {} };
 
     const testcases = await fetchTestCasesList(contest, problem);
-    await Promise.all(testcases.map(async tc => {
-        const input = await fetchWithRetry(`${SOURCE_PREFIX}/${contest}/${contest}/${problem}/in/${tc.txtfile}`);
-        files.in[`${tc.txtfile}.txt`] = new Uint8Array(await input.arrayBuffer());
-        const output = await fetchWithRetry(`${SOURCE_PREFIX}/${contest}/${contest}/${problem}/out/${tc.txtfile}`);
-        files.out[`${tc.txtfile}.txt`] = new Uint8Array(await output.arrayBuffer());
-    }));
+    await Promise.all(
+        testcases.map(async (tc) => {
+            const input = await fetchWithRetry(`${SOURCE_PREFIX}/${contest}/${contest}/${problem}/in/${tc.txtfile}`);
+            files.in[`${tc.txtfile}.txt`] = new Uint8Array(await input.arrayBuffer());
+            const output = await fetchWithRetry(`${SOURCE_PREFIX}/${contest}/${contest}/${problem}/out/${tc.txtfile}`);
+            files.out[`${tc.txtfile}.txt`] = new Uint8Array(await output.arrayBuffer());
+        }),
+    );
 
     try {
         const bytes = fflate.zipSync({ [name]: files }, { level: 0 });
@@ -144,7 +150,7 @@ const downloadAllTestCases = async (contest, problem) => {
     } catch (error) {
         console.error('Error generating zip file:', error);
     }
-}
+};
 
 /**
  * Represent a test case.

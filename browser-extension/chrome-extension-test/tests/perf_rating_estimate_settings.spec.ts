@@ -1,5 +1,5 @@
 import { test, expect } from '../fixtures';
-import { Page, Locator } from "@playwright/test";
+import { Page, Locator } from '@playwright/test';
 
 // chromium.launch PersistentContext prevents you from using multiple pages, so do not use parallel mode.
 // The parallel mode opens each tab for each test, and the context will be closed after one test.
@@ -26,7 +26,7 @@ test.describe('Test settings for perf/rating estimation', () => {
 
         await page.goto('https://atcoder.jp');
         const userSettingsMeta: Locator = page.locator('meta[name="user_settings_ext_added"]');
-        const userSettings = JSON.parse(await userSettingsMeta.getAttribute('content') ?? '');
+        const userSettings = JSON.parse((await userSettingsMeta.getAttribute('content')) ?? '');
         expect(userSettings.prediction).toEqual(0);
     });
 
@@ -40,21 +40,21 @@ test.describe('Test settings for perf/rating estimation', () => {
         await expect(page.locator('.ext-added')).not.toHaveCount(0, { timeout: 15_000 });
 
         const userSettingsMeta: Locator = page.locator('meta[name="user_settings_ext_added"]');
-        const userSettings = JSON.parse(await userSettingsMeta.getAttribute('content') ?? '');
+        const userSettings = JSON.parse((await userSettingsMeta.getAttribute('content')) ?? '');
         expect(userSettings.prediction).toEqual(1);
     });
 
     test('Disabled', async () => {
         await page.goto(`chrome-extension://${_extensionId}/index.html`);
         await page.locator('#prediction-2').click();
-        
+
         await page.goto('https://atcoder.jp/contests/abc360/standings');
         await expect(page.locator('.ext-added')).toHaveCount(0);
         await page.goto('https://atcoder.jp/contests/abc360/standings/virtual');
         await expect(page.locator('.ext-added')).toHaveCount(0);
 
         const userSettingsMeta: Locator = page.locator('meta[name="user_settings_ext_added"]');
-        const userSettings = JSON.parse(await userSettingsMeta.getAttribute('content') ?? '');
+        const userSettings = JSON.parse((await userSettingsMeta.getAttribute('content')) ?? '');
         expect(userSettings.prediction).toEqual(2);
     });
 });

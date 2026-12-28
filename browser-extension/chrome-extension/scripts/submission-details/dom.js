@@ -1,4 +1,5 @@
-const icon = (name, style = '') => `<img src="${chrome.runtime.getURL(`images/submission-details/${name}.svg`)}" style="${style}">`;
+const icon = (name, style = '') =>
+    `<img src="${chrome.runtime.getURL(`images/submission-details/${name}.svg`)}" style="${style}">`;
 const COPY_ICON = icon('copy', 'margin-right: 1rem');
 const COPIED_ICON = icon('copied', 'margin-right: 1rem');
 const COPY_FAILED_ICON = icon('copy-failed', 'margin-right: 1rem');
@@ -10,7 +11,7 @@ const addHeadCell = (resultTable, width, text) => {
     cell.width = width;
     cell.textContent = text;
     resultTable.querySelector('thead tr').append(cell);
-}
+};
 
 /**
  * Add a cell with icons at the end of a row.
@@ -21,15 +22,21 @@ const addIconCell = (row, ...icons) => {
     cell.className = 'text-right';
     cell.innerHTML = icons.join('');
     return cell.children;
-}
+};
 
 const addInOutColumnToResultTable = (resultTable, inOrOut) => {
-    addHeadCell(resultTable, '15%', inOrOut === "in" ? "Input" : "Output");
+    addHeadCell(resultTable, '15%', inOrOut === 'in' ? 'Input' : 'Output');
 
     resultTable.querySelectorAll('tbody tr').forEach((row, index) => {
         const testCaseName = row.cells[0].textContent;
         const tcfile = testCaseName.split('.')[0];
-        const [copyIcon, copiedIcon, copyFailedIcon, downloadIcon] = addIconCell(row, COPY_ICON, COPIED_ICON, COPY_FAILED_ICON, DOWNLOAD_ICON);
+        const [copyIcon, copiedIcon, copyFailedIcon, downloadIcon] = addIconCell(
+            row,
+            COPY_ICON,
+            COPIED_ICON,
+            COPY_FAILED_ICON,
+            DOWNLOAD_ICON,
+        );
 
         copyIcon.id = `copy-${inOrOut}-${index}`;
         copyIcon.style.cursor = 'pointer';
@@ -38,8 +45,7 @@ const addInOutColumnToResultTable = (resultTable, inOrOut) => {
         copyFailedIcon.style.display = 'none';
         copyIcon.addEventListener('click', async () => {
             const testCase = await fetchTestCase(tcfile, inOrOut);
-            if (testCase !== null)
-                await copyToClipboard(testCase);
+            if (testCase !== null) await copyToClipboard(testCase);
 
             // Show the result for a second.
             const resultIcon = testCase === null ? copyFailedIcon : copiedIcon;
@@ -57,15 +63,15 @@ const addInOutColumnToResultTable = (resultTable, inOrOut) => {
             await saveToLocal(await fetchTestCase(tcfile, inOrOut), `${inOrOut}-${testCaseName}`);
         });
     });
-}
+};
 
 const addInputColumnToResultTable = (resultTable) => {
-    addInOutColumnToResultTable(resultTable, "in");
-}
+    addInOutColumnToResultTable(resultTable, 'in');
+};
 
 const addOutputColumnToResultTable = (resultTable) => {
-    addInOutColumnToResultTable(resultTable, "out");
-}
+    addInOutColumnToResultTable(resultTable, 'out');
+};
 
 const addDebugColumnToResultTable = (resultTable) => {
     addHeadCell(resultTable, '10%', 'Debug');
@@ -79,4 +85,4 @@ const addDebugColumnToResultTable = (resultTable) => {
             window.location.href = `https://atcoder.jp/contests/${getContestName()}/custom_test?submissionId=${getSubmissionId()}&testcase=${tcfile}&problem=${getProblemID()}`;
         });
     });
-}
+};

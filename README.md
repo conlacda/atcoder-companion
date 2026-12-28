@@ -1,27 +1,31 @@
 # AtCoder Companion
+
 > A browser extension that enhances your AtCoder experience
 
-[![Playwright Tests](https://github.com/conlacda/useful-atcoder/actions/workflows/playwright.yml/badge.svg)](https://github.com/conlacda/useful-atcoder/actions/workflows/playwright.yml) 
+[![Playwright Tests](https://github.com/conlacda/useful-atcoder/actions/workflows/playwright.yml/badge.svg)](https://github.com/conlacda/useful-atcoder/actions/workflows/playwright.yml)
 
 [![Atcoder companion in Chrome Web Store](/images/available_chome_webstore.png 'Available in the Chrome Web Store')](https://chromewebstore.google.com/detail/atcoder-companion/bflhekmjlbpdlibcmojpikplaldgceec) [![Atcoder companion in Firefox add-ons](/images/available_firefox_webstore.png 'Available in the Firefox add-ons')](https://addons.mozilla.org/en-US/firefox/addon/atcoder-companion/)
-
 
 ## Features
 
 ### Rating prediction
+
 Accurately predicts your rating during an ongoing contest.
 
 ![](images/estimate-rating.png)
 
 ### Practice solves in standings
+
 See what you and your favorites solved after a contest, in grey with a `*`. Turn it on in the popup.
 
 ![practice-solves.png](images/practice-solves.png)
 
 ### Solved problem status
+
 ![mark-solved-problems.png](images/mark-solved-problems.png)
 
 ### Test cases (for some older contests)
+
 Add more test cases to the problem statement and download all test cases with one click.
 
 ![add-test-cases.png](images/add-test-cases.png)
@@ -33,6 +37,7 @@ You can also copy or download individual test cases and use them to debug your c
 ![copy-download-debug.png](images/copy-download-debug.png)
 
 ### Debug with a custom test
+
 > This feature is available if test cases exist for the contest.
 
 Click one of the ![](images/bug.svg) buttons shown above to open a custom test page. Your submitted code and the test case input and output will be filled in automatically.
@@ -41,12 +46,15 @@ Click one of the ![](images/bug.svg) buttons shown above to open a custom test p
 ![custom-page-in-out.png](images/custom-page-in-out.png)
 
 ## Reference
-* Some of the source code is based on [atcoder-rating-estimator](https://github.com/koba-e964/atcoder-rating-estimator).
+
+- Some of the source code is based on [atcoder-rating-estimator](https://github.com/koba-e964/atcoder-rating-estimator).
 
 ## Accuracy limitations
+
 When generating prediction data, the backend calculates performance using an integer rank. In reality, a rank can be rounded to the nearest 0.5 ([documentation, formula 2](https://www.dropbox.com/scl/fo/kwegqfivzi6poaxrzjv5c/AHjoZ-NKH5T-1h5xG__eUbc?dl=0&e=1&preview=rating.pdf&rlkey=mdcoluspeabxfouitvoqdb8cd)). This difference may cause prediction errors.
 
 ## Development
+
 ### Package the extensions
 
 Run from the repository root with Python 3.
@@ -58,6 +66,7 @@ python3 browser-extension/package-extension.py
 The script creates `atcoder-companion-chrome.zip` and `atcoder-companion-firefox.zip` in `browser-extension/dist/`. Each archive contains the browser's own `manifest.json` at its root.
 
 ### Tests
+
 In `browser-extension/chrome-extension-test`, log in to AtCoder once, then run the tests. They open their own Chromium with the extension, without a window (`npm test -- --headed` shows it).
 
 ```sh
@@ -68,9 +77,11 @@ npm test
 The login stays on your computer, in `~/.config/atcoder-companion/`. When it expires, the tests ask you to log in again.
 
 ### Format the code
+
 Install [Bun](https://bun.com), then run `bun fmt`. Its options are in `bunfig.toml`.
 
 ### Run GitHub Actions locally
+
 Start the self-hosted GitHub Actions runner. It will listen for events defined in the GitHub Actions workflow file.
 
 ```shell

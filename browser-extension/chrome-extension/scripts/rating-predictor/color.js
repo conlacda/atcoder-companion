@@ -22,8 +22,7 @@ class Color {
     }
 
     static diff(change) {
-        if (!Number.isFinite(change))
-            return '-';
+        if (!Number.isFinite(change)) return '-';
 
         const span = document.createElement('span');
         span.style.fontWeight = 'bold';
@@ -39,8 +38,7 @@ class Color {
 
     static colorChange(oldRating, newRating) {
         const change = newRating - oldRating;
-        if (!Number.isFinite(change) || change === 0)
-            return '-';
+        if (!Number.isFinite(change) || change === 0) return '-';
 
         const arrow = document.createElement('strong');
         arrow.textContent = change > 0 ? '↗' : '↘';

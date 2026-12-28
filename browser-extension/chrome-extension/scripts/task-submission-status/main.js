@@ -10,7 +10,7 @@
  */
 const isContestTaskListPage = () => {
     return /^\/contests\/[^/]+\/tasks\/?$/.test(window.location.pathname);
-}
+};
 
 (async () => {
     if (!isContestTaskListPage()) {
@@ -22,7 +22,7 @@ const isContestTaskListPage = () => {
         while (true) {
             const result = await getLatestSubmissionStatus(contest);
             addStatusColumnToTable(result);
-            const hasJudgingSubmission = Object.values(result).some(submission => submission.isJudging());
+            const hasJudgingSubmission = Object.values(result).some((submission) => submission.isJudging());
             if (!hasJudgingSubmission) {
                 break;
             }

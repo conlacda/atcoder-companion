@@ -10,11 +10,13 @@ contest = mappingForTestCase[contest] ?? contest;
     const userSettings = await getUserSettings();
     // Add download all test cases button
     const allTestCasesSz = await sizeOfAllTestCases(contest, problemID);
-    if (allTestCasesSz === 0)
-        return;
+    if (allTestCasesSz === 0) return;
 
     if (userSettings.showDownloadTestcasesButton) {
-        const downloadButton = (new DOMParser()).parseFromString(`<button class="btn btn-default btn-sm" id="dltc">Download all test cases (${humanReadable(allTestCasesSz)})</button>`, "text/html").body.firstChild;
+        const downloadButton = new DOMParser().parseFromString(
+            `<button class="btn btn-default btn-sm" id="dltc">Download all test cases (${humanReadable(allTestCasesSz)})</button>`,
+            'text/html',
+        ).body.firstChild;
         document.querySelector('span.h2').appendChild(downloadButton);
         downloadButton.onclick = async () => {
             downloadButton.disabled = true;
@@ -23,13 +25,17 @@ contest = mappingForTestCase[contest] ?? contest;
             await sleep(2000);
             downloadButton.textContent = downloadButton.textContent.replace('⌛', '');
             downloadButton.disabled = false;
-        }
+        };
     }
 
     // confirm before loading all of test cases if they are too large.
     const testCasesSzInBytes = await sizeOfTestCasesByUserSettings(contest, problemID);
     if (testCasesSzInBytes > LARGE_SIZE_IN_BYTES) {
-        if (!window.confirm(`The size of all the test cases is too large (${humanReadable(testCasesSzInBytes)}). Loading all of them might make your browser crash. Still load?`)) {
+        if (
+            !window.confirm(
+                `The size of all the test cases is too large (${humanReadable(testCasesSzInBytes)}). Loading all of them might make your browser crash. Still load?`,
+            )
+        ) {
             return;
         }
     }
@@ -38,11 +44,12 @@ contest = mappingForTestCase[contest] ?? contest;
     const taskStatement = document.getElementById('task-statement');
     const testcases = await fetchTestCasesByUserSettings(contest, problemID);
     // AtCoder's first "Copy" button on screen: the ones of the other language are hidden.
-    const copyButton = Array.from(document.querySelectorAll('span[data-toggle="tooltip"]')).find(button => button.offsetHeight > 0);
+    const copyButton = Array.from(document.querySelectorAll('span[data-toggle="tooltip"]')).find(
+        (button) => button.offsetHeight > 0,
+    );
     const tooltipTop = -(copyButton?.offsetHeight ?? 0);
     testcases.forEach((tc) => {
-        if (tc.isSample())
-            return;
+        if (tc.isSample()) return;
 
         const inputElement = `
             <hr>
@@ -92,7 +99,7 @@ contest = mappingForTestCase[contest] ?? contest;
             setTimeout(() => {
                 preInputTooltip.style.display = 'none';
             }, 700);
-        }
+        };
 
         const outputElement = `
             <div class="part">
@@ -141,6 +148,6 @@ contest = mappingForTestCase[contest] ?? contest;
             setTimeout(() => {
                 preOutputTooltip.style.display = 'none';
             }, 700);
-        }
-    })
+        };
+    });
 })();

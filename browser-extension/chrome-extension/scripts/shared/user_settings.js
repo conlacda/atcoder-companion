@@ -8,7 +8,7 @@ const DEFAULT_USER_SETTINGS = {
     testcaseSize: 0,
     prediction: 0,
     showDownloadTestcasesButton: 1,
-    showPracticeSolves: 0
+    showPracticeSolves: 0,
 };
 
 /**
@@ -19,14 +19,14 @@ const DEFAULT_USER_SETTINGS = {
  * @returns {Promise<UserSettings>} A promise that resolves to a user settings object
  * containing all default settings fields.
  */
-const getUserSettings = async() => {
+const getUserSettings = async () => {
     let userSettings = JSON.parse(await readLocalStorage(USER_SETTING_KEY, JSON.stringify({})));
-    return {...DEFAULT_USER_SETTINGS, ...userSettings};
-}
+    return { ...DEFAULT_USER_SETTINGS, ...userSettings };
+};
 
 // Dump the user settings into HTML
 // so that any scripts on the page can read them from the HTML element,
- // regardless of the world in which the script runs.
+// regardless of the world in which the script runs.
 (async () => {
     const meta = document.createElement('meta');
     meta.name = 'user_settings_ext_added';

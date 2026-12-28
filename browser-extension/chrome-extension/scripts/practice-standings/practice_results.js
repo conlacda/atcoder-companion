@@ -34,7 +34,7 @@ class PracticeResults {
         this.failed = false;
 
         const keyPrefix = this.cacheKey('');
-        for (const key of Object.keys(localStorage).filter(key => key.startsWith(keyPrefix))) {
+        for (const key of Object.keys(localStorage).filter((key) => key.startsWith(keyPrefix))) {
             const saved = JSON.parse(localStorage.getItem(key));
             const user = key.slice(keyPrefix.length);
             this.results.set(user, saved.points);
@@ -56,9 +56,9 @@ class PracticeResults {
      * @param {() => void} onLoad - Called after each user.
      */
     load(users, onLoad) {
-        const savedTime = user => this.savedTimes.get(user) ?? 0;
+        const savedTime = (user) => this.savedTimes.get(user) ?? 0;
         const usersToLoad = users
-            .filter(user => !this.requestedUsers.has(user) && Date.now() - savedTime(user) >= CACHE_MS)
+            .filter((user) => !this.requestedUsers.has(user) && Date.now() - savedTime(user) >= CACHE_MS)
             .sort((a, b) => savedTime(a) - savedTime(b))
             .slice(0, MAX_USERS_PER_LOAD - this.requestedUsers.size);
         for (const user of usersToLoad) {
@@ -73,8 +73,7 @@ class PracticeResults {
      * @param {() => void} onLoad
      */
     async loadUser(user, onLoad) {
-        if (this.failed)
-            return;
+        if (this.failed) return;
 
         try {
             const points = await this.fetchPoints(user);
@@ -90,7 +89,10 @@ class PracticeResults {
 
     static removeOldResults() {
         for (const key of Object.keys(localStorage)) {
-            if (key.startsWith('practice-results:') && Date.now() - JSON.parse(localStorage.getItem(key)).time > KEEP_MS)
+            if (
+                key.startsWith('practice-results:') &&
+                Date.now() - JSON.parse(localStorage.getItem(key)).time > KEEP_MS
+            )
                 localStorage.removeItem(key);
         }
     }
@@ -111,12 +113,10 @@ class PracticeResults {
         for (let page = 1; page <= MAX_PAGES; page++) {
             const submissions = await this.fetchSubmissions(user, page);
             for (const { time, task, score } of submissions) {
-                if (time < this.contestEnd)
-                    return points;
+                if (time < this.contestEnd) return points;
                 points[task] = Math.max(points[task] ?? 0, score);
             }
-            if (submissions.length < PAGE_SIZE)
-                return points;
+            if (submissions.length < PAGE_SIZE) return points;
         }
         return points;
     }
@@ -127,20 +127,18 @@ class PracticeResults {
      * @returns {Promise<{time: number, task: string, score: number}[]>}
      */
     async fetchSubmissions(user, page) {
-        if (this.requestCount++ > 0)
-            await sleep(PAUSE_MS);
+        if (this.requestCount++ > 0) await sleep(PAUSE_MS);
 
         const url = `/contests/${this.contest}/submissions?f.User=${user}&f.Status=AC&page=${page}`;
         const response = await fetch(url, { signal: AbortSignal.timeout(20000) });
-        if (!response.ok)
-            throw new Error(`Failed to fetch ${url}: HTTP ${response.status}`);
+        if (!response.ok) throw new Error(`Failed to fetch ${url}: HTTP ${response.status}`);
 
         // Not the submissions page (login, maintenance): keep the saved results.
         const html = new DOMParser().parseFromString(await response.text(), 'text/html');
         if (!html.querySelector(`form[action="/contests/${this.contest}/submissions"]`))
             throw new Error(`Not a submissions page: ${response.url}`);
 
-        return [...html.querySelectorAll('td.submission-score')].map(scoreCell => {
+        return [...html.querySelectorAll('td.submission-score')].map((scoreCell) => {
             const row = scoreCell.closest('tr');
             return {
                 time: moment(row.querySelector('time').textContent).unix(),
