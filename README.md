@@ -57,8 +57,15 @@ python3 browser-extension/package-extension.py
 
 The script creates `atcoder-companion-chrome.zip` and `atcoder-companion-firefox.zip` in `browser-extension/dist/`. Each archive contains the browser's own `manifest.json` at its root.
 
-### .env
-Before running the tests, copy `.env.example` to `.env`, then add your AtCoder account credentials.
+### Tests
+In `browser-extension/chrome-extension-test`, log in to AtCoder once, then run the tests. They open their own Chromium with the extension, without a window (`npm test -- --headed` shows it).
+
+```sh
+npm run login
+npm test
+```
+
+The login stays on your computer, in `~/.config/atcoder-companion/`. When it expires, the tests ask you to log in again.
 
 ### Run GitHub Actions locally
 Start the self-hosted GitHub Actions runner. It will listen for events defined in the GitHub Actions workflow file.
