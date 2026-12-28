@@ -1,8 +1,6 @@
 import { Page } from "@playwright/test";
 import { expect, test } from '../fixtures';
 
-require('dotenv').config({ path: './.env' });
-
 test.describe.configure({ mode: 'serial' });
 
 let page: Page;
