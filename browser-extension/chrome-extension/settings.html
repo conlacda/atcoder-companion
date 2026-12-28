@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Atcoder Companion</title>
+        <link rel="icon" href="icons/icon-32.png" />
+        <link rel="stylesheet" href="styles/common.css" />
+        <link rel="stylesheet" href="styles/settings.css" />
+    </head>
+
+    <body>
+        <div class="header">
+            <img src="icons/icon-48.png" alt="" />
+            <h1>Atcoder Companion <small id="version"></small></h1>
+        </div>
+        <p data-i18n="settingsIntroduction">
+            Changes are saved at once. Reload the AtCoder page to see them. In most screenshots, OFF is AtCoder without
+            the extension. The red rectangles show what changes.
+        </p>
+
+        <!-- The settings are added by settings.js. -->
+        <main id="settings"></main>
+
+        <script src="scripts/shared/i18n.js"></script>
+        <script src="scripts/shared/utils.js"></script>
+        <script src="scripts/shared/user_settings.js"></script>
+        <script src="scripts/settings/settings.js"></script>
+    </body>
+</html>

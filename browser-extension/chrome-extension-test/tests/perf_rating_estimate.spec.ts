@@ -23,8 +23,8 @@ test.beforeAll(async ({ sharedContext: context, extensionId }) => {
     page = await context.newPage();
     _extensionId = extensionId;
 
-    await page.goto(`chrome-extension://${_extensionId}/index.html`);
-    await page.locator('#prediction-0').click();
+    await page.goto(`chrome-extension://${_extensionId}/settings.html`);
+    await page.locator('#prediction').selectOption('0');
 });
 
 test.afterAll(async () => {

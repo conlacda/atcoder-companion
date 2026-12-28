@@ -41,6 +41,43 @@ const I18N_MESSAGES = {
     colorChange: { en: 'Color change', ja: '色の変化' },
     afterContest: { en: 'after contest', ja: 'コンテスト終了後' },
     didNotJoin: { en: 'Did not join the contest', ja: 'コンテスト不参加' },
+
+    // Settings: the popup and the page
+    explanations: { en: 'Explanations', ja: '説明' },
+    settingsIntroduction: {
+        en: 'Changes are saved at once. Reload the AtCoder page to see them. In most screenshots, OFF is AtCoder without the extension. The red rectangles show what changes.',
+        ja: '変更はすぐに保存されます。AtCoderのページを再読み込みすると反映されます。ほとんどのスクリーンショットで、OFFは拡張機能を使っていない状態です。赤い枠は変わる部分です。',
+    },
+
+    prediction: { en: 'Rating prediction', ja: 'レーティング予測' },
+    predictionAlways: { en: 'Always', ja: '常に表示' },
+    predictionPast: { en: 'Past contests', ja: '終了後のみ' },
+    predictionOff: { en: 'Off', ja: 'オフ' },
+    predictionExplanation: {
+        en: 'Adds the performance ⚡, the rating change 🔺 and the new rating 🌈 to the standings. During a contest, they are predictions.',
+        ja: '順位表にパフォーマンス ⚡、差分 🔺、新Rating 🌈 を追加します。コンテスト中は予測値です。',
+    },
+    showPracticeSolves: { en: 'Practice solves in standings', ja: '終了後の正解を順位表に表示' },
+    showPracticeSolvesExplanation: {
+        en: 'Shows what you and your favorites solved after a contest, in grey with a *.',
+        ja: '自分とお気に入りのユーザがコンテスト終了後に正解した問題を、灰色で * を付けて表示します。',
+    },
+    testcaseSize: { en: 'Extra test cases', ja: '追加のテストケース' },
+    testCasesSample: { en: 'Samples only', ja: 'サンプルのみ' },
+    testCasesSmall: { en: 'Up to 512KB', ja: '512KB以下' },
+    testCasesAll: { en: 'All', ja: 'すべて' },
+    testcaseSizeExplanation: {
+        en: "Adds the judge's test cases after the samples of a task. Only some older contests have them.",
+        ja: '問題文のサンプルの後に、採点用のテストケースを追加します。使えるのは一部の古いコンテストだけです。',
+    },
+    showDownloadTestcasesButton: { en: 'Test case download button', ja: 'テストケースのダウンロード' },
+    showDownloadTestcasesButtonExplanation: {
+        en: 'Adds a button that downloads all the test cases of a task in a zip file. Only some older contests have them.',
+        ja: '問題のテストケースをすべてZIPでダウンロードできるボタンを追加します。使えるのは一部の古いコンテストだけです。',
+    },
+
+    archive: { en: 'Archived test cases', ja: '過去のテストケース' },
+    reportBug: { en: 'Report a bug', ja: '不具合を報告' },
 };
 
 const getAtCoderLanguage = () => document.querySelector('meta[http-equiv="Content-Language"]')?.content || 'en';

@@ -18,6 +18,7 @@ export const test = base.extend<
             const context = await chromium.launchPersistentContext('', {
                 channel: 'chromium', // The default headless browser has no extensions.
                 headless,
+                viewport: { width: 1920, height: 1080 },
                 permissions: ['clipboard-read', 'clipboard-write'],
                 args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
             });
