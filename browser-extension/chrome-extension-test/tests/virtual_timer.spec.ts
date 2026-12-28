@@ -19,9 +19,9 @@ test.beforeAll(async ({ sharedContext: context }) => {
 });
 
 test.beforeEach(async () => {
-    await virtual.forget();
-    virtual.requests = 0;
-    virtual.ready = Promise.resolve();
+    await virtual.removeSavedParticipation();
+    virtual.virtualPageRequestCount = 0;
+    virtual.waitBeforeAnswering = Promise.resolve();
 });
 
 test.afterAll(async () => {
@@ -30,7 +30,7 @@ test.afterAll(async () => {
 });
 
 test("AtCoder's clock shows the time left of the 100 minutes", async () => {
-    virtual.minutesAgo = 35;
+    virtual.minutesSinceVirtualStart = 35;
     await page.goto(TASKS);
     await expect(clock()).toHaveText(/^Remaining Time\s*01:0[3-6]:\d\d$/);
 
@@ -55,10 +55,10 @@ for (const { clicks, text, opacity } of [
 ]) {
     test(`When AtCoder answers slowly, the user's clicks are kept: ${clicks}`, async () => {
         let answer!: () => void;
-        virtual.ready = new Promise<void>((resolve) => (answer = resolve));
-        virtual.minutesAgo = 35;
+        virtual.waitBeforeAnswering = new Promise<void>((resolve) => (answer = resolve));
+        virtual.minutesSinceVirtualStart = 35;
         await page.goto(TASKS);
-        await expect.poll(() => virtual.requests).toEqual(1);
+        await expect.poll(() => virtual.virtualPageRequestCount).toEqual(1);
         await expect(clock()).toHaveText(DATE);
         for (let i = 0; i < clicks; i++) await clock().click();
 
@@ -70,15 +70,15 @@ for (const { clicks, text, opacity } of [
 }
 
 test('Before the start, it counts down', async () => {
-    virtual.minutesAgo = -30;
+    virtual.minutesSinceVirtualStart = -30;
     await page.goto(TASKS);
     await expect(clock()).toHaveText(/^\D+00:(2[89]|3[01]):\d\d$/);
 });
 
 test('Without a participation, or after it, it shows the date', async () => {
     for (const minutes of [undefined, 101]) {
-        virtual.minutesAgo = minutes;
-        await virtual.forget();
+        virtual.minutesSinceVirtualStart = minutes;
+        await virtual.removeSavedParticipation();
         const checked = page.waitForResponse('https://atcoder.jp/contests/abc489/virtual');
         await page.goto(TASKS);
         await checked;
@@ -92,8 +92,8 @@ test('The small line goes away when the participation ends', async () => {
     // It ends 5 seconds later, on AtCoder's clock.
     await page.goto('https://atcoder.jp/contests/abc489/tasks');
     const difference = (await page.evaluate('getServerTime().valueOf() - Date.now()')) as number;
-    virtual.minutesAgo = 100 - (difference + 5000) / 60_000;
-    await virtual.forget();
+    virtual.minutesSinceVirtualStart = 100 - (difference + 5000) / 60_000;
+    await virtual.removeSavedParticipation();
     await page.goto(TASKS);
     await expect.poll(label).toEqual('"Virtual contest"');
     await expect.poll(label, { timeout: 8_000 }).toEqual('none');
@@ -101,14 +101,14 @@ test('The small line goes away when the participation ends', async () => {
 });
 
 test("Not on the standings: the predictions use the contest's own times", async () => {
-    virtual.minutesAgo = 35;
+    virtual.minutesSinceVirtualStart = 35;
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     for (const path of ['standings', 'standings/virtual', 'standings/extended']) {
         const url = `https://atcoder.jp/contests/abc489/${path}`;
         // AtCoder shows them to logged-in users only: its task list here, at the standings' address.
         await page.route(url, async (route) =>
-            route.fulfill({ contentType: 'text/html; charset=utf-8', body: virtual.html }),
+            route.fulfill({ contentType: 'text/html; charset=utf-8', body: virtual.taskListHtml }),
         );
         await page.goto(url);
         await page.waitForTimeout(700);
@@ -120,33 +120,89 @@ test("Not on the standings: the predictions use the contest's own times", async 
 });
 
 test('Ask AtCoder once, and again after the registration page', async () => {
-    virtual.minutesAgo = undefined;
+    virtual.minutesSinceVirtualStart = undefined;
     await page.goto(TASKS);
-    await expect.poll(() => virtual.requests).toEqual(1);
+    await expect.poll(() => virtual.virtualPageRequestCount).toEqual(1);
     await page.waitForTimeout(500);
     await page.reload();
     await page.waitForTimeout(500);
-    expect(virtual.requests).toEqual(1);
+    expect(virtual.virtualPageRequestCount).toEqual(1);
 
     await page.goto('https://atcoder.jp/contests/abc489/virtual');
     await page.waitForTimeout(500);
-    virtual.minutesAgo = 5; // The user registers there. (This computer's clock can differ from AtCoder's.)
+    virtual.minutesSinceVirtualStart = 5; // The user registers there. (This computer's clock can differ from AtCoder's.)
     await page.goto(TASKS);
     await expect(clock()).toHaveText(/^Remaining Time\s*01:3[3-6]:\d\d$/);
 });
 
 // The "日本語 / English" menu adds ?lang= to the URL.
 test('Ask again after the registration page with a parameter too', async () => {
-    virtual.minutesAgo = undefined;
+    virtual.minutesSinceVirtualStart = undefined;
     await page.goto(TASKS);
-    await expect.poll(() => virtual.requests).toEqual(1);
+    await expect.poll(() => virtual.virtualPageRequestCount).toEqual(1);
     await page.waitForTimeout(500);
 
     await page.goto('https://atcoder.jp/contests/abc489/virtual?lang=ja');
     await page.waitForTimeout(500);
-    virtual.minutesAgo = 5;
+    virtual.minutesSinceVirtualStart = 5;
     await page.goto(TASKS);
     await expect(clock()).toHaveText(/^Remaining Time\s*01:3[3-6]:\d\d$/);
+});
+
+test('A slow answer from before the registration does not hide the clock', async ({ sharedContext: context }) => {
+    let answerSlowTab!: () => void;
+    virtual.waitBeforeAnswering = new Promise<void>((resolve) => (answerSlowTab = resolve));
+    virtual.minutesSinceVirtualStart = undefined;
+    await page.goto(TASKS);
+    await expect.poll(() => virtual.virtualPageRequestCount).toEqual(1);
+
+    const otherTab = await context.newPage();
+    try {
+        const otherTabVirtual = new VirtualContestMock(otherTab, 'abc489');
+        await otherTabVirtual.start();
+        await otherTab.goto('https://atcoder.jp/contests/abc489/virtual');
+        await expect.poll(() => otherTabVirtual.virtualPageRequestCount).toBe(2);
+        otherTabVirtual.minutesSinceVirtualStart = 5;
+        await otherTab.goto(TASKS);
+        await expect(otherTab.locator('#fixed-server-timer')).toHaveText(/^Remaining Time/);
+
+        answerSlowTab();
+        await expect(clock()).toHaveText(/^Remaining Time/);
+        const requestCount = otherTabVirtual.virtualPageRequestCount;
+        await otherTab.reload();
+        await expect(otherTab.locator('#fixed-server-timer')).toHaveText(/^Remaining Time/);
+        expect(otherTabVirtual.virtualPageRequestCount).toBe(requestCount);
+    } finally {
+        answerSlowTab();
+        await otherTab.close();
+    }
+});
+
+test('A slow answer from before cancellation leaves the clock on the date', async ({ sharedContext: context }) => {
+    let answerSlowTab!: () => void;
+    virtual.waitBeforeAnswering = new Promise<void>((resolve) => (answerSlowTab = resolve));
+    virtual.minutesSinceVirtualStart = 35;
+    await page.goto(TASKS);
+    await expect.poll(() => virtual.virtualPageRequestCount).toEqual(1);
+
+    const otherTab = await context.newPage();
+    try {
+        const otherTabVirtual = new VirtualContestMock(otherTab, 'abc489');
+        await otherTabVirtual.start();
+        otherTabVirtual.minutesSinceVirtualStart = 35;
+        await otherTab.goto('https://atcoder.jp/contests/abc489/virtual');
+        await expect(otherTab.locator('#fixed-server-timer')).toHaveText(/^Remaining Time/);
+
+        otherTabVirtual.minutesSinceVirtualStart = undefined;
+        await otherTab.goto('about:blank');
+        answerSlowTab();
+        expect(await page.evaluate('getVirtualContest().then(Boolean)')).toBe(false);
+        await expect(clock()).toHaveText(DATE);
+        expect(await label()).toEqual('none');
+    } finally {
+        answerSlowTab();
+        await otherTab.close();
+    }
 });
 
 test('Ask nothing when logged out', async () => {

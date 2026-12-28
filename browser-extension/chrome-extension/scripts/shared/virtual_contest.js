@@ -16,10 +16,21 @@ const VIRTUAL_CACHE_PREFIX = 'virtual-contest:';
 const virtualContestName = location.pathname.split('/')[2];
 const virtualCacheKey = `${VIRTUAL_CACHE_PREFIX}${userScreenName}:${virtualContestName}`;
 
-// The user registers or cancels on this page: ask again after it.
+const writeVirtualCache = (entry) => {
+    try {
+        localStorage.setItem(virtualCacheKey, JSON.stringify(entry));
+    } catch {
+        // The storage is full: ask again next time.
+        localStorage.removeItem(virtualCacheKey);
+    }
+};
+
+// The user registers or cancels on this page: ask again after it. An entry without a start also
+// tells the other tabs that the answers they still wait for are outdated.
 if (/^\/contests\/[^/]+\/virtual\/?$/.test(location.pathname)) {
-    localStorage.removeItem(virtualCacheKey);
-    addEventListener('pagehide', () => localStorage.removeItem(virtualCacheKey));
+    const askAgain = () => writeVirtualCache({ time: Date.now(), invalidationId: crypto.randomUUID() });
+    askAgain();
+    addEventListener('pagehide', askAgain);
 }
 
 /** @returns {Promise<number|null>} The start in ms, null for no participation. Throws when unknown. */
@@ -27,12 +38,13 @@ const loadVirtualStart = async () => {
     for (const key of Object.keys(localStorage)) {
         if (
             key.startsWith(VIRTUAL_CACHE_PREFIX) &&
-            Date.now() - JSON.parse(localStorage.getItem(key)).time >= VIRTUAL_CACHE_MS
+            Date.now() - JSON.parse(localStorage.getItem(key))?.time >= VIRTUAL_CACHE_MS
         )
             localStorage.removeItem(key);
     }
-    const saved = localStorage.getItem(virtualCacheKey);
-    if (saved) return JSON.parse(saved).start;
+    const savedEntry = localStorage.getItem(virtualCacheKey);
+    const savedStart = JSON.parse(savedEntry)?.start;
+    if (savedStart !== undefined) return savedStart;
 
     const response = await fetchWithRetry(`/contests/${virtualContestName}/virtual`);
     if (!response.ok && response.status !== 404)
@@ -43,11 +55,10 @@ const loadVirtualStart = async () => {
         Array.from(html.querySelectorAll('#main-container time'), (time) => moment(time.textContent.trim()))
             .find((time) => time.isAfter(originalEndTime))
             ?.valueOf() ?? null;
-    try {
-        localStorage.setItem(virtualCacheKey, JSON.stringify({ time: Date.now(), start }));
-    } catch {
-        // The storage is full: ask again next time.
-    }
+    const latestEntry = localStorage.getItem(virtualCacheKey);
+    if (latestEntry !== savedEntry) return JSON.parse(latestEntry)?.start ?? null;
+
+    writeVirtualCache({ time: Date.now(), start });
     return start;
 };
 

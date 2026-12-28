@@ -111,8 +111,7 @@
             "matches": [
                 "*://atcoder.jp/contests/*/tasks",
                 "*://atcoder.jp/contests/*/tasks/*",
-                "*://atcoder.jp/contests/*/tasks?*",
-                "*://atcoder.jp/contests/*/tasks_print*"
+                "*://atcoder.jp/contests/*/tasks?*"
             ],
             "run_at": "document_idle",
             "world": "MAIN"
