@@ -52,7 +52,7 @@ const loadVirtualStart = async () => {
 };
 
 /** One request per page, for the scripts that need it. */
-let virtualStart;
+let virtualStartRequest = null;
 
 /**
  * @returns {Promise<{start: moment.Moment, end: moment.Moment}|null>} The participation that is
@@ -60,7 +60,10 @@ let virtualStart;
  */
 const getVirtualContest = async () => {
     if (!userScreenName || !isContestOver()) return null;
-    const start = await (virtualStart ??= loadVirtualStart());
+    if (virtualStartRequest === null) {
+        virtualStartRequest = loadVirtualStart();
+    }
+    const start = await virtualStartRequest;
     if (start === null) return null;
     const end = moment(start).add(originalEndTime.diff(originalStartTime));
     return getServerTime().isBefore(end) ? { start: moment(start), end } : null;
