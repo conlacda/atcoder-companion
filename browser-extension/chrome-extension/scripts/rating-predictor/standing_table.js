@@ -91,21 +91,21 @@ class StandingTable {
         tr.appendChild(
             Object.assign(document.createElement('th'), {
                 innerText: '⚡',
-                title: 'Performance',
+                title: i18n('performance'),
                 className: 'ext-added',
             }),
         );
         tr.appendChild(
             Object.assign(document.createElement('th'), {
                 innerText: '🔺',
-                title: 'Diff',
+                title: i18n('diff'),
                 className: 'ext-added',
             }),
         );
         tr.appendChild(
             Object.assign(document.createElement('th'), {
                 innerText: '🌈',
-                title: 'Color change',
+                title: i18n('colorChange'),
                 className: 'ext-added',
             }),
         );
