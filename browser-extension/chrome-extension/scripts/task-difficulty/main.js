@@ -59,7 +59,12 @@
     let taskDifficulties;
     try {
         taskDifficulties = await loadTaskDifficulties();
-        if (!taskDifficulties || (settings.hideTaskDifficultyInVirtual && (await getVirtualContest()))) return;
+        if (!taskDifficulties) return;
+
+        if (settings.hideTaskDifficultyInVirtual) {
+            const virtualContest = await getVirtualContest();
+            if (virtualContest) return;
+        }
     } catch {
         return; // Also when the virtual participation is unknown.
     }
