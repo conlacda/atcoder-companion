@@ -32,6 +32,7 @@
         {
             "js": [
                 "scripts/shared/fflate.min.js",
+                "scripts/shared/i18n.js",
                 "scripts/shared/utils.js",
                 "scripts/shared/testcase.js",
                 "scripts/shared/user_settings.js"
@@ -72,6 +73,7 @@
                 "scripts/rating-predictor/color.js",
                 "scripts/rating-predictor/rating.js",
                 "scripts/shared/utils.js",
+                "scripts/shared/i18n.js",
                 "scripts/rating-predictor/contest.js",
                 "scripts/rating-predictor/standing_table.js",
                 "scripts/rating-predictor/fixed_standing_table.js",

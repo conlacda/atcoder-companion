@@ -26,7 +26,7 @@ const addStatusColumnToTable = (result) => {
     const statusHeadCell = document.createElement('th');
     statusHeadCell.className = 'ext-added';
     statusHeadCell.style.width = '3%';
-    statusHeadCell.textContent = 'Status';
+    statusHeadCell.textContent = i18n('status');
     document.querySelector('thead tr').prepend(statusHeadCell);
 
     // Add status column to tbody

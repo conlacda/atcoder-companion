@@ -14,7 +14,7 @@ contest = mappingForTestCase[contest] ?? contest;
 
     if (userSettings.showDownloadTestcasesButton) {
         const downloadButton = new DOMParser().parseFromString(
-            `<button class="btn btn-default btn-sm" id="dltc">Download all test cases (${humanReadable(allTestCasesSz)})</button>`,
+            `<button class="btn btn-default btn-sm" id="dltc">${i18n('downloadTestcases', humanReadable(allTestCasesSz))}</button>`,
             'text/html',
         ).body.firstChild;
         document.querySelector('span.h2').appendChild(downloadButton);
@@ -31,11 +31,7 @@ contest = mappingForTestCase[contest] ?? contest;
     // confirm before loading all of test cases if they are too large.
     const testCasesSzInBytes = await sizeOfTestCasesByUserSettings(contest, problemID);
     if (testCasesSzInBytes > LARGE_SIZE_IN_BYTES) {
-        if (
-            !window.confirm(
-                `The size of all the test cases is too large (${humanReadable(testCasesSzInBytes)}). Loading all of them might make your browser crash. Still load?`,
-            )
-        ) {
+        if (!window.confirm(i18n('loadLargeTestCases', humanReadable(testCasesSzInBytes)))) {
             return;
         }
     }

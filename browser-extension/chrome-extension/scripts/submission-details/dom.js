@@ -25,7 +25,7 @@ const addIconCell = (row, ...icons) => {
 };
 
 const addInOutColumnToResultTable = (resultTable, inOrOut) => {
-    addHeadCell(resultTable, '15%', inOrOut === 'in' ? 'Input' : 'Output');
+    addHeadCell(resultTable, '15%', i18n(inOrOut === 'in' ? 'input' : 'output'));
 
     resultTable.querySelectorAll('tbody tr').forEach((row, index) => {
         const testCaseName = row.cells[0].textContent;
@@ -74,7 +74,7 @@ const addOutputColumnToResultTable = (resultTable) => {
 };
 
 const addDebugColumnToResultTable = (resultTable) => {
-    addHeadCell(resultTable, '10%', 'Debug');
+    addHeadCell(resultTable, '10%', i18n('debug'));
 
     resultTable.querySelectorAll('tbody tr').forEach((row, index) => {
         const tcfile = row.cells[0].textContent.split('.')[0];
