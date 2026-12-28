@@ -24,6 +24,10 @@ See what you and your favorites solved after a contest, in grey with a `*`. Turn
 
 ![practice-solves.png](images/practice-solves.png)
 
+### Virtual contest timer
+
+During a virtual contest, AtCoder's clock shows the remaining time, like in a contest, with a small "Virtual contest" above it.
+
 ### Solved problem status
 
 ![mark-solved-problems.png](images/mark-solved-problems.png)
