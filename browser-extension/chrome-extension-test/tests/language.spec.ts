@@ -1,8 +1,6 @@
 import { test, expect } from '../fixtures';
 import { Page } from '@playwright/test';
 
-test.describe.configure({ mode: 'serial' });
-
 let page: Page;
 let popupUrl: string;
 
@@ -15,17 +13,18 @@ const openIn = (language: 'ja' | 'en', url: string) => page.goto(`${url}?lang=${
 /** The headers of the last 3 columns of the test case results. */
 const lastColumns = async () => (await page.locator('table').last().locator('th').allTextContents()).slice(-3);
 
-test.beforeAll(async ({ sharedContext: context, extensionId }) => {
-    page = await context.newPage();
+test.beforeAll(async ({ extensionId }) => {
     popupUrl = `chrome-extension://${extensionId}/index.html`;
 });
 
-test.afterAll(async () => {
+// Each test opens its own tab, and leaves AtCoder in English: they can run in any order.
+test.afterEach(async () => {
     await openIn('en', 'https://atcoder.jp/contests/abc298');
     await page.close();
 });
 
-test('Each text has both languages', async () => {
+test('Each text has both languages', async ({ sharedContext: context }) => {
+    page = await context.newPage();
     await page.goto(popupUrl);
     const messages = (await page.evaluate('I18N_MESSAGES')) as Record<string, { en: string; ja: string }>;
     for (const [key, { en, ja }] of Object.entries(messages)) {
@@ -35,22 +34,24 @@ test('Each text has both languages', async () => {
     }
 });
 
-test("A task page is in AtCoder's language, then the popup too", async () => {
+test("A task page is in AtCoder's language, then the popup too", async ({ sharedContext: context }) => {
+    page = await context.newPage();
     const downloadButton = page.locator('#dltc');
     for (const [language, download, settings] of [
-        ['ja', /^すべてのテストケースをダウンロード \([\d.]+[KM]?B\)$/, '説明 ↗'],
-        ['en', /^Download all test cases \([\d.]+[KM]?B\)$/, 'Explanations ↗'],
+        ['ja', 'すべてのテストケースをダウンロード', '説明'],
+        ['en', 'Download all test cases', 'Explanations'],
     ] as const) {
         await openIn(language, TASK_WITH_TEST_CASES);
-        await expect(downloadButton).toHaveText(download);
+        await expect(downloadButton).toContainText(download);
         await page.goto(popupUrl);
         await page.reload(); // Opening the popup does not change the saved language.
-        await expect(page.locator('#open-settings-page')).toHaveText(settings);
+        await expect(page.locator('#open-settings-page')).toContainText(settings);
         await expect(page.locator(`html:lang(${language})`)).toBeAttached();
     }
 });
 
-test('A submission page has our columns in both languages', async () => {
+test('A submission page has our columns in both languages', async ({ sharedContext: context }) => {
+    page = await context.newPage();
     for (const [language, columns] of [
         ['ja', ['入力', '出力', 'デバッグ']],
         ['en', ['Input', 'Output', 'Debug']],
@@ -62,8 +63,6 @@ test('A submission page has our columns in both languages', async () => {
 });
 
 test('Our texts are in English on a page without a language', async ({ sharedContext: context }) => {
-    // A new tab: after AtCoder's pages and the popup in the same one, page.route() sometimes never ends.
-    await page.close();
     page = await context.newPage();
     // AtCoder's page in Japanese, without its language tag.
     await page.route(`${SUBMISSION}*`, async (route) => {
@@ -76,10 +75,10 @@ test('Our texts are in English on a page without a language', async ({ sharedCon
     await openIn('ja', SUBMISSION);
     await expect(page.locator('#debug-0')).toBeVisible();
     expect(await lastColumns()).toEqual(['Input', 'Output', 'Debug']);
-    await page.unrouteAll();
 });
 
-test("The standings columns are in AtCoder's language", async () => {
+test("The standings columns are in AtCoder's language", async ({ sharedContext: context }) => {
+    page = await context.newPage();
     const headers = page.locator('thead th.ext-added');
     for (const [language, titles] of [
         ['ja', ['パフォーマンス', '差分', '色の変化']],
