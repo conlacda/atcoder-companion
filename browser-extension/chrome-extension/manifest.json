@@ -39,6 +39,7 @@
                 "scripts/shared/fflate.min.js",
                 "scripts/shared/i18n.js",
                 "scripts/shared/utils.js",
+                "scripts/shared/task_list.js",
                 "scripts/shared/user_settings.js",
                 "scripts/shared/testcase.js"
             ],
@@ -103,15 +104,21 @@
         },
         {
             "js": [
+                "scripts/rating-predictor/color.js",
                 "scripts/shared/utils.js",
                 "scripts/shared/i18n.js",
                 "scripts/shared/virtual_contest.js",
+                "scripts/rating-predictor/rating.js",
+                "scripts/shared/task_list.js",
+                "scripts/task-difficulty/main.js",
                 "scripts/virtual-timer/main.js"
             ],
+            "css": ["styles/task_difficulty.css"],
             "matches": [
                 "*://atcoder.jp/contests/*/tasks",
                 "*://atcoder.jp/contests/*/tasks/*",
                 "*://atcoder.jp/contests/*/tasks?*",
+                "*://atcoder.jp/contests/*/tasks_print*",
                 "*://atcoder.jp/contests/*/submit*",
                 "*://atcoder.jp/contests/*/submissions*",
                 "*://atcoder.jp/contests/*/custom_test*",

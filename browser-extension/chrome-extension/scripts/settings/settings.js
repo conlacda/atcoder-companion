@@ -5,7 +5,8 @@
  *
  * key: in the saved settings, the id of its switch or list, its texts in I18N_MESSAGES (<key> and
  * <key>Explanation), and its screenshots (images/settings/<language>/<key>-<off|on>.webp).
- * needs: the setting that must be on. options: a list to choose from, instead of a switch.
+ * needs: the setting that must be on. The screenshots of that one are enough: this one has none.
+ * options: a list to choose from, instead of a switch.
  */
 const SETTINGS = [
     {
@@ -16,6 +17,8 @@ const SETTINGS = [
             [2, 'predictionOff'],
         ],
     },
+    { key: 'showTaskDifficulty' },
+    { key: 'hideTaskDifficultyInVirtual', needs: 'showTaskDifficulty' },
     { key: 'showPracticeSolves' },
     {
         key: 'testcaseSize',
@@ -27,6 +30,8 @@ const SETTINGS = [
     },
     { key: 'showDownloadTestcasesButton' },
 ];
+
+const hasScreenshots = (setting) => !setting.needs;
 
 /** @returns {HTMLElement} */
 const createElement = (tag, properties = {}, ...children) => {
@@ -65,6 +70,8 @@ const createScreenshot = (setting, state) =>
  * 600 px high at most. Beside the settings, the picture would move them while the popup grows.
  */
 const createPopupSetting = (setting) => {
+    if (!hasScreenshots(setting)) return [createRow(setting)];
+
     const button = createElement('button', { type: 'button', className: 'info', textContent: '?' });
     button.addEventListener('click', () => togglePicture(setting, button));
     return [createRow(setting, button)];
@@ -85,27 +92,31 @@ const togglePicture = (setting, button) => {
     );
 };
 
-/** In the page: the explanation and the two screenshots. */
-const createPageSetting = (setting) => [
+const createOffAndOnScreenshots = (setting) =>
     createElement(
+        'div',
+        { className: 'screenshots' },
+        ...['off', 'on'].map((state) =>
+            createElement(
+                'figure',
+                {},
+                createElement('figcaption', { className: state, textContent: state.toUpperCase() }),
+                createScreenshot(setting, state),
+            ),
+        ),
+    );
+
+/** In the page: the explanation and the two screenshots. */
+const createPageSetting = (setting) => {
+    const article = createElement(
         'article',
         {},
         createRow(setting),
         createElement('p', { textContent: i18n(`${setting.key}Explanation`) }),
-        createElement(
-            'div',
-            { className: 'screenshots' },
-            ...['off', 'on'].map((state) =>
-                createElement(
-                    'figure',
-                    {},
-                    createElement('figcaption', { className: state, textContent: state.toUpperCase() }),
-                    createScreenshot(setting, state),
-                ),
-            ),
-        ),
-    ),
-];
+    );
+    if (hasScreenshots(setting)) article.append(createOffAndOnScreenshots(setting));
+    return [article];
+};
 
 const showSettings = (userSettings) => {
     for (const setting of SETTINGS) {
@@ -129,7 +140,7 @@ const showSettings = (userSettings) => {
     document.getElementById('settings').append(...SETTINGS.flatMap(isPopup ? createPopupSetting : createPageSetting));
     if (isPopup) {
         // Loaded before the first click.
-        for (const setting of SETTINGS) createScreenshot(setting, 'on');
+        for (const setting of SETTINGS.filter(hasScreenshots)) createScreenshot(setting, 'on');
     }
     settingsPageLink?.addEventListener('click', async (event) => {
         event.preventDefault();

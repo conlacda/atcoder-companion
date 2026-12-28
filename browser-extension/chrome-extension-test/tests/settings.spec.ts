@@ -25,8 +25,9 @@ test('A click on "?" in the popup shows what the setting does', async () => {
     page = await context.newPage();
     await page.goto(popupUrl);
     const picture = page.locator('#picture');
-    await expect(page.locator('.row')).not.toHaveCount(0);
-    for (const row of await page.locator('.row').all()) {
+    const rowsWithPicture = page.locator('.row', { has: page.locator('.info') });
+    await expect(rowsWithPicture).not.toHaveCount(0);
+    for (const row of await rowsWithPicture.all()) {
         await row.locator('.info').click();
         await expect(picture).toBeVisible();
         await expect(picture).toContainText(await row.locator('label').innerText());

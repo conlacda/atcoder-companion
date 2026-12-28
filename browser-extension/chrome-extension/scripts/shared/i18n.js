@@ -60,6 +60,16 @@ const I18N_MESSAGES = {
         en: 'Adds the performance ⚡, the rating change 🔺 and the new rating 🌈 to the standings. During a contest, they are predictions.',
         ja: '順位表にパフォーマンス ⚡、差分 🔺、新Rating 🌈 を追加します。コンテスト中は予測値です。',
     },
+    showTaskDifficulty: { en: 'Task difficulty colors', ja: '問題名を難易度で色分け' },
+    showTaskDifficultyExplanation: {
+        en: "Colors the task names of past contests with AtCoder's rating colors. About half of the users with the same color as a task can solve it. Tasks that nobody solved in the contest have a gradient.",
+        ja: '過去のコンテストの問題名に、AtCoderのレーティングの色を付けます。問題と同じ色のユーザの約半数が解ける難易度です。コンテスト中に誰も解けなかった問題はグラデーションになります。',
+    },
+    hideTaskDifficultyInVirtual: { en: 'Hide in virtual contests', ja: 'バーチャル参加中は隠す' },
+    hideTaskDifficultyInVirtualExplanation: {
+        en: 'Hides the colors of the contest until your virtual contest ends, so they do not spoil the difficulty.',
+        ja: 'バーチャル参加が終わるまで、問題名の色を隠します。難易度のネタバレを防げます。',
+    },
     showPracticeSolves: { en: 'Practice solves in standings', ja: '終了後の正解を順位表に表示' },
     showPracticeSolvesExplanation: {
         en: 'Shows what you and your favorites solved after a contest, in grey with a *.',

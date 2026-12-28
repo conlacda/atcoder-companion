@@ -1,0 +1,9 @@
+/* A task that nobody solved in the contest: its difficulty is infinite. */
+a.ext-unsolved-task,
+span.ext-unsolved-task {
+    color: transparent;
+    font-weight: bold;
+    background: linear-gradient(90deg, #ff8000, #ff0040, #8000ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+}

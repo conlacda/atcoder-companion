@@ -24,6 +24,12 @@ See what you and your favorites solved after a contest, in grey with a `*`. Turn
 
 ![practice-solves.png](images/practice-solves.png)
 
+### Task difficulty
+
+Color the task names of past contests by their estimated difficulty. Turn it on in the popup.
+
+The colors are hidden during a virtual contest, so they do not spoil the difficulty. To see them there too, turn off "Hide in virtual contests" in the popup.
+
 ### Virtual contest timer
 
 During a virtual contest, AtCoder's clock shows the remaining time, like in a contest, with a small "Virtual contest" above it.

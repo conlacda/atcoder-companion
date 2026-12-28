@@ -5,7 +5,7 @@ export class VirtualContestMock {
     minutesSinceVirtualStart?: number;
     readonly tasksUrl: string;
     readonly registrationUrl: string;
-    private userNumber = 0;
+    private userNumber = Date.now(); // Other test files use the same browser: not the same users.
     private lookupsReady = Promise.resolve();
 
     constructor(
