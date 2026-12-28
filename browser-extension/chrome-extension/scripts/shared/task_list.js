@@ -4,6 +4,7 @@ const readTaskList = (page) =>
         // Each row links to its task twice.
         const [letter, name] = row.querySelectorAll('a[href*="/tasks/"]');
         return {
+            row,
             letter: letter.textContent,
             id: letter.getAttribute('href').split('/').at(-1),
             name,

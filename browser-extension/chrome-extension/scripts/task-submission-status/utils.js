@@ -30,10 +30,8 @@ const addStatusColumnToTable = (result) => {
     document.querySelector('thead tr').prepend(statusHeadCell);
 
     // Add status column to tbody
-    for (const row of document.querySelector('tbody').rows) {
-        const firstCell = row.cells[0];
-        const problemName = firstCell.querySelector('a').getAttribute('href').split('/').at(-1);
-        const status = result[firstCell.textContent]?.status;
+    for (const { row, letter, id } of readTaskList(document)) {
+        const status = result[letter]?.status;
         const newCell = row.insertCell(0);
         newCell.className = 'ext-added';
         if (status) {
@@ -41,7 +39,7 @@ const addStatusColumnToTable = (result) => {
             newCell.style.cursor = 'pointer';
             newCell.firstElementChild.style.cursor = 'pointer';
             newCell.addEventListener('click', () => {
-                window.location.href = `/contests/${getContest()}/submissions/me?f.Task=${problemName}`;
+                window.location.href = `/contests/${getContest()}/submissions/me?f.Task=${id}`;
             });
         }
     }

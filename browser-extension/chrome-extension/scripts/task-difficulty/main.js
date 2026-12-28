@@ -81,5 +81,7 @@
         return;
     }
 
-    for (const { name, id } of readTaskList(document)) colorByDifficulty(name, id);
+    for (const { name, id } of readTaskList(document)) {
+        colorByDifficulty(name, id);
+    }
 })();

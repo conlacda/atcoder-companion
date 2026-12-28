@@ -39,6 +39,7 @@
                 "scripts/shared/fflate.min.js",
                 "scripts/shared/i18n.js",
                 "scripts/shared/utils.js",
+                "scripts/shared/task_list.js",
                 "scripts/shared/user_settings.js",
                 "scripts/shared/testcase.js"
             ],
