@@ -178,6 +178,32 @@ test('A slow answer from before the registration does not hide the clock', async
     }
 });
 
+test('After a slow answer, a registration in a tab that has left the page is found', async ({
+    sharedContext: context,
+}) => {
+    let answerSlowTab!: () => void;
+    virtual.waitBeforeAnswering = new Promise<void>((resolve) => (answerSlowTab = resolve));
+    virtual.minutesSinceVirtualStart = undefined;
+    await page.goto(TASKS);
+    await expect.poll(() => virtual.virtualPageRequestCount).toEqual(1);
+
+    const otherTab = await context.newPage();
+    try {
+        const otherTabVirtual = new VirtualContestMock(otherTab, 'abc489');
+        await otherTabVirtual.start();
+        await otherTab.goto('https://atcoder.jp/contests/abc489/virtual');
+        await expect.poll(() => otherTabVirtual.virtualPageRequestCount).toBe(2);
+        await otherTab.goto('about:blank');
+
+        virtual.minutesSinceVirtualStart = 5;
+        answerSlowTab();
+        await expect(clock()).toHaveText(/^Remaining Time/);
+    } finally {
+        answerSlowTab();
+        await otherTab.close();
+    }
+});
+
 test('A slow answer from before cancellation leaves the clock on the date', async ({ sharedContext: context }) => {
     let answerSlowTab!: () => void;
     virtual.waitBeforeAnswering = new Promise<void>((resolve) => (answerSlowTab = resolve));
@@ -194,6 +220,7 @@ test('A slow answer from before cancellation leaves the clock on the date', asyn
         await expect(otherTab.locator('#fixed-server-timer')).toHaveText(/^Remaining Time/);
 
         otherTabVirtual.minutesSinceVirtualStart = undefined;
+        virtual.minutesSinceVirtualStart = undefined;
         await otherTab.goto('about:blank');
         answerSlowTab();
         expect(await page.evaluate('getVirtualContest().then(Boolean)')).toBe(false);

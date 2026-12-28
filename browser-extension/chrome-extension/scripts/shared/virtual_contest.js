@@ -28,7 +28,7 @@ const writeVirtualCache = (entry) => {
 // The user registers or cancels on this page: ask again after it. An entry without a start also
 // tells the other tabs that the answers they still wait for are outdated.
 if (/^\/contests\/[^/]+\/virtual\/?$/.test(location.pathname)) {
-    const askAgain = () => writeVirtualCache({ time: Date.now(), invalidationId: crypto.randomUUID() });
+    const askAgain = () => writeVirtualCache({ time: Date.now() });
     askAgain();
     addEventListener('pagehide', askAgain);
 }
@@ -56,7 +56,8 @@ const loadVirtualStart = async () => {
             .find((time) => time.isAfter(originalEndTime))
             ?.valueOf() ?? null;
     const latestEntry = localStorage.getItem(virtualCacheKey);
-    if (latestEntry !== savedEntry) return JSON.parse(latestEntry)?.start ?? null;
+    // The participation may have changed while waiting: ask again.
+    if (latestEntry !== savedEntry) return loadVirtualStart();
 
     writeVirtualCache({ time: Date.now(), start });
     return start;

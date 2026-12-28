@@ -32,10 +32,11 @@ export class VirtualContestMock {
         );
         await this.page.route(`https://atcoder.jp/contests/${this.contestName}/virtual*`, async (route) => {
             this.virtualPageRequestCount++;
+            const startTagAtRequest = this.startTag();
             await this.waitBeforeAnswering;
             if (this.numberOfRequestsToRefuse-- > 0) return route.fulfill({ status: 429 });
             return respondWithHtml(() =>
-                this.taskListHtml.replace('<h2>Tasks</h2>', `<h2>Virtual Participation</h2>${this.startTag()}`),
+                this.taskListHtml.replace('<h2>Tasks</h2>', `<h2>Virtual Participation</h2>${startTagAtRequest}`),
             )(route);
         });
     }
