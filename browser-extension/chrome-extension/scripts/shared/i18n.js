@@ -42,6 +42,9 @@ const I18N_MESSAGES = {
     afterContest: { en: 'after contest', ja: 'コンテスト終了後' },
     didNotJoin: { en: 'Did not join the contest', ja: 'コンテスト不参加' },
 
+    // Clock
+    virtualContest: { en: 'Virtual contest', ja: 'バーチャル参加' },
+
     // Settings: the popup and the page
     explanations: { en: 'Explanations', ja: '説明' },
     settingsIntroduction: {

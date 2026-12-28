@@ -99,12 +99,34 @@
         {
             "js": ["scripts/tasks_print/main.js"],
             "matches": ["*://atcoder.jp/contests/*/tasks_print"]
+        },
+        {
+            "js": [
+                "scripts/shared/utils.js",
+                "scripts/shared/i18n.js",
+                "scripts/shared/virtual_contest.js",
+                "scripts/virtual-timer/main.js"
+            ],
+            "matches": [
+                "*://atcoder.jp/contests/*/tasks",
+                "*://atcoder.jp/contests/*/tasks/*",
+                "*://atcoder.jp/contests/*/tasks?*",
+                "*://atcoder.jp/contests/*/submit*",
+                "*://atcoder.jp/contests/*/submissions*",
+                "*://atcoder.jp/contests/*/custom_test*",
+                "*://atcoder.jp/contests/*/clarifications*",
+                "*://atcoder.jp/contests/*/virtual",
+                "*://atcoder.jp/contests/*/virtual?*"
+            ],
+            "exclude_matches": ["*://atcoder.jp/contests/*/standings*"],
+            "run_at": "document_idle",
+            "world": "MAIN"
         }
     ],
     "browser_specific_settings": {
         "gecko": {
             "id": "{f5d8b2e1-b16a-4c5d-83d0-3f6a2b1e8c9b}",
-            "strict_min_version": "109.0"
+            "strict_min_version": "128.0"
         }
     }
 }
