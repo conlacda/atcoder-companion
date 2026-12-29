@@ -1,7 +1,7 @@
 /**
  * The settings, for the popup (index.html) and the page with the big screenshots (settings.html).
  * To add one: here, its default value in shared/user_settings.js, its texts in shared/i18n.js, and its
- * screenshots with chrome-extension-test/tools/settings_screenshots.cjs.
+ * screenshots in images/settings.
  *
  * key: in the saved settings, the id of its switch or list, its texts in I18N_MESSAGES (<key> and
  * <key>Explanation), and its screenshots (images/settings/<language>/<key>-<off|on>.webp).

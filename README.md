@@ -87,11 +87,7 @@ The script creates `atcoder-companion-chrome.zip` and `atcoder-companion-firefox
 
 ### Settings
 
-All the settings are in `browser-extension/chrome-extension/scripts/settings/settings.js`. To take the screenshots of the settings page again, run this in `browser-extension/chrome-extension-test` (needs Python's Pillow):
-
-```sh
-xvfb-run -a node tools/settings_screenshots.cjs
-```
+All the settings are in `browser-extension/chrome-extension/scripts/settings/settings.js`.
 
 ### Tests
 
