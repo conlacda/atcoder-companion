@@ -34,6 +34,12 @@ The colors are hidden during a virtual contest, so they do not spoil the difficu
 
 During a virtual contest, AtCoder's clock shows the remaining time, like in a contest, with a small "Virtual contest" above it.
 
+### Print page
+
+The print page (`/tasks_print`) has a bar of links to each task. It stays at the top while you scroll, so you can go from any task to any other.
+
+Each task can also end with a link to submit, in a new tab: the page stays open. Turn it on in the popup.
+
 ### Solved problem status
 
 ![mark-solved-problems.png](images/mark-solved-problems.png)
@@ -81,7 +87,11 @@ The script creates `atcoder-companion-chrome.zip` and `atcoder-companion-firefox
 
 ### Settings
 
-All the settings are in `browser-extension/chrome-extension/scripts/settings/settings.js`.
+All the settings are in `browser-extension/chrome-extension/scripts/settings/settings.js`. To take the screenshots of the settings page again, run this in `browser-extension/chrome-extension-test` (needs Python's Pillow):
+
+```sh
+xvfb-run -a node tools/settings_screenshots.cjs
+```
 
 ### Tests
 
