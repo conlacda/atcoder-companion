@@ -19,6 +19,7 @@ const SETTINGS = [
     },
     { key: 'showTaskDifficulty' },
     { key: 'hideTaskDifficultyInVirtual', needs: 'showTaskDifficulty' },
+    { key: 'showSubmitBtnsInTaskPrint' },
     { key: 'showPracticeSolves' },
     {
         key: 'testcaseSize',

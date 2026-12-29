@@ -11,6 +11,7 @@ const DEFAULT_USER_SETTINGS = {
     showPracticeSolves: 0,
     showTaskDifficulty: 0,
     hideTaskDifficultyInVirtual: 1,
+    showSubmitBtnsInTaskPrint: 0,
 };
 
 /**

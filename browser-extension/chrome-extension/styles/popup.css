@@ -35,12 +35,16 @@ main {
     background: #ffffff;
 }
 
+/* Chrome shows 600 px of the popup at most, with the tallest picture open. */
+.card .row {
+    min-height: 30px;
+}
+
 .card .row:not(:first-child):not(.sub-row) {
     border-top: 1px solid #eef2f7;
 }
 
 .card .sub-row {
-    min-height: 30px;
     padding: 0 0 4px 14px;
     color: #64748b;
     font-size: 13px;

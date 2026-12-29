@@ -70,6 +70,11 @@ const I18N_MESSAGES = {
         en: 'Hides the colors of the contest until your virtual contest ends, so they do not spoil the difficulty.',
         ja: 'バーチャル参加が終わるまで、問題名の色を隠します。難易度のネタバレを防げます。',
     },
+    showSubmitBtnsInTaskPrint: { en: 'Submit button on the print page', ja: '印刷用問題文に提出ボタン' },
+    showSubmitBtnsInTaskPrintExplanation: {
+        en: 'Adds a submit button after each task of "Tasks for printing". It opens a new tab, so the page stays open.',
+        ja: '「印刷用問題文」の各問題の最後に提出ボタンを追加します。提出ページは新しいタブで開くので、元のページは開いたままです。',
+    },
     showPracticeSolves: { en: 'Practice solves in standings', ja: '終了後の正解を順位表に表示' },
     showPracticeSolvesExplanation: {
         en: 'Shows what you and your favorites solved after a contest, in grey with a *.',

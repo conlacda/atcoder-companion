@@ -99,8 +99,14 @@
             "world": "MAIN"
         },
         {
-            "js": ["scripts/tasks_print/main.js"],
-            "matches": ["*://atcoder.jp/contests/*/tasks_print"]
+            "js": ["scripts/tasks_print/main.js", "scripts/tasks_print/jump_links.js"],
+            "css": ["styles/tasks_print.css"],
+            "matches": [
+                "*://atcoder.jp/contests/*/tasks_print",
+                "*://atcoder.jp/contests/*/tasks_print?*",
+                "*://atcoder.jp/contests/*/tasks_print/",
+                "*://atcoder.jp/contests/*/tasks_print/?*"
+            ]
         },
         {
             "js": [
@@ -111,6 +117,7 @@
                 "scripts/rating-predictor/rating.js",
                 "scripts/shared/task_list.js",
                 "scripts/task-difficulty/main.js",
+                "scripts/tasks_print/submit_buttons.js",
                 "scripts/virtual-timer/main.js"
             ],
             "css": ["styles/task_difficulty.css"],
