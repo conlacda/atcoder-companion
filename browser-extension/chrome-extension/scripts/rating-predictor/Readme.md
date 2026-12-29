@@ -3,7 +3,7 @@
 - [Algorithm contest](#algorithm-contest) (ABC, ARC, AGC)
 - [Heuristic contest](#heuristic-contest) (AHC)
 
-After a contest, open standings pages check for AtCoder's final results (`/contests/<contest>/results/json`) and switch to them when they are published. The extended standings show performances only then.
+After a contest, once AtCoder has the final results (`/contests/<contest>/results/json`), we show them and predict nothing. The extended standings show performances only then. A page that is already open keeps its predictions until you reload it.
 
 ## Algorithm contest
 
@@ -108,7 +108,7 @@ The backend calculates the performance of each rank, and the extension only read
 
 The code and our notes are in the backend, the `ac-perf-data` project (`acperf/performance.py` and `docs/rating-rules.md` there; they are not in the public repository).
 
-Only users who submitted take up a rated position. Tied users get the average performance of all their places, rounded to the nearest integer (section 2.3). If a prediction file is missing a place in a tie, its members show "-" until all their places are available.
+Only the users who submitted are ranked: the others have "-". Tied users have the average performance of their places, rounded to the nearest integer (section 2.3 too). When the file is older than the standings, the last places are not in it yet: we use the average of the others.
 
 **Example**: in AHC076, rank 100 is a performance of 1761. In AHC065, 26 users share the places 680 to 705 with 0 points. Their average is 121, shown as 199: a performance under 400 is changed like a rating.
 

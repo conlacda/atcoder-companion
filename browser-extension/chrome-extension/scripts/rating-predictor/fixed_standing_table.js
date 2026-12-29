@@ -2,12 +2,8 @@
 class FixedStandingTable extends StandingTable {
     constructor(standings, fixedResult) {
         super();
-        this.fixedResult = fixedResult;
-        this.refreshStandings(standings);
-    }
-
-    refreshStandings(standings) {
         this.standings = standings;
+        this.fixedResult = fixedResult;
         this.calPerfAndRating();
         this.correctPerformance();
         this.fillDataToColumns();

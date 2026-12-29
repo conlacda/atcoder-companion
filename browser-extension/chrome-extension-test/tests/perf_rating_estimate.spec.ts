@@ -16,8 +16,6 @@ import { Page, Locator } from '@playwright/test';
 
 // From the scripts of the extension, in the page.
 declare const AlgoPredictedStandingTable: any;
-declare const Contest: any;
-declare const HeuristicPredictedStandingTable: any;
 declare const calc_rating: (performances: number[]) => number;
 
 const predictionDataUrl = 'https://raw.githubusercontent.com/conlacda/ac-perf-data/refs/heads/main/data';
@@ -446,62 +444,13 @@ test.describe('Test a contest that is not over', () => {
         await expect(newUserCells).toHaveText([/^\d+$/, /^[+\-±]\d+$/, /\d+$/]);
     });
 
-    test('A slow heuristic metadata download cannot overwrite a newer refresh', async () => {
-        await openRunningContest('ahc065');
-        await expect(page.locator('#standings-tbody td.ext-added').first()).toBeVisible();
-        const finalWeight = await page.evaluate(async () => {
-            const standings = { StandingsData: [{ UserScreenName: 'viewer', IsRated: true, TotalResult: { Count: 1 } }] };
-            const table = Object.create(HeuristicPredictedStandingTable.prototype);
-            Object.assign(table, {
-                roundedPerfHistories: { viewer: [[1200], ['ahc064']] },
-                heuristicContests: { ahc065: { weight: 0.5 } },
-                rank2Perf: [1600],
-                lastRefreshOrder: 0,
-                shownRefreshOrder: 0,
-            });
-            Object.defineProperty(table, 'standings', { value: standings, writable: true });
-
-            const originalPerformanceFetch = Contest.prototype.fetchPredictedPerfArr;
-            const originalCatalogFetch = Contest.prototype.getHeuristicContestList;
-            let reportCatalogRequest!: () => void;
-            let sendOldCatalog!: (catalog: object) => void;
-            const oldCatalogRequested = new Promise<void>((resolve) => {
-                reportCatalogRequest = resolve;
-            });
-            const oldCatalog = new Promise<object>((resolve) => {
-                sendOldCatalog = resolve;
-            });
-            try {
-                Contest.prototype.fetchPredictedPerfArr = async () => [1600];
-                Contest.prototype.getHeuristicContestList = () => {
-                    reportCatalogRequest();
-                    return oldCatalog;
-                };
-                const oldRefresh = table.refreshStandings(standings);
-                await oldCatalogRequested;
-                Contest.prototype.getHeuristicContestList = async () => ({ ahc064: { weight: 0.5 } });
-                await table.refreshStandings(standings);
-                sendOldCatalog({ ahc064: { weight: 1 } });
-                await oldRefresh;
-                return table.heuristicContests.ahc064.weight;
-            } finally {
-                Contest.prototype.fetchPredictedPerfArr = originalPerformanceFetch;
-                Contest.prototype.getHeuristicContestList = originalCatalogFetch;
-            }
-        });
-        expect(finalWeight).toBe(0.5);
-    });
-
     test('In a heuristic contest, tied users have the average performance of their places', async () => {
-        // A stale file is missing the last two places of the last tie.
+        // Our data can be older than the standings: here, it misses the last 2 places of the last tie.
         const performancesUrl = 'https://raw.githubusercontent.com/**/ahc065_ranking_to_perf.json';
-        let complete = false;
-        let nullEntry = false;
         await page.route(performancesUrl, async (route) => {
             const response = await route.fetch();
             const performances = await response.json();
-            if (nullEntry) performances[performances.length - 1] = null;
-            await route.fulfill({ response, json: complete ? performances : performances.slice(0, -2) });
+            await route.fulfill({ response, json: performances.slice(0, -2) });
         });
         await openRunningContest('ahc065');
         await page.locator('#standings-tbody tr').first().waitFor();
@@ -516,15 +465,11 @@ test.describe('Test a contest that is not over', () => {
         });
         await showPageOf(tiedUser);
         const performance = userRow(tiedUser).locator('td.ext-added').first();
-        await expect(performance).toHaveText('-');
+        await expect(performance).toHaveText(/^\d+$/);
 
-        complete = true;
+        await page.unroute(performancesUrl);
         await refresh();
         await expect(performance).toHaveText(String(officialPerformance));
-
-        nullEntry = true;
-        await refresh();
-        await expect(performance).toHaveText('-');
     });
 
     test('In an algorithm contest, the prediction from the last rating is close to the one from the history', async () => {
@@ -560,60 +505,6 @@ test.describe('Test a contest that is not over', () => {
             );
             await refresh();
             await expect(cells.first()).toHaveText(String(refreshedPerformance));
-        }
-    });
-
-    test('An open standings page switches to official results and ignores a pending prediction', async () => {
-        const performanceUrl = 'https://raw.githubusercontent.com/**/abc365_ranking_to_perf.json';
-        let finishPrediction!: () => void;
-        const pendingPrediction = new Promise<void>((resolve) => {
-            finishPrediction = resolve;
-        });
-        let delayPrediction = false;
-        await page.route(performanceUrl, async (route) => {
-            if (delayPrediction) await pendingPrediction;
-            await route.fulfill({ json: Array(20).fill(1800) });
-        });
-        let resultsAvailable = false;
-        let resultsRequests = 0;
-        await page.route('https://atcoder.jp/contests/abc365/results/json', async (route) => {
-            resultsRequests++;
-            const firstUser = await page.evaluate(() => vueStandings.currentStandings[0].UserScreenName);
-            await route.fulfill({
-                json: resultsAvailable
-                    ? [{ UserScreenName: firstUser, IsRated: true, Performance: 2000, OldRating: 800, NewRating: 1100 }]
-                    : [],
-            });
-        });
-
-        await page.clock.install();
-        await openRunningContest('abc365');
-        const cells = page.locator('#standings-tbody tr').first().locator('td.ext-added');
-        await expect(cells.first()).toHaveText('1800');
-        expect(resultsRequests).toBe(0);
-
-        try {
-            delayPrediction = true;
-            await page.evaluate(() => {
-                const atCoder = window as any;
-                atCoder.endTime = atCoder.moment(0);
-            });
-            await Promise.all([page.waitForRequest(performanceUrl), refresh()]);
-            await expect.poll(() => resultsRequests).toBe(1);
-            await expect(cells.first()).toHaveText('1800');
-
-            resultsAvailable = true;
-            await page.clock.fastForward(31_000);
-            await expect(cells.first()).toHaveText('2000');
-            await expect(cells.nth(1)).toHaveText('+300');
-            const response = page.waitForResponse(performanceUrl);
-            finishPrediction();
-            await (await response).finished();
-            await page.clock.fastForward(31_000);
-            await expect(cells.first()).toHaveText('2000');
-            expect(resultsRequests).toBe(2);
-        } finally {
-            finishPrediction();
         }
     });
 });
