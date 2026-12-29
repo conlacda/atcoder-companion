@@ -28,7 +28,6 @@ class FixedStandingTable extends StandingTable {
                 oldRating: this.standings.StandingsData[i].OldRating,
                 newRating: this.standings.StandingsData[i].OldRating,
                 isRated: false,
-                confident: true,
             });
         }
 
@@ -40,7 +39,6 @@ class FixedStandingTable extends StandingTable {
                 oldRating: this.fixedResult[i].OldRating,
                 newRating: this.fixedResult[i].NewRating,
                 isRated: this.fixedResult[i].IsRated,
-                confident: true,
             });
         }
 
