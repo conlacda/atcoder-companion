@@ -1,14 +1,18 @@
-/* The bar of links to the tasks. scripts/tasks_print/jump_links.js sets its top: the height of AtCoder's header. */
+/* See: images/print-page-links.png */
 .ext-jump-links {
     position: sticky;
+    top: 51px; /* The height of AtCoder's header. */
     z-index: 1000; /* Above the tasks, below the header's menus (1030). */
     display: flex;
-    flex-wrap: wrap;
     gap: 4px;
-    max-height: 25vh; /* typical90 has 90 tasks. */
-    overflow-y: auto;
+    overflow-x: auto; /* typical90 has 90 tasks. */
     margin-bottom: 15px;
     padding: 8px 15px;
     background: #fff;
     border-bottom: 1px solid #ddd;
+}
+
+/* A click on a link shows the task below the header and the links. */
+html {
+    scroll-padding-top: 115px;
 }
