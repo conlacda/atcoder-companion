@@ -137,3 +137,5 @@ The code is in `heuristic_predicted_standing_table.js`.
 ### Divisions
 
 A long contest can have divisions (Human Only, With AI), each with its own standings page and performances. The performance file of the first one in AtCoder's menu has the contest's name, like a contest without divisions; the others have their division's name too (`ahc074_with_ai_ranking_to_perf.json`).
+
+The divisions share one `_rounded_perf_history.json` file containing participants from every division.

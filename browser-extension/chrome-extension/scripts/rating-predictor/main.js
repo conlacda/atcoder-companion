@@ -92,7 +92,7 @@ const USER_SETTINGS = {
     const isContestOver = getServerTime().isAfter(endTime);
     const fixedResult = isContestOver ? await contest.fetchFinalResultFromAtcoder() : [];
     if (isVirtualStandingPage()) {
-        const standings = await contest.fetchStandingFromAtcoder();
+        const standings = await contest.fetchStandingFromAtcoder().catch(() => ({ StandingsData: [] }));
         if (fixedResult.length > 0) {
             // https://img.atcoder.jp/public/a68b1c6/js/standings.js
             const virtualStandings = isVuePresent('standings')
@@ -101,7 +101,7 @@ const USER_SETTINGS = {
             new VirtualStandingTable(virtualStandings, standings, fixedResult);
         } else {
             // Predict perf on the virtual standing page without the final result from Atcoder
-            const rank2Perf = await contest.fetchPredictedPerfArr();
+            const rank2Perf = await contest.fetchPredictedPerfArr().catch(() => []);
             const virtualStandings = isVuePresent('standings')
                 ? vueStandings.standings
                 : await contest.fetchVirtualStandingFromAtcoder();
@@ -125,23 +125,24 @@ const USER_SETTINGS = {
             new FixedStandingTable(standings, fixedResult);
         } else {
             if (userSettings.prediction === USER_SETTINGS.PREDICT.PAST_CONTESTS_ONLY) return;
-            // Make prediction
-            const rank2Perf = await contest.fetchPredictedPerfArr();
-            // check if rank2Perf has been created by backend.
-            if (rank2Perf.length === 0) return;
+            // Set up the table while the first prediction file is still being generated.
+            const [rank2Perf, contest_type, roundedPerfHistories] = await Promise.all([
+                contest.fetchPredictedPerfArr().catch(() => []),
+                contest.getContestType(),
+                contest.fetchRoundedPerfHistory().catch(() => ({})),
+            ]);
 
             const standings = isVuePresent('standings')
                 ? vueStandings.standings
                 : await contest.fetchStandingFromAtcoder();
-            const contest_type = await contest.getContestType();
-            const roundedPerfHistories = await contest.fetchRoundedPerfHistory();
             if (joinedAsRatedUser(standings, userScreenName) && !(userScreenName in roundedPerfHistories)) {
-                roundedPerfHistories[userScreenName] = await getPerfHistory(userScreenName, contest_type);
+                const history = await getPerfHistory(userScreenName, contest_type).catch(() => null);
+                if (history) roundedPerfHistories[userScreenName] = history;
             }
             if (contest_type === 'algo') {
                 new AlgoPredictedStandingTable(roundedPerfHistories, rank2Perf, standings);
             } else if (contest_type === 'heuristic') {
-                const heuristicContests = await contest.getHeuristicContestList();
+                const heuristicContests = await contest.getHeuristicContestList().catch(() => ({}));
                 new HeuristicPredictedStandingTable(roundedPerfHistories, rank2Perf, standings, heuristicContests);
             }
         }

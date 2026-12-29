@@ -1,3 +1,5 @@
+const PREDICTION_DATA_URL = 'https://raw.githubusercontent.com/conlacda/ac-perf-data/refs/heads/main/data';
+
 /**
  * AHC only: the division of this standings page. Only some long contests have divisions.
  * @returns {string|null}
@@ -44,7 +46,7 @@ class Contest {
     async fetchStandingFromAtcoder() {
         const resourceUrl = `https://atcoder.jp/${getStandingsJsonPath(this.contestName)}`;
         let res = await fetchWithRetry(resourceUrl);
-        if (res.status !== 200) return [];
+        if (res.status !== 200) return { StandingsData: [] };
 
         res = await res.json();
         return res;
@@ -80,7 +82,7 @@ class Contest {
 
     // Not cached: the file is 404 in the first minutes, and a cached 404 would stay.
     async fetchPredictedPerfArr(needToCache = false) {
-        const resourceUrl = `https://raw.githubusercontent.com/conlacda/ac-perf-data/main/data/${this.contestName}${getAhcDivisionSuffix(this.contestName)}_ranking_to_perf.json`;
+        const resourceUrl = `${PREDICTION_DATA_URL}/${this.contestName}${getAhcDivisionSuffix(this.contestName)}_ranking_to_perf.json`;
         const option = needToCache ? {} : { cache: 'no-store' };
         let res = await fetchWithRetry(resourceUrl, option);
         if (res.status !== 200) return [];
@@ -92,10 +94,10 @@ class Contest {
     // Everyone's past performances, ~5 MB for 10k users.
     // Algo: {user: perfs[]}; heuristic: {user: [perfs[], contests[]]}.
     async fetchRoundedPerfHistory(needToCache = false) {
-        const resourceUrl = `https://raw.githubusercontent.com/conlacda/ac-perf-data/main/data/${this.contestName}_rounded_perf_history.json`;
+        const resourceUrl = `${PREDICTION_DATA_URL}/${this.contestName}_rounded_perf_history.json`;
         const option = needToCache ? {} : { cache: 'no-store' };
         let res = await fetchWithRetry(resourceUrl, option);
-        if (res.status !== 200) return [];
+        if (res.status !== 200) return {};
 
         res = await res.json();
         return res;
@@ -123,7 +125,7 @@ class Contest {
             return 'heuristic';
         }
 
-        const resourceUrl = `https://raw.githubusercontent.com/conlacda/ac-perf-data/main/data/${this.contestName}_contest_type.json`;
+        const resourceUrl = `${PREDICTION_DATA_URL}/${this.contestName}_contest_type.json`;
         let res = await fetchWithRetry(resourceUrl, { cache: 'no-store' });
         if (res.status === 200) {
             res = await res.json();
@@ -134,7 +136,7 @@ class Contest {
 
     // short_name => contest, for all heuristic contests.
     async getHeuristicContestList() {
-        const resourceUrl = `https://raw.githubusercontent.com/conlacda/ac-perf-data/refs/heads/main/data/heuristic_contests.json`;
+        const resourceUrl = `${PREDICTION_DATA_URL}/heuristic_contests.json`;
         let res = await fetchWithRetry(resourceUrl, { cache: 'no-store' });
         let contests = {};
         if (res.status === 200) {

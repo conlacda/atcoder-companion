@@ -18,6 +18,8 @@ import { Page, Locator } from '@playwright/test';
 declare const AlgoPredictedStandingTable: any;
 declare const calc_rating: (performances: number[]) => number;
 
+const predictionDataUrl = 'https://raw.githubusercontent.com/conlacda/ac-perf-data/refs/heads/main/data';
+
 test.describe.configure({ mode: 'serial' });
 
 let page: Page;
@@ -324,8 +326,8 @@ test.describe('Test the extended standings tables', () => {
 
 test.describe('Test a contest that is not over', () => {
     /** The contest's standings, with its end moved to 2099: AtCoder has no final results for it yet. */
-    const openRunningContest = async (contest: string, division?: string) => {
-        const standingsUrl = `https://atcoder.jp/contests/${contest}/standings${division ? `/${division}` : ''}`;
+    const openRunningContest = async (contest: string, standingsPage?: string) => {
+        const standingsUrl = `https://atcoder.jp/contests/${contest}/standings${standingsPage ? `/${standingsPage}` : ''}`;
         await page.route(standingsUrl, async (route) => {
             const response = await route.fetch();
             const body = (await response.text()).replace(
@@ -352,9 +354,7 @@ test.describe('Test a contest that is not over', () => {
             await openRunningContest('abc487');
             await testTable();
             expect(requests.filter((url) => url.endsWith('/results/json'))).toEqual([]);
-            expect(requests).toContain(
-                'https://raw.githubusercontent.com/conlacda/ac-perf-data/main/data/abc487_rounded_perf_history.json',
-            );
+            expect(requests).toContain(`${predictionDataUrl}/abc487_rounded_perf_history.json`);
         } finally {
             page.off('request', recordRequest);
             await page.unrouteAll();
@@ -362,23 +362,66 @@ test.describe('Test a contest that is not over', () => {
     });
 
     for (const contest of ['abc487', 'ahc065']) {
-        test(`${contest}: "-" while our data is missing, and the predictions again after the next refresh`, async () => {
+        test(`${contest}: predictions recover on refresh when the performance file is missing`, async () => {
+            const performancesUrl = `https://raw.githubusercontent.com/**/${contest}_ranking_to_perf.json`;
+            let missing = true;
+            await page.route(performancesUrl, (route) => (missing ? route.fulfill({ status: 404 }) : route.continue()));
             await openRunningContest(contest);
             await showRatedOnly();
             const cells = page.locator('#standings-tbody td.ext-added');
+            await expect(cells.first()).toHaveText('-');
+
+            missing = false;
+            await refresh();
             await expect(cells.filter({ hasText: /^\+\d+$/ }).first()).toBeVisible();
             const predictions = await cells.allTextContents();
 
-            const performancesUrl = `https://raw.githubusercontent.com/**/${contest}_ranking_to_perf.json`;
-            await page.route(performancesUrl, (route) => route.fulfill({ status: 404 }));
+            missing = true;
             await refresh();
             await expect(cells).toHaveText(predictions.map(() => '-'));
 
-            await page.unroute(performancesUrl);
+            missing = false;
             await refresh();
             await expect(cells).toHaveText(predictions);
         });
     }
+
+    test('A virtual refresh uses the latest official standings and preserves missing ranks', async () => {
+        const contest = 'abc365';
+        const standingsUrl = `https://atcoder.jp/contests/${contest}/standings`;
+        let rankPerformances = [1800];
+        let leadingScore = 30000;
+        await page.route(`https://raw.githubusercontent.com/**/${contest}_ranking_to_perf.json`, (route) =>
+            route.fulfill({ json: rankPerformances }),
+        );
+        await page.route(`${standingsUrl}/json`, async (route) => {
+            const response = await route.fetch();
+            const standings = await response.json();
+            standings.StandingsData = standings.StandingsData.filter((user: any) => user.IsRated).slice(0, 2);
+            standings.StandingsData[0].TotalResult.Score = leadingScore;
+            standings.StandingsData[1].TotalResult.Score = 10000;
+            await route.fulfill({ response, json: standings });
+        });
+        await page.route(`${standingsUrl}/virtual/json*`, async (route) => {
+            const response = await route.fetch();
+            const standings = await response.json();
+            standings.StandingsData = standings.StandingsData.slice(0, 1);
+            standings.StandingsData[0].TotalResult.Score = 20000;
+            await route.fulfill({ response, json: standings });
+        });
+        await openRunningContest(contest, 'virtual');
+        const performance = page.locator('#standings-tbody tr').first().locator('td.ext-added').first();
+        await expect(performance).toHaveText('-');
+
+        rankPerformances = [1800, 0];
+        await refresh();
+        await expect(performance).toHaveText('147');
+
+        leadingScore = 15000;
+        rankPerformances = [2100, 1700];
+        await refresh();
+        await expect(performance).toHaveText('2100');
+    });
 
     test('In a heuristic contest, a refresh gets the history of a user who has just submitted', async () => {
         const historiesUrl = 'https://raw.githubusercontent.com/**/ahc065_rounded_perf_history.json';
@@ -417,21 +460,22 @@ test.describe('Test a contest that is not over', () => {
     });
 
     test('Each division of a heuristic contest has its own performances, also after a refresh', async () => {
-        for (const [division, file, performance, refreshedPerformance] of [
-            ['human_only', 'ahc074_ranking_to_perf.json', 2800, 2700],
-            ['with_ai', 'ahc074_with_ai_ranking_to_perf.json', 2600, 2500],
+        for (const [division, file, refreshedPerformance] of [
+            ['human_only', 'ahc074_ranking_to_perf.json', 2700],
+            ['with_ai', 'ahc074_with_ai_ranking_to_perf.json', 2500],
         ] as const) {
-            let currentPerformance: number = performance;
-            await page.route(`https://raw.githubusercontent.com/**/${file}`, (route) =>
-                route.fulfill({ json: Array(2000).fill(currentPerformance) }),
-            );
+            const response = await page.request.get(`${predictionDataUrl}/${file}`);
+            expect(response.ok()).toBe(true);
+            const [performance] = await response.json();
             await openRunningContest('ahc074', division);
-            const firstPerformance = page.locator('#standings-tbody td.ext-added').first();
-            await expect(firstPerformance).toHaveText(String(performance));
+            const cells = page.locator('#standings-tbody tr').first().locator('td.ext-added');
+            await expect(cells).toHaveText([String(performance), /^[+\-±]\d+$/, /\d+$/]);
 
-            currentPerformance = refreshedPerformance;
+            await page.route(`https://raw.githubusercontent.com/**/${file}`, (route) =>
+                route.fulfill({ json: Array(2000).fill(refreshedPerformance) }),
+            );
             await refresh();
-            await expect(firstPerformance).toHaveText(String(refreshedPerformance));
+            await expect(cells.first()).toHaveText(String(refreshedPerformance));
         }
     });
 });

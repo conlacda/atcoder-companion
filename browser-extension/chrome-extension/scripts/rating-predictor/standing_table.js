@@ -149,11 +149,14 @@ class StandingTable {
         // A slow download can end after the next refresh's: keep the newer standings.
         if (refreshOrder < this.shownRefreshOrder) return;
         this.shownRefreshOrder = refreshOrder;
-        if (predictionData) {
-            this.rank2Perf = predictionData.rank2Perf;
-            this.roundedPerfHistories = predictionData.roundedPerfHistories;
-        }
+        if (predictionData) Object.assign(this, predictionData);
         this.standings = standings;
+    }
+
+    refreshVirtualStandings(virtualStandings) {
+        this.virtualStandings = virtualStandings;
+        this.calPerfAndRating();
+        this.fillDataToColumns();
     }
 
     // Listen the standings data changes when user click the refresh button, or with the auto refresh
@@ -164,20 +167,16 @@ class StandingTable {
         XMLHttpRequest.prototype.open = function (...args) {
             const xhr = this;
             xhr.addEventListener('load', () => {
-                const isStandingsRefresh =
-                    this.responseURL.endsWith(getStandingsJsonPath(getContestName())) && this.status === 200;
-                if (isStandingsRefresh) {
-                    standingTable.refreshStandings(JSON.parse(this.responseText));
-                }
-
+                if (this.status !== 200) return;
                 // "Show ghost" adds a parameter to the URL.
-                const isVirtualStandingsRefresh =
-                    this.responseURL.split('?')[0].endsWith(`contests/${getContestName()}/standings/virtual/json`) &&
-                    this.status === 200;
-                if (isVirtualStandingsRefresh) {
-                    standingTable.virtualStandings = JSON.parse(this.responseText);
-                    standingTable.calPerfAndRating();
-                    standingTable.fillDataToColumns();
+                const path = this.responseURL.split('?')[0];
+                const contestName = getContestName();
+                if (standingTable.virtualStandings) {
+                    if (path.endsWith(`contests/${contestName}/standings/virtual/json`)) {
+                        standingTable.refreshVirtualStandings(JSON.parse(this.responseText));
+                    }
+                } else if (path.endsWith(getStandingsJsonPath(contestName))) {
+                    standingTable.refreshStandings(JSON.parse(this.responseText));
                 }
             });
             return originalXhrOpen.apply(this, args);

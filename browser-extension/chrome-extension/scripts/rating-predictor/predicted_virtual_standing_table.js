@@ -9,23 +9,31 @@ class PredictedVirtualStandingTable extends StandingTable {
         this.fillDataToColumns();
     }
 
+    async refreshVirtualStandings(virtualStandings) {
+        const refreshOrder = ++this.lastRefreshOrder;
+        const contest = new Contest(getContestName());
+        const [standings, rank2Perf] = await Promise.all([
+            contest.fetchStandingFromAtcoder().catch(() => null),
+            contest.fetchPredictedPerfArr().catch(() => []),
+        ]);
+        if (refreshOrder < this.shownRefreshOrder) return;
+
+        this.shownRefreshOrder = refreshOrder;
+        this.standings = standings;
+        this.rank2Perf = rank2Perf;
+        super.refreshVirtualStandings(virtualStandings);
+    }
+
     calPerfAndRating() {
         // Map (score, elapsed) to performance
-        let sep = [];
-        const standingsData = this.standings.StandingsData.filter((user) => user.IsRated);
-        for (let i = 0; i < standingsData.length; i++) {
-            if (standingsData[i].IsRated) {
-                sep.push({
-                    score: standingsData[i].TotalResult.Score,
-                    elapsed: standingsData[i].TotalResult.Elapsed,
-                    performance: this.rank2Perf[i] ?? 0,
-                    userScreenName: standingsData[i].UserScreenName,
-                });
-            }
-        }
-
-        const isUnratedContest = this.standings.StandingsData.every((user) => !user.IsRated);
-        const hasNoPerformances = isUnratedContest || this.rank2Perf.length === 0;
+        const standingsData = this.standings?.StandingsData ?? [];
+        const sep = standingsData
+            .filter((user) => user.IsRated)
+            .map(({ TotalResult }, i) => ({
+                score: TotalResult.Score,
+                elapsed: TotalResult.Elapsed,
+                performance: this.rank2Perf[i],
+            }));
 
         // Predict performance of (score, time) in virtualStandings
         this.perfRatingData = new Map();
@@ -40,8 +48,9 @@ class PredictedVirtualStandingTable extends StandingTable {
                 pointer++;
             }
             const userScreenName = this.virtualStandings.StandingsData[i].UserScreenName;
+            const performance = sep[pointer]?.performance;
             this.perfRatingData.set(userScreenName, {
-                performance: hasNoPerformances ? '-' : positivize(sep[pointer]?.performance ?? 0),
+                performance: Number.isFinite(performance) ? positivize(performance) : '-',
                 userScreenName: userScreenName,
                 oldRating: 0,
                 newRating: 0,

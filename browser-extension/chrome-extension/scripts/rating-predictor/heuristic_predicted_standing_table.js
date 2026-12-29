@@ -32,9 +32,22 @@ class HeuristicPredictedStandingTable extends StandingTable {
         );
     }
 
+    async fetchPredictionData(standings) {
+        const contestName = getContestName();
+        const [data, contests] = await Promise.all([
+            super.fetchPredictionData(standings),
+            this.heuristicContests[contestName]
+                ? null
+                : new Contest(contestName).getHeuristicContestList().catch(() => null),
+        ]);
+        if (contests) data.heuristicContests = { ...this.heuristicContests, ...contests };
+        return data;
+    }
+
     // Only the users on the page, to keep it fast.
     recalculatePerfAndRating() {
         const displayingUsers = new Set(this.getDisplayingUserList());
+        const contestName = getContestName();
         for (let i = 0; i < this.standings.StandingsData.length; i++) {
             const userScreenName = this.standings.StandingsData[i].UserScreenName;
             if (this.perfRatingData.has(userScreenName) || !displayingUsers.has(userScreenName)) {
@@ -52,12 +65,17 @@ class HeuristicPredictedStandingTable extends StandingTable {
 
             const perfInContest = Math.floor((upPerformance + downPerformance) / 2);
             // Our data has a new user a few minutes after their first submission.
-            const hasHistory = userScreenName in this.roundedPerfHistories;
+            const history = this.roundedPerfHistories[userScreenName];
+            const canPredictRating = Boolean(
+                Array.isArray(history?.[1]) &&
+                this.heuristicContests[contestName] &&
+                history[1].every((name) => this.heuristicContests[name]),
+            );
             let newRating = oldRating;
-            if (!isDeleted && hasHistory) {
+            if (!isDeleted && canPredictRating) {
                 const decayedPerfsAndWeights = this.getDecayedPerfsAndWeights(
-                    [...this.roundedPerfHistories[userScreenName][0], perfInContest],
-                    [...this.roundedPerfHistories[userScreenName][1], getContestName()],
+                    [...history[0], perfInContest],
+                    [...history[1], contestName],
                 );
                 newRating = this.calculateRatingFromPerfArr(decayedPerfsAndWeights);
             }
@@ -67,7 +85,7 @@ class HeuristicPredictedStandingTable extends StandingTable {
                 userScreenName: userScreenName,
                 oldRating: oldRating,
                 newRating: newRating,
-                isRated: hasHistory, // no history yet: "-", not "±0"
+                isRated: canPredictRating,
             });
         }
     }
