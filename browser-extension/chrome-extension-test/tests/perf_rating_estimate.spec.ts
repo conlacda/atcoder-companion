@@ -369,7 +369,8 @@ test.describe('Test a contest that is not over', () => {
             await openRunningContest(contest);
             await showRatedOnly();
             const cells = page.locator('#standings-tbody td.ext-added');
-            await expect(cells.first()).toHaveText('-');
+            await page.waitForLoadState('networkidle');
+            await expect(cells).toHaveCount(0);
 
             missing = false;
             await refresh();
@@ -441,6 +442,34 @@ test.describe('Test a contest that is not over', () => {
         await page.unroute(historiesUrl);
         await refresh();
         await expect(newUserCells).toHaveText([/^\d+$/, /^[+\-±]\d+$/, /\d+$/]);
+    });
+
+    test('In a heuristic contest, tied users have the average performance of their places', async () => {
+        // Our data can be older than the standings: here, it misses the last 2 places of the last tie.
+        const performancesUrl = 'https://raw.githubusercontent.com/**/ahc065_ranking_to_perf.json';
+        await page.route(performancesUrl, async (route) => {
+            const response = await route.fetch();
+            const performances = await response.json();
+            await route.fulfill({ response, json: performances.slice(0, -2) });
+        });
+        await openRunningContest('ahc065');
+        await page.locator('#standings-tbody tr').first().waitFor();
+        const { tiedUser, officialPerformance } = await page.evaluate(async () => {
+            const { vueStandings, positivize } = window as any;
+            const tiedUser = vueStandings.standings.StandingsData.find(
+                (user: any) => user.TotalResult.Count > 0 && user.TotalResult.Score === 0,
+            ).UserScreenName;
+            const results = await (await fetch('/contests/ahc065/results/json')).json();
+            const result = results.find((result: any) => result.UserScreenName === tiedUser);
+            return { tiedUser, officialPerformance: positivize(result.Performance) };
+        });
+        await showPageOf(tiedUser);
+        const performance = userRow(tiedUser).locator('td.ext-added').first();
+        await expect(performance).toHaveText(/^\d+$/);
+
+        await page.unroute(performancesUrl);
+        await refresh();
+        await expect(performance).toHaveText(String(officialPerformance));
     });
 
     test('In an algorithm contest, the prediction from the last rating is close to the one from the history', async () => {

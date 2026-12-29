@@ -15,7 +15,7 @@ class HeuristicPredictedStandingTable extends StandingTable {
 
     set standings(newStandings) {
         this._standings = newStandings;
-        this.addRatedRankToStandings();
+        this.performanceByRank = this.calculatePerformancesByRank();
         this.perfRatingData.clear();
         this.fillDataToColumns();
     }
@@ -32,16 +32,19 @@ class HeuristicPredictedStandingTable extends StandingTable {
         );
     }
 
+    // A rating needs the date and the weight of this contest, and of all the past ones.
+    hasAllContests(roundedPerfHistories) {
+        const pastContestNames = Object.values(roundedPerfHistories).flatMap((history) => history[1]);
+        return [getContestName(), ...pastContestNames].every((contestName) => this.heuristicContests[contestName]);
+    }
+
     async fetchPredictionData(standings) {
-        const contestName = getContestName();
-        const [data, contests] = await Promise.all([
-            super.fetchPredictionData(standings),
-            this.heuristicContests[contestName]
-                ? null
-                : new Contest(contestName).getHeuristicContestList().catch(() => null),
-        ]);
-        if (contests) data.heuristicContests = { ...this.heuristicContests, ...contests };
-        return data;
+        const predictionData = await super.fetchPredictionData(standings);
+        if (!this.hasAllContests(predictionData.roundedPerfHistories)) {
+            const heuristicContests = await new Contest(getContestName()).getHeuristicContestList().catch(() => ({}));
+            this.heuristicContests = { ...this.heuristicContests, ...heuristicContests };
+        }
+        return predictionData;
     }
 
     // Only the users on the page, to keep it fast.
@@ -57,13 +60,10 @@ class HeuristicPredictedStandingTable extends StandingTable {
 
             const isDeleted = this.standings.StandingsData[i].UserIsDeleted;
             const oldRating = this.standings.StandingsData[i].Rating;
-            const rank = this.standings.StandingsData[i].RatedRank; // rank has not been rounded
-            const upPerformance = this.rank2Perf[Math.floor(rank) - 1];
-            const downPerformance = this.rank2Perf[Math.ceil(rank) - 1];
             // Our data is missing, or older than this user: "-" in the 3 columns. 0 is a real performance.
-            if (!Number.isFinite(upPerformance) || !Number.isFinite(downPerformance)) continue;
+            const perfInContest = this.performanceByRank.get(this.standings.StandingsData[i].Rank);
+            if (perfInContest === undefined) continue;
 
-            const perfInContest = Math.floor((upPerformance + downPerformance) / 2);
             // Our data has a new user a few minutes after their first submission.
             const history = this.roundedPerfHistories[userScreenName];
             const canPredictRating = Boolean(
@@ -90,32 +90,28 @@ class HeuristicPredictedStandingTable extends StandingTable {
         }
     }
 
-    // Ties take the average of their places, like AtCoder: 3 users tied at 2nd are all 3rd.
-    addRatedRankToStandings() {
-        // add rated rank for the rated participants
-        const len = this.standings.StandingsData.length;
-        let startIndex = 0,
-            endIndex = 0;
-        let beforeRatedCount = 0;
-        while (endIndex < len) {
-            let ratedCount = 0;
-            while (
-                endIndex + 1 < len &&
-                this.standings.StandingsData[endIndex + 1].Rank === this.standings.StandingsData[startIndex].Rank
-            )
-                endIndex++;
-
-            for (let i = startIndex; i <= endIndex; i++) {
-                if (this.isRatedUser(this.standings.StandingsData[i])) ratedCount++;
+    /**
+     * Tied users have the average performance of their places, rounded to the nearest integer, like in
+     * AtCoder's results. Our data can be older than the standings: only the places that it has count.
+     * @returns {Map<number, number>} rank => performance
+     */
+    calculatePerformancesByRank() {
+        const ratedUsers = this.standings.StandingsData.filter((user) => this.isRatedUser(user));
+        const tiePerformances = new Map(); // rank => the performances of its places
+        for (let i = 0; i < Math.min(ratedUsers.length, this.rank2Perf.length); i++) {
+            const rank = ratedUsers[i].Rank;
+            if (!tiePerformances.has(rank)) {
+                tiePerformances.set(rank, []);
             }
-
-            const actualRatedRank = (beforeRatedCount + 1 + beforeRatedCount + ratedCount) / 2;
-            for (let i = startIndex; i <= endIndex; i++) this.standings.StandingsData[i].RatedRank = actualRatedRank;
-
-            beforeRatedCount += ratedCount;
-            endIndex++;
-            startIndex = endIndex;
+            tiePerformances.get(rank).push(this.rank2Perf[i]);
         }
+
+        const performanceByRank = new Map();
+        for (const [rank, performances] of tiePerformances) {
+            const sum = performances.reduce((total, performance) => total + performance, 0);
+            performanceByRank.set(rank, Math.round(sum / performances.length));
+        }
+        return performanceByRank;
     }
 
     // Days between the ends of two contests (Tokyo dates).

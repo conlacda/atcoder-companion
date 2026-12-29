@@ -7,8 +7,8 @@ const PREDICTION_DATA_URL = 'https://raw.githubusercontent.com/conlacda/ac-perf-
  * - 'with_ai': /standings/with_ai
  * - null: the other standings, and all the algorithm contests
  */
-const getAhcDivision = () => {
-    const page = /^\/contests\/[^/]+\/standings\/([^/]+)\/?$/.exec(location.pathname)?.[1];
+const getAhcDivision = (pathname = location.pathname) => {
+    const page = /^\/contests\/[^/]+\/standings\/([^/]+)\/?$/.exec(pathname)?.[1];
     if (!page || ['extended', 'virtual', 'team'].includes(page)) return null;
     return page;
 };
@@ -34,8 +34,9 @@ const getAhcDivisionSuffix = (contestName) => {
     const division = getAhcDivision();
     if (!division) return '';
     // The links with a "?" change the language.
-    const firstLink = document.querySelector(`a[href^="/contests/${contestName}/standings/"]:not([href*="?"])`);
-    return firstLink?.pathname.endsWith(`/${division}`) ? '' : `_${division}`;
+    const links = document.querySelectorAll(`a[href^="/contests/${contestName}/standings/"]:not([href*="?"])`);
+    const firstDivision = Array.from(links, (link) => getAhcDivision(link.pathname)).find(Boolean);
+    return firstDivision === division ? '' : `_${division}`;
 };
 
 class Contest {

@@ -3,7 +3,7 @@
 - [Algorithm contest](#algorithm-contest) (ABC, ARC, AGC)
 - [Heuristic contest](#heuristic-contest) (AHC)
 
-After a contest, once AtCoder has the final results (`/contests/<contest>/results/json`), we show them and predict nothing. The extended standings show performances only then.
+After a contest, once AtCoder has the final results (`/contests/<contest>/results/json`), we show them and predict nothing. The extended standings show performances only then. A page that is already open keeps its predictions until you reload it.
 
 ## Algorithm contest
 
@@ -35,7 +35,7 @@ The backend does this step, and the result is `<contest>_ranking_to_perf.json`.
 
 We take the user's rank among the rated users, then read the performance of this rank. Tied users have the average of their places: 3 users tied at the 2nd place are all 3rd.
 
-If the file has no performance for this rank, for example because its download failed, we show "-". A performance of 0 in the file is a real one.
+Many contests never have this file: we add no columns to their standings. Once the columns are there, we show "-" if the file has no performance for this rank, for example because its download failed. A performance of 0 in the file is a real one.
 
 **Example**: in ABC490, rank 1000 is a performance of 1518.
 
@@ -97,13 +97,15 @@ AtCoder's documents: [rating](https://img.atcoder.jp/file/AHC_rating_v2_en.pdf) 
 | GitHub: `<contest>_rounded_perf_history.json` | Each user's past performances and their contests, the oldest first              | `{"user": [[59, 1480], ["ahc064", "ahc075"]]}` |
 | GitHub: `heuristic_contests.json`             | The date and the weight of each contest: 0.5 for a short one since 2025, else 1 | AHC076: 0.5                                    |
 
-Users enter the GitHub files at their first submission. When AtCoder refreshes the standings, we download the past performances again if a user who submitted has none. Until then, this user has no predicted rating ("-").
+Users enter the GitHub files at their first submission. When AtCoder refreshes the standings, we download the past performances again if a user who submitted has none, and the list of contests if it misses one of theirs. Until then, this user has no predicted rating ("-").
 
 ### The performance
 
-The backend calculates the performance of each rank, with the formula of ver.3. We read the user's rank in it, like in an algorithm contest. Only the users who submitted are ranked: the others have "-".
+The backend calculates the performance of each rank, with the formula of ver.3. Only the users who submitted are ranked: the others have "-".
 
-**Example**: in AHC076, rank 100 is a performance of 1761.
+Tied users have the average performance of their places, rounded to the nearest integer. When the file is older than the standings, the last places are not in it yet: we use the average of the others.
+
+**Example**: in AHC076, rank 100 is a performance of 1761. In AHC065, 26 users share the places 680 to 705 with 0 points. Their average is 121, shown as 199: a performance under 400 is changed like a rating.
 
 ### The new rating
 

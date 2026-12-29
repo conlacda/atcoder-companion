@@ -10,7 +10,8 @@ class PredictedVirtualStandingTable extends StandingTable {
     }
 
     async refreshVirtualStandings(virtualStandings) {
-        const refreshOrder = ++this.lastRefreshOrder;
+        this.lastRefreshOrder++;
+        const refreshOrder = this.lastRefreshOrder;
         const contest = new Contest(getContestName());
         const [standings, rank2Perf] = await Promise.all([
             contest.fetchStandingFromAtcoder().catch(() => null),

@@ -3,6 +3,7 @@ class StandingTable {
         this.perfRatingData = new Map();
         this.lastRefreshOrder = 0;
         this.shownRefreshOrder = 0;
+        this.hasColumns = false;
         this._table = document.querySelector('table');
         this.observer = new MutationObserver(() => this.fillDataToColumns());
         this.listenStandingsChange();
@@ -10,6 +11,11 @@ class StandingTable {
 
     // Add data to the columns of performnace, diff, color change
     fillDataToColumns() {
+        // Many contests never have our data: no columns until it exists. After that, "-" while it is missing.
+        const isOurDataMissing = this.rank2Perf?.length === 0;
+        if (isOurDataMissing && !this.hasColumns) return;
+        this.hasColumns = true;
+
         this.observer.disconnect();
 
         const displayingUsers = this.getDisplayingUserList();
@@ -149,7 +155,10 @@ class StandingTable {
         // A slow download can end after the next refresh's: keep the newer standings.
         if (refreshOrder < this.shownRefreshOrder) return;
         this.shownRefreshOrder = refreshOrder;
-        if (predictionData) Object.assign(this, predictionData);
+        if (predictionData) {
+            this.rank2Perf = predictionData.rank2Perf;
+            this.roundedPerfHistories = predictionData.roundedPerfHistories;
+        }
         this.standings = standings;
     }
 
