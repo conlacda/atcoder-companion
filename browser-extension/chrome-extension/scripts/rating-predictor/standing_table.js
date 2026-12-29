@@ -1,6 +1,8 @@
 class StandingTable {
     constructor() {
         this.perfRatingData = new Map();
+        this.lastRefreshOrder = 0;
+        this.shownRefreshOrder = 0;
         this._table = document.querySelector('table');
         this.observer = new MutationObserver(() => this.fillDataToColumns());
         this.listenStandingsChange();
@@ -22,14 +24,7 @@ class StandingTable {
         for (let i = 0; i < trows.length - 2; i++) {
             const row = trows[i];
             const result = data[i];
-            const performance = this.appendResultCell(
-                row,
-                result?.performance ? Color.rating(result.performance) : '-',
-            );
-            if (result?.confident === false) {
-                performance.title = 'not sure';
-                performance.append('*');
-            }
+            this.appendResultCell(row, result?.performance ? Color.rating(result.performance) : '-');
 
             const diff = result?.isRated ? Color.diff(result.newRating - result.oldRating) : '-';
             this.appendResultCell(row, diff);
@@ -55,7 +50,6 @@ class StandingTable {
         const line = document.createElement('p');
         line.append(content);
         cell.append(line);
-        return line;
     }
 
     /**
@@ -84,31 +78,21 @@ class StandingTable {
         });
     }
 
+    appendHeaderCell(row, icon, title) {
+        const cell = document.createElement('th');
+        cell.className = 'ext-added';
+        cell.title = title;
+        cell.textContent = icon;
+        row.append(cell);
+    }
+
     // Adds the header and footer cells of the 3 columns.
     addHeaderAndFooter() {
         // Header
         const tr = this._table.querySelector('thead').querySelector('tr');
-        tr.appendChild(
-            Object.assign(document.createElement('th'), {
-                innerText: '⚡',
-                title: i18n('performance'),
-                className: 'ext-added',
-            }),
-        );
-        tr.appendChild(
-            Object.assign(document.createElement('th'), {
-                innerText: '🔺',
-                title: i18n('diff'),
-                className: 'ext-added',
-            }),
-        );
-        tr.appendChild(
-            Object.assign(document.createElement('th'), {
-                innerText: '🌈',
-                title: i18n('colorChange'),
-                className: 'ext-added',
-            }),
-        );
+        this.appendHeaderCell(tr, '⚡', i18n('performance'));
+        this.appendHeaderCell(tr, '🔺', i18n('diff'));
+        this.appendHeaderCell(tr, '🌈', i18n('colorChange'));
 
         // Footer
         const trows = this._table.querySelector('tbody').querySelectorAll('tr:not(.ext-practice-row)');
@@ -134,20 +118,66 @@ class StandingTable {
         });
     }
 
-    // Listen the standings data changes when user click the refresh button
+    /**
+     * The histories are big: a refresh downloads them again only when this is true.
+     * Implement this function for the tables that cannot predict without a history.
+     */
+    needsNewHistories(standings) {
+        return false;
+    }
+
+    // Our data changes during the contest: the performance of each rank, and the histories of the new users.
+    async fetchPredictionData(standings) {
+        const contest = new Contest(getContestName());
+        // A failed download must not stop the refresh: "-" without performances, or the current histories.
+        const [rank2Perf, newHistories] = await Promise.all([
+            contest.fetchPredictedPerfArr().catch(() => []),
+            this.needsNewHistories(standings) ? contest.fetchRoundedPerfHistory().catch(() => null) : null,
+        ]);
+        // Added to the old ones: main.js gets the current user's history from AtCoder.
+        const roundedPerfHistories = newHistories
+            ? { ...this.roundedPerfHistories, ...newHistories }
+            : this.roundedPerfHistories;
+        return { rank2Perf, roundedPerfHistories };
+    }
+
+    async refreshStandings(standings) {
+        this.lastRefreshOrder++;
+        const refreshOrder = this.lastRefreshOrder;
+        // Only the predicting tables use our data, not the finished contest's.
+        const predictionData = this.rank2Perf ? await this.fetchPredictionData(standings) : null;
+        // A slow download can end after the next refresh's: keep the newer standings.
+        if (refreshOrder < this.shownRefreshOrder) return;
+        this.shownRefreshOrder = refreshOrder;
+        if (predictionData) {
+            this.rank2Perf = predictionData.rank2Perf;
+            this.roundedPerfHistories = predictionData.roundedPerfHistories;
+        }
+        this.standings = standings;
+    }
+
+    // Listen the standings data changes when user click the refresh button, or with the auto refresh
     listenStandingsChange() {
         // Intercept XMLHttpRequest
         const originalXhrOpen = XMLHttpRequest.prototype.open;
         const standingTable = this;
         XMLHttpRequest.prototype.open = function (...args) {
             const xhr = this;
-            xhr.addEventListener('load', async () => {
-                if (this.responseURL.endsWith(`contests/${getContestName()}/standings/json`) && this.status === 200) {
-                    // TODO: fetch roundedPerfHistories
-                    // Only the predicting tables use our data, not the finished contest's.
-                    if (standingTable.rank2Perf)
-                        standingTable.rank2Perf = await new Contest(getContestName()).fetchPredictedPerfArr();
-                    standingTable.standings = JSON.parse(this.responseText);
+            xhr.addEventListener('load', () => {
+                const isStandingsRefresh =
+                    this.responseURL.endsWith(getStandingsJsonPath(getContestName())) && this.status === 200;
+                if (isStandingsRefresh) {
+                    standingTable.refreshStandings(JSON.parse(this.responseText));
+                }
+
+                // "Show ghost" adds a parameter to the URL.
+                const isVirtualStandingsRefresh =
+                    this.responseURL.split('?')[0].endsWith(`contests/${getContestName()}/standings/virtual/json`) &&
+                    this.status === 200;
+                if (isVirtualStandingsRefresh) {
+                    standingTable.virtualStandings = JSON.parse(this.responseText);
+                    standingTable.calPerfAndRating();
+                    standingTable.fillDataToColumns();
                 }
             });
             return originalXhrOpen.apply(this, args);

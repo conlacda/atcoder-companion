@@ -21,8 +21,6 @@ class AlgoPredictedStandingTable extends StandingTable {
     }
 
     calPerfAndRating() {
-        // The bottom ranks are not accurate yet (ABC ~10, ARC ~40): marked "not sure".
-        const bottomRatedRank = this.standings.StandingsData.at(-1).RatedRank;
         const standingsData = this.standings.StandingsData;
         for (let i = 0; i < standingsData.length; i++) {
             const userScreenName = standingsData[i].UserScreenName;
@@ -30,18 +28,19 @@ class AlgoPredictedStandingTable extends StandingTable {
             const isDeleted = standingsData[i].UserIsDeleted;
             const oldRating = standingsData[i].Rating;
             const rank = standingsData[i].RatedRank; // rank has not been rounded
-            const upPerformance = this.rank2Perf[Math.floor(rank) - 1] ?? 0; // ?? 0: users who joined after our data was made
-            const downPerformance = this.rank2Perf[Math.ceil(rank) - 1] ?? 0;
+            const upPerformance = this.rank2Perf[Math.floor(rank) - 1];
+            const downPerformance = this.rank2Perf[Math.ceil(rank) - 1];
+            // Our data is missing, or older than this user: "-" in the 3 columns. 0 is a real performance.
+            if (!Number.isFinite(upPerformance) || !Number.isFinite(downPerformance)) continue;
+
             const perfInContest = Math.floor((upPerformance + downPerformance) / 2);
             const competitionNum = standingsData[i].Competitions;
             let newRating = oldRating;
             if (isRated && !isDeleted) {
-                // The history is more accurate than the last rating.
-                if (userScreenName in this.roundedPerfHistories) {
-                    newRating = this.calculateRatingFromPerfArr(
-                        this.roundedPerfHistories[userScreenName],
-                        perfInContest,
-                    );
+                // The history is exact, unless our data misses a contest: up to 195 points off in ABC490.
+                const history = this.roundedPerfHistories[userScreenName];
+                if (history?.length === competitionNum) {
+                    newRating = this.calculateRatingFromPerfArr(history, perfInContest);
                 } else {
                     newRating = this.predictNewRatingFromLast(oldRating, perfInContest, competitionNum);
                 }
@@ -53,17 +52,19 @@ class AlgoPredictedStandingTable extends StandingTable {
                 oldRating: oldRating,
                 newRating: newRating,
                 isRated: isRated,
-                confident: bottomRatedRank === rank ? false : true,
             });
         }
     }
 
+    // For the users whose history is missing or not complete: usually 0 to 2 points off.
     predictNewRatingFromLast(oldRating, performance, competitionNum) {
-        return calc_rating_from_last(oldRating, performance, competitionNum);
+        if (competitionNum === 0) return this.calculateRatingFromPerfArr([], performance);
+        // AtCoder shows the ratings under 400 "positivized": the formula needs the original one.
+        return calc_rating_from_last(unpositivize_rating(oldRating), performance, competitionNum);
     }
 
     calculateRatingFromPerfArr(pastPerfArr, perfInContest) {
-        // Slower than predictNewRatingFromLast, but right with few contests.
+        // Slower than predictNewRatingFromLast, but exact.
         return calc_rating([...pastPerfArr, perfInContest].toReversed());
     }
 

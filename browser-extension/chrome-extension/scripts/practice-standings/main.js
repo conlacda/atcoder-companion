@@ -9,7 +9,7 @@ const waitForStandings = async () => {
     // No practice results on the virtual, extended and team standings.
     const isMainStandingsPage = /^\/contests\/[^/]+\/standings\/?$/.test(window.location.pathname);
     // Heuristic contests: the submissions' scores are not the standings' scores.
-    if (!isMainStandingsPage || isHeuristic || !getUserSettings().showPracticeSolves) return;
+    if (!isMainStandingsPage || isHeuristic || !(await getPageUserSettings()).showPracticeSolves) return;
 
     const contestEnd = endTime.unix();
     if (contestEnd > Date.now() / 1000) return;

@@ -20,6 +20,18 @@ class HeuristicPredictedStandingTable extends StandingTable {
         this.fillDataToColumns();
     }
 
+    // During a heuristic contest, IsRated is true for everyone: rated means submitted.
+    isRatedUser(user) {
+        return user.IsRated && user.TotalResult.Count > 0;
+    }
+
+    // Users enter our data at their first submission.
+    needsNewHistories(standings) {
+        return standings.StandingsData.some(
+            (user) => this.isRatedUser(user) && !(user.UserScreenName in this.roundedPerfHistories),
+        );
+    }
+
     // Only the users on the page, to keep it fast.
     recalculatePerfAndRating() {
         const displayingUsers = new Set(this.getDisplayingUserList());
@@ -28,24 +40,26 @@ class HeuristicPredictedStandingTable extends StandingTable {
             if (this.perfRatingData.has(userScreenName) || !displayingUsers.has(userScreenName)) {
                 continue;
             }
-            // IsRated is always true in heuristic contests: rated means submitted.
-            const isRated = this.standings.StandingsData[i].TotalResult.Count > 0;
+            if (!this.isRatedUser(this.standings.StandingsData[i])) continue;
+
             const isDeleted = this.standings.StandingsData[i].UserIsDeleted;
             const oldRating = this.standings.StandingsData[i].Rating;
             const rank = this.standings.StandingsData[i].RatedRank; // rank has not been rounded
-            const upPerformance = this.rank2Perf[Math.floor(rank) - 1] ?? 0; // ?? 0: users who joined after our data was made
-            const downPerformance = this.rank2Perf[Math.ceil(rank) - 1] ?? 0;
+            const upPerformance = this.rank2Perf[Math.floor(rank) - 1];
+            const downPerformance = this.rank2Perf[Math.ceil(rank) - 1];
+            // Our data is missing, or older than this user: "-" in the 3 columns. 0 is a real performance.
+            if (!Number.isFinite(upPerformance) || !Number.isFinite(downPerformance)) continue;
+
             const perfInContest = Math.floor((upPerformance + downPerformance) / 2);
+            // Our data has a new user a few minutes after their first submission.
+            const hasHistory = userScreenName in this.roundedPerfHistories;
             let newRating = oldRating;
-            if (isRated && !isDeleted) {
-                // The history is more accurate than the last performance.
-                if (userScreenName in this.roundedPerfHistories) {
-                    const decayedPerfsAndWeights = this.getDecayedPerfsAndWeights(
-                        [...this.roundedPerfHistories[userScreenName][0], perfInContest],
-                        [...this.roundedPerfHistories[userScreenName][1], getContestName()],
-                    );
-                    newRating = this.calculateRatingFromPerfArr(decayedPerfsAndWeights);
-                }
+            if (!isDeleted && hasHistory) {
+                const decayedPerfsAndWeights = this.getDecayedPerfsAndWeights(
+                    [...this.roundedPerfHistories[userScreenName][0], perfInContest],
+                    [...this.roundedPerfHistories[userScreenName][1], getContestName()],
+                );
+                newRating = this.calculateRatingFromPerfArr(decayedPerfsAndWeights);
             }
 
             this.perfRatingData.set(userScreenName, {
@@ -53,8 +67,7 @@ class HeuristicPredictedStandingTable extends StandingTable {
                 userScreenName: userScreenName,
                 oldRating: oldRating,
                 newRating: newRating,
-                isRated: isRated,
-                confident: true,
+                isRated: hasHistory, // no history yet: "-", not "±0"
             });
         }
     }
@@ -74,7 +87,9 @@ class HeuristicPredictedStandingTable extends StandingTable {
             )
                 endIndex++;
 
-            for (let i = startIndex; i <= endIndex; i++) if (this.standings.StandingsData[i].IsRated) ratedCount++;
+            for (let i = startIndex; i <= endIndex; i++) {
+                if (this.isRatedUser(this.standings.StandingsData[i])) ratedCount++;
+            }
 
             const actualRatedRank = (beforeRatedCount + 1 + beforeRatedCount + ratedCount) / 2;
             for (let i = startIndex; i <= endIndex; i++) this.standings.StandingsData[i].RatedRank = actualRatedRank;
@@ -82,13 +97,6 @@ class HeuristicPredictedStandingTable extends StandingTable {
             beforeRatedCount += ratedCount;
             endIndex++;
             startIndex = endIndex;
-        }
-
-        // add rated rank for the unrated participants
-        let curRank = beforeRatedCount + 1;
-        for (let i = this.standings.StandingsData.length - 1; i >= 0; i--) {
-            if (this.standings.StandingsData[i].IsRated) curRank = this.standings.StandingsData[i].RatedRank;
-            else this.standings.StandingsData[i].RatedRank = curRank;
         }
     }
 

@@ -1,10 +1,48 @@
+/**
+ * AHC only: the division of this standings page. Only some long contests have divisions.
+ * @returns {string|null}
+ * - 'human_only': /standings/human_only
+ * - 'with_ai': /standings/with_ai
+ * - null: the other standings, and all the algorithm contests
+ */
+const getAhcDivision = () => {
+    const page = /^\/contests\/[^/]+\/standings\/([^/]+)\/?$/.exec(location.pathname)?.[1];
+    if (!page || ['extended', 'virtual', 'team'].includes(page)) return null;
+    return page;
+};
+
+/**
+ * @example
+ * getStandingsJsonPath('abc400'); // 'contests/abc400/standings/json'
+ * getStandingsJsonPath('ahc074'); // 'contests/ahc074/standings/human_only/json' on /standings/human_only
+ */
+const getStandingsJsonPath = (contestName) => {
+    const division = getAhcDivision();
+    const standingsPath = `contests/${contestName}/standings`;
+    return division ? `${standingsPath}/${division}/json` : `${standingsPath}/json`;
+};
+
+/**
+ * AHC only: our data has one file per division. The first division of AtCoder's menu has the contest's own file.
+ * @example
+ * getAhcDivisionSuffix('ahc074'); // '' on /standings/human_only, the first one: ahc074_ranking_to_perf.json
+ * getAhcDivisionSuffix('ahc074'); // '_with_ai' on /standings/with_ai: ahc074_with_ai_ranking_to_perf.json
+ */
+const getAhcDivisionSuffix = (contestName) => {
+    const division = getAhcDivision();
+    if (!division) return '';
+    // The links with a "?" change the language.
+    const firstLink = document.querySelector(`a[href^="/contests/${contestName}/standings/"]:not([href*="?"])`);
+    return firstLink?.pathname.endsWith(`/${division}`) ? '' : `_${division}`;
+};
+
 class Contest {
     constructor(contestName) {
         this.contestName = contestName;
     }
 
     async fetchStandingFromAtcoder() {
-        const resourceUrl = `https://atcoder.jp/contests/${this.contestName}/standings/json`;
+        const resourceUrl = `https://atcoder.jp/${getStandingsJsonPath(this.contestName)}`;
         let res = await fetchWithRetry(resourceUrl);
         if (res.status !== 200) return [];
 
@@ -42,7 +80,7 @@ class Contest {
 
     // Not cached: the file is 404 in the first minutes, and a cached 404 would stay.
     async fetchPredictedPerfArr(needToCache = false) {
-        const resourceUrl = `https://raw.githubusercontent.com/conlacda/ac-perf-data/main/data/${this.contestName}_ranking_to_perf.json`;
+        const resourceUrl = `https://raw.githubusercontent.com/conlacda/ac-perf-data/main/data/${this.contestName}${getAhcDivisionSuffix(this.contestName)}_ranking_to_perf.json`;
         const option = needToCache ? {} : { cache: 'no-store' };
         let res = await fetchWithRetry(resourceUrl, option);
         if (res.status !== 200) return [];

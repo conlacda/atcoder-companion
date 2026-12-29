@@ -25,6 +25,7 @@ class PredictedVirtualStandingTable extends StandingTable {
         }
 
         const isUnratedContest = this.standings.StandingsData.every((user) => !user.IsRated);
+        const hasNoPerformances = isUnratedContest || this.rank2Perf.length === 0;
 
         // Predict performance of (score, time) in virtualStandings
         this.perfRatingData = new Map();
@@ -40,12 +41,11 @@ class PredictedVirtualStandingTable extends StandingTable {
             }
             const userScreenName = this.virtualStandings.StandingsData[i].UserScreenName;
             this.perfRatingData.set(userScreenName, {
-                performance: isUnratedContest ? '-' : positivize(sep[pointer]?.performance ?? 0),
+                performance: hasNoPerformances ? '-' : positivize(sep[pointer]?.performance ?? 0),
                 userScreenName: userScreenName,
                 oldRating: 0,
                 newRating: 0,
                 isRated: false,
-                confident: true,
             });
         }
     }
