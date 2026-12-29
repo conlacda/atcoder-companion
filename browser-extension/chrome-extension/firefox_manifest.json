@@ -100,7 +100,12 @@
         {
             "js": ["scripts/tasks_print/main.js", "scripts/tasks_print/jump_links.js"],
             "css": ["styles/tasks_print.css"],
-            "matches": ["*://atcoder.jp/contests/*/tasks_print", "*://atcoder.jp/contests/*/tasks_print?*"]
+            "matches": [
+                "*://atcoder.jp/contests/*/tasks_print",
+                "*://atcoder.jp/contests/*/tasks_print?*",
+                "*://atcoder.jp/contests/*/tasks_print/",
+                "*://atcoder.jp/contests/*/tasks_print/?*"
+            ]
         },
         {
             "js": [

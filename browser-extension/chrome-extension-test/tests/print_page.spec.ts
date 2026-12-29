@@ -5,6 +5,7 @@ declare const chrome: any;
 
 let page: Page;
 let settingsUrl: string;
+const printPageUrl = 'https://atcoder.jp/contests/abc042/tasks_print';
 
 // Each test opens its own tab, and leaves the default settings: they can run in any order.
 test.beforeEach(async ({ sharedContext, extensionId }) => {
@@ -19,7 +20,7 @@ test.afterEach(async () => {
 });
 
 test('The links to the tasks stay on screen, and go from any task to any other', async () => {
-    await page.goto('https://atcoder.jp/contests/abc042/tasks_print');
+    await page.goto(printPageUrl);
     const linkBar = page.locator('.ext-jump-links');
     for (const letter of ['D', 'B']) {
         await linkBar.getByText(letter, { exact: true }).click();
@@ -28,10 +29,15 @@ test('The links to the tasks stay on screen, and go from any task to any other',
     }
 });
 
+test('A print-page link opened in a fresh tab scrolls to its task', async () => {
+    await page.goto(`${printPageUrl}#task-D`);
+    await expect(page.locator('#task-D')).toBeInViewport();
+});
+
 test('Each task has a Submit button, when the setting is on', async () => {
     await page.goto(settingsUrl);
     await page.locator('#showSubmitBtnsInTaskPrint').setChecked(true);
-    await page.goto('https://atcoder.jp/contests/abc042/tasks_print');
+    await page.goto(printPageUrl);
     // ABC042's C and D are ARC058's A and B, and the print page only shows the letter.
     for (const [letter, task] of [
         ['A', 'abc042_a'],
@@ -41,5 +47,16 @@ test('Each task has a Submit button, when the setting is on', async () => {
             has: page.locator(':scope > span.h2', { hasText: `${letter} - ` }),
         });
         await expect(statement.locator('a.ext-submit')).toHaveAttribute('href', new RegExp(`taskScreenName=${task}$`));
+    }
+});
+
+test('The print page supports a trailing slash with and without a language parameter', async () => {
+    await page.goto(settingsUrl);
+    await page.locator('#showSubmitBtnsInTaskPrint').setChecked(true);
+    for (const suffix of ['/', '/?lang=en']) {
+        await page.goto(printPageUrl + suffix);
+        await expect(page.locator('.ext-jump-links')).toBeVisible();
+        await expect(page.locator('.btn-copy').first()).toBeVisible();
+        await expect(page.locator('.ext-submit')).toHaveCount(4);
     }
 });

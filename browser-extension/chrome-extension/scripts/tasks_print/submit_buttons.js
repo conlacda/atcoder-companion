@@ -4,7 +4,7 @@
  * Their links come from the task list, which has them when the user can submit.
  */
 (async () => {
-    if (!location.pathname.endsWith('/tasks_print')) return;
+    if (!/\/tasks_print\/?$/.test(location.pathname)) return;
 
     const settings = await getPageUserSettings();
     if (!settings.showSubmitBtnsInTaskPrint) return;
