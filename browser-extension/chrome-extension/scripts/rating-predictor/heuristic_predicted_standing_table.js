@@ -91,8 +91,9 @@ class HeuristicPredictedStandingTable extends StandingTable {
     }
 
     /**
-     * Tied users have the average performance of their places, rounded to the nearest integer, like in
-     * AtCoder's results. Our data can be older than the standings: only the places that it has count.
+     * Tied users have the average performance of their places, rounded to the nearest integer:
+     * https://info.atcoder.jp/entry/ahc_rating_v3_en#23-Performance
+     * Our data can be older than the standings: only the places that it has count.
      * @returns {Map<number, number>} rank => performance
      */
     calculatePerformancesByRank() {

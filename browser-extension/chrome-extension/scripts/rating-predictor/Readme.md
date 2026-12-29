@@ -101,9 +101,14 @@ Users enter the GitHub files at their first submission. When AtCoder refreshes t
 
 ### The performance
 
-The backend calculates the performance of each rank, with the formula of ver.3. Only the users who submitted are ranked: the others have "-".
+The backend calculates the performance of each rank, and the extension only reads the result. The formula is in AtCoder's article on ver.3: section [2.2](https://info.atcoder.jp/entry/ahc_rating_v3_en#22-APerf) for `APerf`, and [2.3](https://info.atcoder.jp/entry/ahc_rating_v3_en#23-Performance) for the performance. It is the one of an [algorithm contest](#step-1-the-performance-of-each-rank), with two differences:
 
-Tied users have the average performance of their places, rounded to the nearest integer. When the file is older than the standings, the last places are not in it yet: we use the average of the others.
+- `APerf`: a past contest of the other format (long, 24 hours or more, or short) counts half. A user without a past contest has 1000, and a user with few contests is pulled towards it.
+- Divisions: each one is calculated by itself. The right side of (2) is then `r - 1 + n / (2N)`, with `n` users in the division and `N` in all of them.
+
+The code and our notes are in the backend, the `ac-perf-data` project (`acperf/performance.py` and `docs/rating-rules.md` there; they are not in the public repository).
+
+Only the users who submitted are ranked: the others have "-". Tied users have the average performance of their places, rounded to the nearest integer (section 2.3 too). When the file is older than the standings, the last places are not in it yet: we use the average of the others.
 
 **Example**: in AHC076, rank 100 is a performance of 1761. In AHC065, 26 users share the places 680 to 705 with 0 points. Their average is 121, shown as 199: a performance under 400 is changed like a rating.
 
