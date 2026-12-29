@@ -1,15 +1,11 @@
-/**
- * Add a bar of links to the tasks, "A B C D", to the print page: it is one long page. The bar stays
- * below AtCoder's fixed header, so that users can go from any task to any other. Its style is in
- * styles/tasks_print.css.
- */
+// Screenshot: images/print-page-links.png, at the root of the repository.
 (() => {
     const titles = document.querySelectorAll('#main-container span.h2');
     const header = document.querySelector('.navbar-fixed-top');
     if (titles.length < 2 || !header) return;
 
     const bar = document.createElement('div');
-    bar.className = 'ext-jump-links hidden-print'; // hidden-print: not on paper.
+    bar.className = 'ext-jump-links hidden-print';
     for (const title of titles) {
         const letter = title.textContent.split(' - ')[0].trim();
         title.id = `task-${letter}`;
