@@ -1,23 +1,23 @@
-// Screenshot: images/print-page-links.png, at the root of the repository.
+// See: images/print-page-links.png
 (() => {
-    const titles = document.querySelectorAll('#main-container span.h2');
+    const taskNames = document.querySelectorAll('#main-container span.h2');
     const header = document.querySelector('.navbar-fixed-top');
-    if (titles.length < 2 || !header) return;
+    if (taskNames.length < 2 || !header) return;
 
     const bar = document.createElement('div');
     bar.className = 'ext-jump-links hidden-print';
-    for (const title of titles) {
-        const letter = title.textContent.split(' - ')[0].trim();
-        title.id = `task-${letter}`;
+    for (const taskName of taskNames) {
+        const letter = taskName.textContent.split(' - ')[0].trim();
+        taskName.id = `task-${letter}`;
 
         const link = document.createElement('a');
         link.className = 'btn btn-default btn-sm';
-        link.href = `#${title.id}`;
-        link.title = title.textContent.trim();
+        link.href = `#${taskName.id}`;
+        link.title = taskName.textContent.trim();
         link.textContent = letter;
         bar.append(link);
     }
-    titles[0].parentElement.before(bar);
+    taskNames[0].parentElement.before(bar);
 
     // In a narrow window, the links take more lines: the tasks must still stop below the bar.
     new ResizeObserver(() => {

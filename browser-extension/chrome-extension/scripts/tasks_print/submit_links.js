@@ -10,14 +10,14 @@
     if (!settings.showSubmitBtnsInTaskPrint) return;
 
     const tasks = await getTasksByLetter();
-    for (const title of document.querySelectorAll('#main-container span.h2')) {
-        const submit = tasks.get(title.textContent.split(' - ')[0].trim())?.submit;
+    for (const taskName of document.querySelectorAll('#main-container span.h2')) {
+        const submit = tasks.get(taskName.textContent.split(' - ')[0].trim())?.submit;
         if (!submit) continue;
         const link = document.createElement('a');
         link.className = 'btn btn-primary hidden-print ext-submit'; // hidden-print: not on paper.
         link.href = submit.getAttribute('href');
         link.target = '_blank';
         link.textContent = submit.textContent.trim();
-        title.parentElement.append(link);
+        taskName.parentElement.append(link);
     }
 })();
