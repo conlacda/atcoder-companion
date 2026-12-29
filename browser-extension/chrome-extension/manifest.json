@@ -112,7 +112,7 @@
                 "scripts/rating-predictor/rating.js",
                 "scripts/shared/task_list.js",
                 "scripts/task-difficulty/main.js",
-                "scripts/tasks_print/submit_links.js",
+                "scripts/tasks_print/submit_buttons.js",
                 "scripts/virtual-timer/main.js"
             ],
             "css": ["styles/task_difficulty.css"],

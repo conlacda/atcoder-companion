@@ -28,7 +28,7 @@ test('The links to the tasks stay on screen, and go from any task to any other',
     }
 });
 
-test('Each task has a link to submit it, when the setting is on', async () => {
+test('Each task has a Submit button, when the setting is on', async () => {
     await page.goto(settingsUrl);
     await page.locator('#showSubmitBtnsInTaskPrint').setChecked(true);
     await page.goto('https://atcoder.jp/contests/abc042/tasks_print');

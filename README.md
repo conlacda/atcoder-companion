@@ -40,7 +40,7 @@ During a virtual contest, AtCoder's clock shows the remaining time, like in a co
 
 The print page (`/tasks_print`) has a bar of links to each task. It stays at the top while you scroll, so you can go from any task to any other.
 
-Each task can also end with a link to submit, in a new tab: the page stays open. Turn it on in the popup.
+Each task can also end with a Submit button. It opens a new tab, so the page stays open. Turn it on in the popup.
 
 ### Solved problem status
 
