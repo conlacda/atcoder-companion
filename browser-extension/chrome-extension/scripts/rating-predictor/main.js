@@ -88,7 +88,8 @@ const USER_SETTINGS = {
     const contest = new Contest(getContestName());
     await waitForElm('table');
 
-    // AtCoder's own check (standings.js); the final results come after the end.
+    // AtCoder's own check (standings.js); the final results come after the end. We ask for them only when the
+    // page loads: some contests never get any, so asking again and again would never stop.
     const isContestOver = getServerTime().isAfter(endTime);
     const fixedResult = isContestOver ? await contest.fetchFinalResultFromAtcoder() : [];
     if (isVirtualStandingPage()) {
