@@ -17,7 +17,7 @@ class PredictedVirtualStandingTable extends StandingTable {
             contest.fetchStandingFromAtcoder().catch(() => null),
             contest.fetchPredictedPerfArr().catch(() => []),
         ]);
-        if (refreshOrder < this.shownRefreshOrder) return;
+        if (this.disposed || refreshOrder < this.shownRefreshOrder) return;
 
         this.shownRefreshOrder = refreshOrder;
         this.standings = standings;

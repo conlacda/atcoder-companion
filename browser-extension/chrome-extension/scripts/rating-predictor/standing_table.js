@@ -3,10 +3,15 @@ class StandingTable {
         this.perfRatingData = new Map();
         this.lastRefreshOrder = 0;
         this.shownRefreshOrder = 0;
+        this.disposed = false;
         this.hasColumns = false;
         this._table = document.querySelector('table');
         this.observer = new MutationObserver(() => this.fillDataToColumns());
-        this.listenStandingsChange();
+    }
+
+    dispose() {
+        this.disposed = true;
+        this.observer.disconnect();
     }
 
     // Add data to the columns of performnace, diff, color change
@@ -148,17 +153,12 @@ class StandingTable {
     }
 
     async refreshStandings(standings) {
-        this.lastRefreshOrder++;
-        const refreshOrder = this.lastRefreshOrder;
-        // Only the predicting tables use our data, not the finished contest's.
-        const predictionData = this.rank2Perf ? await this.fetchPredictionData(standings) : null;
+        const refreshOrder = ++this.lastRefreshOrder;
+        const predictionData = await this.fetchPredictionData(standings);
         // A slow download can end after the next refresh's: keep the newer standings.
-        if (refreshOrder < this.shownRefreshOrder) return;
+        if (this.disposed || refreshOrder < this.shownRefreshOrder) return;
         this.shownRefreshOrder = refreshOrder;
-        if (predictionData) {
-            this.rank2Perf = predictionData.rank2Perf;
-            this.roundedPerfHistories = predictionData.roundedPerfHistories;
-        }
+        Object.assign(this, predictionData);
         this.standings = standings;
     }
 
@@ -166,29 +166,5 @@ class StandingTable {
         this.virtualStandings = virtualStandings;
         this.calPerfAndRating();
         this.fillDataToColumns();
-    }
-
-    // Listen the standings data changes when user click the refresh button, or with the auto refresh
-    listenStandingsChange() {
-        // Intercept XMLHttpRequest
-        const originalXhrOpen = XMLHttpRequest.prototype.open;
-        const standingTable = this;
-        XMLHttpRequest.prototype.open = function (...args) {
-            const xhr = this;
-            xhr.addEventListener('load', () => {
-                if (this.status !== 200) return;
-                // "Show ghost" adds a parameter to the URL.
-                const path = this.responseURL.split('?')[0];
-                const contestName = getContestName();
-                if (standingTable.virtualStandings) {
-                    if (path.endsWith(`contests/${contestName}/standings/virtual/json`)) {
-                        standingTable.refreshVirtualStandings(JSON.parse(this.responseText));
-                    }
-                } else if (path.endsWith(getStandingsJsonPath(contestName))) {
-                    standingTable.refreshStandings(JSON.parse(this.responseText));
-                }
-            });
-            return originalXhrOpen.apply(this, args);
-        };
     }
 }

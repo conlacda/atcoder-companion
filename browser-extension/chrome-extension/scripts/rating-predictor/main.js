@@ -81,70 +81,120 @@ const USER_SETTINGS = {
     },
 };
 
+// AtCoder uses the same XHR for manual and automatic refreshes.
+const listenStandingsChange = (pathname, onRefresh) => {
+    const originalOpen = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (...args) {
+        const request = originalOpen.apply(this, args);
+        this.addEventListener(
+            'load',
+            () => {
+                if (this.status === 200 && this.responseURL && new URL(this.responseURL).pathname === pathname) {
+                    onRefresh(JSON.parse(this.responseText));
+                }
+            },
+            { once: true },
+        );
+        return request;
+    };
+};
+
 (async () => {
     const userSettings = await getPageUserSettings();
     if (userSettings.prediction === USER_SETTINGS.PREDICT.DISABLED) return;
 
-    const contest = new Contest(getContestName());
+    const contestName = getContestName();
+    const contest = new Contest(contestName);
     await waitForElm('table');
 
-    // AtCoder's own check (standings.js); the final results come after the end.
-    const isContestOver = getServerTime().isAfter(endTime);
-    const fixedResult = isContestOver ? await contest.fetchFinalResultFromAtcoder() : [];
-    if (isVirtualStandingPage()) {
-        const standings = await contest.fetchStandingFromAtcoder().catch(() => ({ StandingsData: [] }));
-        if (fixedResult.length > 0) {
-            // https://img.atcoder.jp/public/a68b1c6/js/standings.js
-            const virtualStandings = isVuePresent('standings')
-                ? vueStandings.standings
-                : await contest.fetchVirtualStandingFromAtcoder();
-            new VirtualStandingTable(virtualStandings, standings, fixedResult);
-        } else {
-            // Predict perf on the virtual standing page without the final result from Atcoder
-            const rank2Perf = await contest.fetchPredictedPerfArr().catch(() => []);
-            const virtualStandings = isVuePresent('standings')
-                ? vueStandings.standings
-                : await contest.fetchVirtualStandingFromAtcoder();
-            new PredictedVirtualStandingTable(virtualStandings, standings, rank2Perf);
-        }
-    } else if (isExtendedStandingPage()) {
-        const extendedStandings = isVuePresent('standings')
-            ? vueStandings.standings
-            : await contest.fetchExtendedStandingsFromAtcoder();
-        new ExtendedStandingTable(extendedStandings, fixedResult);
-    } else {
-        /**
-         * Trick: after a contest, in order to check the accuracy of the prediction
-         * comment FixedStandingTable then use AlgoPredictedStandingTable to predict.
-         * Now the rating changes will be the difference between prediction and reality.
-         */
-        if (fixedResult.length > 0) {
-            const standings = isVuePresent('standings')
-                ? vueStandings.standings
-                : await contest.fetchStandingFromAtcoder();
-            new FixedStandingTable(standings, fixedResult);
-        } else {
-            if (userSettings.prediction === USER_SETTINGS.PREDICT.PAST_CONTESTS_ONLY) return;
-            // Set up the table while the first prediction file is still being generated.
-            const [rank2Perf, contest_type, roundedPerfHistories] = await Promise.all([
-                contest.fetchPredictedPerfArr().catch(() => []),
-                contest.getContestType(),
-                contest.fetchRoundedPerfHistory().catch(() => ({})),
-            ]);
+    const isVirtual = isVirtualStandingPage();
+    const isExtended = isExtendedStandingPage();
+    const isContestOver = () => getServerTime().isAfter(endTime);
+    const fetchFinalResults = () => contest.fetchFinalResultFromAtcoder().catch(() => []);
+    const fetchOfficialStandings = () => contest.fetchStandingFromAtcoder().catch(() => ({ StandingsData: [] }));
+    let fixedResult = isContestOver() ? await fetchFinalResults() : [];
+    let officialStandings = isVirtual ? await fetchOfficialStandings() : null;
+    const missingOfficialStandings = (results) =>
+        isVirtual && officialStandings.StandingsData.length === 0 && results.some((row) => row.IsRated);
+    if (missingOfficialStandings(fixedResult)) fixedResult = [];
 
-            const standings = isVuePresent('standings')
-                ? vueStandings.standings
-                : await contest.fetchStandingFromAtcoder();
-            if (joinedAsRatedUser(standings, userScreenName) && !(userScreenName in roundedPerfHistories)) {
-                const history = await getPerfHistory(userScreenName, contest_type).catch(() => null);
-                if (history) roundedPerfHistories[userScreenName] = history;
-            }
-            if (contest_type === 'algo') {
-                new AlgoPredictedStandingTable(roundedPerfHistories, rank2Perf, standings);
-            } else if (contest_type === 'heuristic') {
-                const heuristicContests = await contest.getHeuristicContestList().catch(() => ({}));
-                new HeuristicPredictedStandingTable(roundedPerfHistories, rank2Perf, standings, heuristicContests);
-            }
+    const getVueStandings = () => (isVuePresent('standings') ? vueStandings.standings : null);
+    let standings = getVueStandings();
+    if (!standings) {
+        if (isVirtual) standings = await contest.fetchVirtualStandingFromAtcoder();
+        else if (isExtended) standings = await contest.fetchExtendedStandingsFromAtcoder();
+        else standings = await contest.fetchStandingFromAtcoder();
+    }
+
+    let table;
+    const showFinalResults = () => {
+        table?.dispose();
+        if (isVirtual) {
+            table = new VirtualStandingTable(standings, officialStandings, fixedResult);
+        } else if (isExtended) {
+            table = new ExtendedStandingTable(standings, fixedResult);
+        } else {
+            table = new FixedStandingTable(standings, fixedResult);
+        }
+    };
+
+    if (fixedResult.length > 0) {
+        showFinalResults();
+    } else if (isVirtual) {
+        const rank2Perf = await contest.fetchPredictedPerfArr().catch(() => []);
+        standings = getVueStandings() ?? standings;
+        table = new PredictedVirtualStandingTable(standings, officialStandings, rank2Perf);
+    } else if (isExtended) {
+        table = new ExtendedStandingTable(standings, fixedResult);
+    } else if (userSettings.prediction !== USER_SETTINGS.PREDICT.PAST_CONTESTS_ONLY) {
+        const [rank2Perf, contest_type, roundedPerfHistories] = await Promise.all([
+            contest.fetchPredictedPerfArr().catch(() => []),
+            contest.getContestType(),
+            contest.fetchRoundedPerfHistory().catch(() => ({})),
+        ]);
+
+        standings = getVueStandings() ?? standings;
+        if (joinedAsRatedUser(standings, userScreenName) && !(userScreenName in roundedPerfHistories)) {
+            const history = await getPerfHistory(userScreenName, contest_type).catch(() => null);
+            if (history) roundedPerfHistories[userScreenName] = history;
+        }
+        const heuristicContests =
+            contest_type === 'heuristic' ? await contest.getHeuristicContestList().catch(() => ({})) : null;
+        standings = getVueStandings() ?? standings;
+        if (contest_type === 'algo') {
+            table = new AlgoPredictedStandingTable(roundedPerfHistories, rank2Perf, standings);
+        } else if (contest_type === 'heuristic') {
+            table = new HeuristicPredictedStandingTable(roundedPerfHistories, rank2Perf, standings, heuristicContests);
         }
     }
+
+    let checkingFinalResults = false;
+    const checkForFinalResults = async () => {
+        if (fixedResult.length > 0 || checkingFinalResults || !isContestOver()) return;
+        checkingFinalResults = true;
+        try {
+            const results = await fetchFinalResults();
+            if (results.length === 0) return;
+            if (isVirtual) officialStandings = await fetchOfficialStandings();
+            if (missingOfficialStandings(results)) return;
+            fixedResult = results;
+            clearInterval(finalResultsPoll);
+            showFinalResults();
+        } finally {
+            checkingFinalResults = false;
+        }
+    };
+
+    // AtCoder can stop refreshing the standings before publishing the results.
+    const finalResultsPoll = fixedResult.length === 0 ? setInterval(checkForFinalResults, 30_000) : undefined;
+    const standingsPath =
+        isVirtual || isExtended
+            ? `contests/${contestName}/standings/${isVirtual ? 'virtual' : 'extended'}/json`
+            : getStandingsJsonPath(contestName);
+    listenStandingsChange(`/${standingsPath}`, (latestStandings) => {
+        standings = latestStandings;
+        if (isVirtual) table?.refreshVirtualStandings(standings);
+        else table?.refreshStandings(standings);
+        checkForFinalResults();
+    });
 })();

@@ -5,9 +5,13 @@
 class ExtendedStandingTable extends StandingTable {
     constructor(extendedStandings, finalStandings) {
         super();
-        this.extendedStandings = extendedStandings;
         this.finalStandings = finalStandings;
         this.hasDivisions = finalStandings.some((result) => result.Division > 0);
+        this.refreshStandings(extendedStandings);
+    }
+
+    refreshStandings(extendedStandings) {
+        this.extendedStandings = extendedStandings;
         this.calPerfAndRating();
         if (!this.hasDivisions) this.correctPerformance();
         this.fillDataToColumns();

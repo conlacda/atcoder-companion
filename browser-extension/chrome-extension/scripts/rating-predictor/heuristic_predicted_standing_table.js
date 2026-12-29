@@ -32,17 +32,17 @@ class HeuristicPredictedStandingTable extends StandingTable {
         );
     }
 
-    // A rating needs the date and the weight of this contest, and of all the past ones.
-    hasAllContests(roundedPerfHistories) {
-        const pastContestNames = Object.values(roundedPerfHistories).flatMap((history) => history[1]);
-        return [getContestName(), ...pastContestNames].every((contestName) => this.heuristicContests[contestName]);
-    }
-
     async fetchPredictionData(standings) {
+        const contestName = getContestName();
         const predictionData = await super.fetchPredictionData(standings);
-        if (!this.hasAllContests(predictionData.roundedPerfHistories)) {
-            const heuristicContests = await new Contest(getContestName()).getHeuristicContestList().catch(() => ({}));
-            this.heuristicContests = { ...this.heuristicContests, ...heuristicContests };
+        const missingHistoryMetadata = standings.StandingsData.some((user) => {
+            if (!this.isRatedUser(user)) return false;
+            const contestNames = predictionData.roundedPerfHistories[user.UserScreenName]?.[1];
+            return Array.isArray(contestNames) && contestNames.some((name) => !this.heuristicContests[name]);
+        });
+        if (!this.heuristicContests[contestName] || missingHistoryMetadata) {
+            const contests = await new Contest(contestName).getHeuristicContestList().catch(() => ({}));
+            predictionData.heuristicContests = { ...this.heuristicContests, ...contests };
         }
         return predictionData;
     }
@@ -93,26 +93,31 @@ class HeuristicPredictedStandingTable extends StandingTable {
     /**
      * Tied users have the average performance of their places, rounded to the nearest integer:
      * https://info.atcoder.jp/entry/ahc_rating_v3_en#23-Performance
-     * Our data can be older than the standings: only the places that it has count.
+     * A tie needs a performance for every rated position it occupies.
      * @returns {Map<number, number>} rank => performance
      */
     calculatePerformancesByRank() {
-        const ratedUsers = this.standings.StandingsData.filter((user) => this.isRatedUser(user));
-        const tiePerformances = new Map(); // rank => the performances of its places
-        for (let i = 0; i < Math.min(ratedUsers.length, this.rank2Perf.length); i++) {
-            const rank = ratedUsers[i].Rank;
-            if (!tiePerformances.has(rank)) {
-                tiePerformances.set(rank, []);
-            }
-            tiePerformances.get(rank).push(this.rank2Perf[i]);
-        }
+        const rows = this.standings.StandingsData;
+        const performances = new Map();
+        let rowIndex = 0;
+        let performanceIndex = 0;
+        while (rowIndex < rows.length) {
+            const rank = rows[rowIndex].Rank;
+            const firstPosition = performanceIndex;
+            let sum = 0;
+            do {
+                const user = rows[rowIndex++];
+                if (!this.isRatedUser(user)) continue;
+                const performance = this.rank2Perf[performanceIndex++];
+                sum += Number.isFinite(performance) ? performance : NaN;
+            } while (rows[rowIndex]?.Rank === rank);
 
-        const performanceByRank = new Map();
-        for (const [rank, performances] of tiePerformances) {
-            const sum = performances.reduce((total, performance) => total + performance, 0);
-            performanceByRank.set(rank, Math.round(sum / performances.length));
+            const positions = performanceIndex - firstPosition;
+            if (positions > 0 && Number.isFinite(sum)) {
+                performances.set(rank, Math.round(sum / positions));
+            }
         }
-        return performanceByRank;
+        return performances;
     }
 
     // Days between the ends of two contests (Tokyo dates).
