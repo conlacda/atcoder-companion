@@ -10,7 +10,8 @@
     if (!settings.showSubmitBtnsInTaskPrint) return;
 
     const tasks = await getTasksByLetter();
-    for (const taskName of document.querySelectorAll('#main-container span.h2')) {
+    const taskNames = document.querySelectorAll('#main-container span.h2');
+    for (const taskName of taskNames) {
         const submit = tasks.get(taskName.textContent.split(' - ')[0].trim())?.submit;
         if (!submit) continue;
         const submitButton = document.createElement('a');
